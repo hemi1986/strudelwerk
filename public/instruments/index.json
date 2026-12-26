@@ -16,6 +16,9 @@
   "c6": "alpha/c6.ogg",
   "eb6": "alpha/eb6.ogg"
  },
+ "analogkick": {
+  "f1": "analogkick/f1.ogg"
+ },
  "ancient": {
   "c1": "ancient/c1.ogg",
   "eb1": "ancient/eb1.ogg",
@@ -157,6 +160,9 @@
   "a5": "classic/a5.ogg",
   "c6": "classic/c6.ogg",
   "eb6": "classic/eb6.ogg"
+ },
+ "classickick": {
+  "bb1": "classickick/bb1.ogg"
  },
  "daft": {
   "c2": "daft/c2.ogg",
@@ -544,6 +550,9 @@
   "c6": "retro/c6.ogg",
   "eb6": "retro/eb6.ogg"
  },
+ "roomkick": {
+  "g1": "roomkick/g1.ogg"
+ },
  "saws96": {
   "a2": "saws96/a2.ogg",
   "c3": "saws96/c3.ogg",
@@ -683,6 +692,9 @@
   "c6": "syncs/c6.ogg",
   "eb6": "syncs/eb6.ogg"
  },
+ "trancekick": {
+  "f1": "trancekick/f1.ogg"
+ },
  "tropics": {
   "a2": "tropics/a2.ogg",
   "c3": "tropics/c3.ogg",
@@ -699,6 +711,9 @@
   "a5": "tropics/a5.ogg",
   "c6": "tropics/c6.ogg",
   "eb6": "tropics/eb6.ogg"
+ },
+ "vinylkick": {
+  "e1": "vinylkick/e1.ogg"
  },
  "viva": {
   "c2": "viva/c2.ogg",

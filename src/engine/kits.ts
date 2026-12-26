@@ -24,8 +24,8 @@ const HARD: Partial<Record<string, string[]>> = {
   raw: ['kickzaag', 'kickgated', 'kickdist', 'kickpvc'],
   reverse: ['kickreverse'],
   psy: ['kickpsy', 'kickbounce', 'kicklaser'],
-  'hard rave': ['kickbounce', 'kickpsy', 'kickcolor'],
-  schranz: ['kickpsy', 'kickbounce'],
+  'hard rave': ['trancekick', 'kickbounce', 'kickpsy', 'kickcolor'],
+  schranz: ['trancekick', 'classickick', 'kickpsy', 'kickbounce'],
   'early rave': ['kickdist', 'kickclimax', 'kickgated'],
   terror: ['kickzaag', 'kickpvc', 'kicklaser'],
 }

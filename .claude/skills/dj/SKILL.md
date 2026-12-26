@@ -21,14 +21,34 @@ If `errors` comes back, nothing was played: fix it and send it again.
 
 1. **Understand it.** For anything you could not produce from memory, search the web, two or three searches at most: tempo, drum pattern, bass, harmony, typical sounds, arrangement, what fans would never accept. The music carries on meanwhile, so set a `thought` with `play` that tells the audience you are digging.
 2. **Get the sounds.** `sounds` searches what is loaded. If something characteristic is missing (tabla, breaks, vinyl noise, choir), find an open sample pack on GitHub and load it with `samples`. Only packs whose licence allows it (CC0, CC BY, Unlicense, MIT); name pack and licence to the human in one line. No pack without a licence, no ripped recordings.
-3. **Write the track.** Decide key, chords and tune first, then who plays them. Give `title`, `style`, `bpm`, `key`, `parts`, your own `form`, and `mix` and `hall` that fit: dub wants 0.9, EBM 0.1.
+3. **Write the track.** Decide key, chords and tune first, then who plays them. Follow "One core" below. Give `title`, `style`, `bpm`, `key`, `parts`, your own `form`, and `mix` and `hall` that fit: dub wants 0.9, EBM 0.1.
 4. From silence the first track starts the set. While something is playing, use `start: "soon"` for a new style, `next` within a style.
 
 The next track differs from the last three in at least four of: key, tempo, tune, chord movement, lead sound, bass movement, drum pattern, form. It stays the same style.
 
 A tune: one or two bars of idea, repeated over moving chords, with a turn at the end of 8 bars. Strong beats on chord notes, steps in between. Hold notes with `@3`: `note("<[f4@3 ab4@3 c5@2 bb4@3 ab4@3 g4@2] [...]>")`.
 
-**Our own styles** come with a composer: euphoric, raw, reverse, psy (hardstyle), early rave, terror (gabber), hypnotic, peak time (techno), schranz, hard rave (hardtechno), acid house, acid techno, sequencer punk, body music, command control, old school (ebm), rhythmic noise, industrial rock, synthpop, electroclash (electropop), platformer, boss fight (chiptune). `track` with only a `style` gives a finished track; a genre name picks one of its styles. That is the floor, not the goal: send your own hook, riff or bass as `parts`, change key and form, and let it fill in the rest. For a neighbouring style (italo disco, big room), start from the closest one only if it really is close.
+**Our own styles** come with a composer: euphoric, raw, reverse, psy (hardstyle), early rave, terror (gabber), hypnotic, peak time (techno), schranz, hard rave (hardtechno), acid house, acid techno, sequencer punk, body music, command control, old school (ebm), rhythmic noise, industrial rock, synthpop, electroclash (electropop), platformer, boss fight (chiptune). `track` with only a `style` gives a finished track; a genre name picks one of its styles. If studio loops are installed (`sounds` finds `ebm1_bass`), these tracks are made of them and sound like records. `look` shows their key and tempo. Asking for another `key`, `mode` or `bpm` switches to synthesisers, so leave them out unless you replace the tonal parts too. Best results: take the loops for the drums and write one strong line of your own on top, in the key of the running track. For a neighbouring style (italo disco, big room), start from the closest one only if it really is close.
+
+## One core
+
+What sounds good live is few voices with one idea, not many layers. For a style you write yourself:
+
+- Three to six voices. Bass and lead share one sound, one rhythm and one filter.
+- Few pitches, much movement. Put the filter in the human's hand: `.lpf(hand(800, 12000))` follows the pad effect `open`. Offer that sector with `ui` if the pad has none.
+- Open filters. A cutoff below 500 without an envelope sounds dull and thin on every speaker.
+- The bass needs body: two octaves at once (`"-14,-21"` in scale steps), notes that last (`clip(.7)`), a sidechain.
+- Do arithmetic inside the pattern: `n("0 3".add(-14)).scale("g:minor")`. `n("0 3").sub(14)` does nothing and leaves the bass two octaves too high.
+
+Trance, checked by ear up to the lead (key g, 140 bpm):
+
+```
+kick: note("g1*4").s("trancekick").clip(1).duck("2:3:6").duckattack(.16).duckdepth(.8)
+bass: n("<0 0 5 [3 4]>".add("-14,-21")).scale("g:minor").s("supersaw").struct("x ~ x x ~ x x ~ x x ~ x ~ x x x").clip(.7).lpf(hand(600, 9000)).lpenv(2).lpd(.15).lps(.3)
+hook: n("<0 0 5 [3 4]>".add("0@2 <4 7>@3 <2 1 4 -1>@3").add(7)).scale("g:minor").s("supersaw").struct("x ~ x x ~ x x ~ x x ~ x ~ x x x").clip(.7).lpf(hand(800, 12000)).lpenv(2).lpd(.15).lps(.3).delay(.6).delaytime(.32).delayfeedback(.5).pan(rand)
+```
+
+Learn from it, do not play it twice.
 
 ## React to the human
 
@@ -125,6 +145,19 @@ Pick a variant with `name:1`. Basses and kicks follow `note(...)`, without a not
 | Stab, pluck | ravekeys syncpluck manmachine jupiter jump brass80 anjuna viva millennium daft chonk fmpluck orchhit |
 | Pad | choir junostrings oberheim polymoog prophet |
 
+| Kick | trancekick (f1), roomkick (g1), classickick (bb1), analogkick (f1), vinylkick (e1). Always with a note near the one in brackets: `note("g1*4").s("trancekick").clip(1)` |
+
+**Studio synths.** Single notes of real machines, there if `sounds` finds `moogbass`. The best basses we have:
+
+| For | Names |
+|---|---|
+| Bass, analog | moogbass fatmoog nastymoog analogbass classicbass jupiterbass prophetbass matrixbass novabass stationbass sh09 techbass1 to techbass10 |
+| Bass, hard and digital | dxbass czbass fmbass synclavbass grunt growlsub reesebass indubass1 to indubass3 dirtyacid moogacid |
+| Bass, EBM | moedee crusher operator monopunch recto dexibuzz phasebass |
+| Hardstyle | reversebass distbass zaagbass |
+| Lead | supersawed widesaw virus ravelead ravesaw hooverlead jupiterlead dxlead czlead masslead shrill syncpro indulead1 to indulead3 |
+| Stab, keys, bed | ravepiano housepiano m1organ polystab brokebot stringmachine voxpad propad jaypad |
+
 The shapes `.anthem`, `.stab`, `.pluck`, `.pad` and `.roll` take one of these in single quotes: `.stab('brass80', 1800)`. Give every track a different band.
 
 Plus `supersaw sawtooth square triangle sine white pink brown`.
@@ -166,4 +199,4 @@ Code: `.lpf(knob("acid", .3).range(200, 5000))`
 ]}}]
 ```
 
-Effects: `muffle thin echo hall loop gate tape scream crush swirl`. A genre change restores the default pad.
+Effects: `open muffle thin echo hall loop gate tape scream crush swirl`. A genre change restores the default pad.

@@ -64,11 +64,23 @@ Claude can use these styles too and replace any part of a track with its own, or
 
 ## Instruments
 
-The synths are recordings of 53 presets of [Surge XT](https://surge-synthesizer.github.io), an open synthesizer, in `public/instruments`. They ship with the repo. What you record with Surge XT is yours, [factory presets included](https://surge-synthesizer.github.io/faq). To add more:
+The synths are recordings of 53 presets of [Surge XT](https://surge-synthesizer.github.io), an open synthesizer, in `public/instruments`, plus five of its kicks. They ship with the repo. What you record with Surge XT is yours, [factory presets included](https://surge-synthesizer.github.io/faq). To add more:
 
 1. Unpack `surge-xt-macos-1.3.4-pluginsonly.zip` from the [releases](https://github.com/surge-synthesizer/releases-xt/releases) to `.cache/surge/zip`.
 2. Clone the tag `release_xt_1.3.4` of [surge](https://github.com/surge-synthesizer/surge) to `.cache/surge/src` for the presets.
 3. Add a line to `scripts/instruments.py` and run `uv run scripts/instruments.py <name>`.
+
+### Studio loops
+
+With loops the demo genres sound a lot more like records. They come from [MusicRadar's SampleRadar](https://www.musicradar.com/news/tech/free-music-samples-royalty-free-loops-hits-and-multis-to-download), free to use in music but not to be handed on, so everybody fetches their own copy (about 4 GB) into `.cache`. You need [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv run scripts/packs.py    # download
+uv run scripts/kits.py     # bands that fit together, for the demo genres
+uv run scripts/synths.py   # single notes as instruments
+```
+
+Hard kicks come from your own files in `.cache/hardstyle`. Without any of this the genres play on synthesisers.
 
 ## How it works
 

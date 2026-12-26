@@ -48,6 +48,12 @@ INSTRUMENTS = {
     'chonk': ('stab', '', 'Metal Chonk'), 'fmpluck': ('stab', '', 'FM Pluck'), 'orchhit': ('stab', 'Jacky Ligon', 'Orch Hit Short'),
     'choir': ('pad', '', 'PPG Choir'), 'junostrings': ('pad', '', 'Juno-60 Strings'), 'oberheim': ('pad', '', 'Oberheim Dreams'), 'polymoog': ('pad', '', 'Polymoog'), 'prophet': ('pad', '', 'Prophet VS'),
 }
+# Kicks: sounds on the note they were tuned to. note played, drive, author, preset
+KICKS = {
+    'trancekick': ('f1', 33, 3, 'Altenberg', 'Kick 1'), 'roomkick': ('g1', 43, 3, 'Emu', 'Kick Room 1'),
+    'classickick': ('bb1', 43, 6, 'Cybersoda', 'Classic Kick'), 'analogkick': ('f1', 24, 3, 'Slowboat', 'Kick Analog 2'),
+    'vinylkick': ('e1', 24, 0, 'Cybersoda', 'Vinyl Kick'),
+}
 NAMES = ['c', 'db', 'd', 'eb', 'e', 'f', 'gb', 'g', 'ab', 'a', 'bb', 'b']
 
 # JUCE writes plugin state in its own base64: "size.data", six bits per character, low bits first.
@@ -82,12 +88,30 @@ def loudness(audio):
     n = RATE // 10
     return max(np.sqrt((audio[:, i:i + n] ** 2).mean()) for i in range(0, audio.shape[1] - n, n // 2))
 
+def kick(surge, name):
+    label, note, drive, author, preset = KICKS[name]
+    surge.load(glob.glob(f'{PRESETS}/patches_3rdparty/{author}/**/{glob.escape(preset)}.fxp', recursive=True)[0])
+    audio = surge.play(note, 0.42, 0.1).mean(0)
+    audio /= abs(audio).max()
+    if drive:
+        audio = np.tanh(audio * drive) / np.tanh(drive)
+    onset = max(0, int(np.argmax(abs(audio) > 0.15)) - 120)
+    audio = audio[onset:onset + int(0.4 * RATE)] * 0.95 / abs(audio).max()
+    audio[-2600:] *= np.linspace(1, 0, 2600)
+    os.makedirs(f'{OUT}/{name}', exist_ok=True)
+    with AudioFile(f'{OUT}/{name}/{label}.ogg', 'w', RATE, 1, quality='160 kbps') as f:
+        f.write(audio[None].astype(np.float32))
+    return {label: f'{name}/{label}.ogg'}
+
 def main():
-    wanted = sys.argv[1:] or list(INSTRUMENTS)
+    wanted = sys.argv[1:] or [*INSTRUMENTS, *KICKS]
     index_file = os.path.join(OUT, 'index.json')
     index = json.load(open(index_file)) if os.path.exists(index_file) else {}
     surge = Surge()
     for name in wanted:
+        if name in KICKS:
+            index[name] = kick(surge, name)
+            continue
         role, author, preset = INSTRUMENTS[name]
         where = f'patches_3rdparty/{author}' if author else 'patches_factory'
         surge.load(glob.glob(f'{PRESETS}/{where}/**/{glob.escape(preset)}.fxp', recursive=True)[0])
