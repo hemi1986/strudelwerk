@@ -1,0 +1,49 @@
+import type { GenreId } from './types'
+
+/** Everything the hand can do to the sound. Amounts run from 0 to 1. */
+export const EFFECTS = {
+  muffle: 'low-pass closes, everything goes dull',
+  thin: 'high-pass, the bass disappears',
+  echo: 'dotted echo that feeds on itself',
+  hall: 'a huge room swallows the sound',
+  loop: 'beat repeat, further out = shorter slices',
+  gate: 'chops the sound into sixteenths',
+  tape: 'the tape machine brakes, the pitch falls',
+  scream: 'narrow, screaming filter with distortion',
+  crush: 'bitcrush and hard overdrive',
+  swirl: 'a phaser spinning through the sound',
+} as const
+export type EffectId = keyof typeof EFFECTS
+
+export interface Sector {
+  effect: EffectId
+  label: string
+}
+const sectors = (...list: [EffectId, string][]): Sector[] => list.map(([effect, label]) => ({ effect, label }))
+
+/** What the pad offers when the agent has not rearranged it. Clockwise from the top. */
+export const PAD_BOOK: Record<GenreId, Sector[]> = {
+  techno: sectors(['thin', 'No bass'], ['swirl', 'Strudel'], ['echo', 'Dub Echo'], ['hall', 'Hall'], ['muffle', 'Underwater'], ['loop', 'Loop'], ['gate', 'Chop'], ['scream', 'Acid']),
+  acid: sectors(['scream', 'Acid'], ['swirl', 'Strudel'], ['echo', 'Echo'], ['hall', 'Warehouse'], ['muffle', 'Close it'], ['loop', 'Loop'], ['crush', 'Overdrive'], ['thin', 'No bass']),
+  hardstyle: sectors(['scream', 'Screech'], ['gate', 'Trance Gate'], ['echo', 'Echo'], ['hall', 'Stadium'], ['tape', 'Tape Stop'], ['loop', 'Stutter'], ['crush', 'Raw'], ['thin', 'No bass']),
+  gabber: sectors(['crush', 'Destroy'], ['gate', 'Chop'], ['scream', 'Alarm'], ['hall', 'Bunker'], ['tape', 'Tape Stop'], ['loop', 'Salvo'], ['swirl', 'Strudel'], ['thin', 'No bass']),
+  ebm: sectors(['thin', 'No bass'], ['swirl', 'Chrome'], ['echo', 'Slapback'], ['hall', 'Basement'], ['muffle', 'Fog'], ['loop', 'March'], ['gate', 'Chop'], ['crush', 'Body']),
+  industrial: sectors(['crush', 'Scrap'], ['scream', 'Buzz saw'], ['echo', 'Echo'], ['hall', 'Factory'], ['tape', 'Power cut'], ['loop', 'Press'], ['gate', 'Punch'], ['muffle', 'Behind wall']),
+}
+
+/** Position of the handle to effect amounts: the two nearest sectors share it. */
+export function blend(sectors: Sector[], x: number, y: number): Partial<Record<EffectId, number>> {
+  const r = Math.min(1, Math.hypot(x, y))
+  if (r < 0.08 || !sectors.length) return {}
+  const turn = (Math.atan2(x, -y) / (Math.PI * 2) + 1) % 1
+  const at = turn * sectors.length
+  const i = Math.floor(at) % sectors.length
+  const f = at - Math.floor(at)
+  const out: Partial<Record<EffectId, number>> = {}
+  // A plateau around each label makes single effects easy to hit.
+  const share = Math.min(1, Math.max(0, (f - 0.3) / 0.4))
+  for (const [k, w] of [[i, 1 - share], [(i + 1) % sectors.length, share]] as const) {
+    if (w > 0) out[sectors[k].effect] = Math.max(out[sectors[k].effect] ?? 0, w * r)
+  }
+  return out
+}

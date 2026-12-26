@@ -1,0 +1,62 @@
+:root { --bg: #07080a; --ink: #c9d4cf; --dim: #5c6965; --acid: #c6ff3d; --hot: #ff4d2e; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 13px/1.5 ui-monospace, 'SF Mono', Menlo, monospace; }
+main { min-height: 100vh; padding: 20px 24px 130px; display: grid; gap: 18px; align-content: start; }
+header { display: flex; align-items: baseline; gap: 28px; min-height: 34px; }
+h1 { font-size: 15px; color: var(--acid); }
+.clock b { font-size: 20px; color: #fff; font-variant-numeric: tabular-nums; }
+.clock i { font-style: normal; color: var(--acid); margin: 0 14px; letter-spacing: 3px; }
+button { font: inherit; color: inherit; background: none; border: 1px solid #2a332f; padding: 8px 14px; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+button:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
+.panic { margin-left: auto; border-color: var(--hot); color: var(--hot); }
+nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+nav button { font-size: 17px; }
+nav small { color: var(--dim); }
+nav .here { background: var(--acid); color: #000; border-color: var(--acid); }
+nav .here small { color: #000; }
+nav .there { border-color: var(--acid); color: var(--acid); animation: blink .8s steps(2) infinite; }
+@keyframes blink { 50% { border-color: transparent; } }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 28px; }
+.layer { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid #151a18; }
+.layer button { justify-self: start; align-self: start; border: 0; padding: 0 4px; margin-left: -4px; color: var(--acid); }
+.layer button[aria-pressed=true] { background: var(--hot); color: #000; }
+.layer.mute { opacity: .35; }
+.layer pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; color: #8fa099; animation: arrive 1.2s; }
+.layer .on { background: var(--acid); color: #000; }
+@keyframes arrive { from { background: #2f3f12; color: #fff; } }
+aside { display: grid; gap: 16px; align-content: start; }
+a2ui-react-pad, a2ui-react-board { display: block; }
+.pad { position: relative; display: grid; justify-items: center; touch-action: none; }
+.pad svg { width: 460px; height: 350px; }
+.pad .rim { fill: none; stroke: #26302c; stroke-width: 6; }
+.pad .charge { fill: none; stroke: var(--hot); stroke-width: 6; }
+.pad .track { stroke: #1a211e; stroke-width: 2; }
+.pad .level { stroke: var(--acid); stroke-width: 5; stroke-linecap: round; opacity: 0; }
+.pad .active .level { opacity: 1; }
+.pad text { fill: var(--dim); font-size: 12px; }
+.pad .active text { fill: var(--acid); }
+.pad button { position: absolute; top: 137px; width: 76px; height: 76px; border-radius: 50%; padding: 0; border: 2px solid var(--acid); background: var(--bg); color: var(--acid); cursor: grab; touch-action: none; user-select: none; }
+.pad.loaded button, .pad.armed button { border-color: var(--hot); background: var(--hot); color: #000; font-weight: 700; }
+.hint { min-height: 60px; text-align: center; color: var(--dim); }
+.hint b { color: var(--ink); }
+.pad.loaded .hint, .pad.armed .hint { color: var(--hot); }
+form { display: flex; gap: 8px; }
+form input { flex: 1; min-width: 0; font: inherit; color: #fff; background: #101412; border: 1px solid #2a332f; padding: 8px 10px; }
+input[type=range] { accent-color: var(--acid); }
+.leash { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+.leash small { grid-column: 2; color: var(--dim); }
+.board { display: grid; gap: 12px; padding: 12px 0; border-block: 1px solid #1d2421; }
+.knob { display: grid; grid-template-columns: 1fr 110px; gap: 12px; align-items: center; color: color-mix(in srgb, var(--acid) calc(var(--v) * 100%), var(--ink)); }
+.offer { display: flex; flex-wrap: wrap; gap: 8px; }
+.offer p { flex-basis: 100%; color: #fff; }
+.offer .here { background: var(--acid); color: #000; }
+.who { color: var(--dim); }
+.who.live { color: var(--acid); }
+.thought { font-size: 19px; line-height: 1.35; color: #fff; max-width: 60ch; }
+ol { list-style: none; padding: 0; }
+.plan b { display: inline-block; width: 38px; color: var(--acid); }
+.log { color: var(--dim); }
+.scope { position: fixed; inset: auto 0 0; width: 100%; height: 110px; pointer-events: none; }
+@media (max-width: 900px) { .stage { grid-template-columns: 1fr; } aside { order: -1; } }
+@media (prefers-reduced-motion: reduce) { nav .there, .layer pre { animation: none; } }
