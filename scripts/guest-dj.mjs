@@ -12,7 +12,7 @@ page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/Lit is in
 page.on('pageerror', (e) => problems.push(e.message))
 
 const dj = new Client({ name: 'guest', version: '1' })
-await dj.connect(new StdioClientTransport({ command: 'node', args: ['server/mcp.mjs'] }))
+await dj.connect(new StdioClientTransport({ command: 'node', args: ['server/mcp.mjs'], env: { ...process.env, DJ_URL: process.env.APP_URL ?? 'http://localhost:5199' } }))
 const call = async (name, args = {}) => {
   const t = Date.now()
   const r = await dj.callTool({ name, arguments: args })

@@ -183,7 +183,6 @@ Pick a variant with `name:1`. Basses and kicks follow `note(...)`, without a not
 | Lead | jp8k saws96 swarm mentasm alpha (hoovers) screamsaw tropics warehouse dirtycore syncs harsher wreck retro classic pwm vocal shredder welding |
 | Stab, pluck | ravekeys syncpluck manmachine jupiter jump brass80 anjuna viva millennium daft chonk fmpluck orchhit |
 | Pad | choir junostrings oberheim polymoog prophet |
-
 | Kick | trancekick (f1), roomkick (g1), classickick (bb1), analogkick (f1), vinylkick (e1). Always with a note near the one in brackets: `note("g1*4").s("trancekick").clip(1)` |
 
 **Studio synths.** Single notes of real machines, there if `sounds` finds `moogbass`. The best basses we have:

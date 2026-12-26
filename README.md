@@ -2,9 +2,9 @@
 
 An AI agent plays a live DJ set by writing [Strudel](https://strudel.cc) code. You conduct it.
 
-![strudelwerk playing hardstyle: running code on the left, the effect pad on the right](docs/strudelwerk.png)
+![strudelwerk playing dark disco: the DJ's question and the running code on the left, the effect pad and the bent body of the lead on the right, a dancing Claude at the bottom](docs/strudelwerk.png)
 
-You ask for any style in your own words, the music never stops, and the code you hear is the code you see. Claude looks up what makes the style, fetches samples if it needs them, writes one track after another and hands you controls it made up for the moment. You bend the sound on the pad, shout wishes and decide how long the leash is.
+You ask for any style in your own words, the music never stops, and the code you hear is the code you see. Claude looks up what makes the style, fetches samples if it needs them, writes one track after another and hands you controls it made up for the moment. You throw effects with the pad, bend the sound of every voice with your hands, shout wishes and decide how long the leash is.
 
 There is no API key involved. The DJ is a [Claude Code](https://claude.com/claude-code) session on your machine that talks to the page through a small local MCP server. Without it, an autopilot plays the demo genres.
 
@@ -43,7 +43,9 @@ Choose "always allow" for the DJ tools, otherwise a permission prompt interrupts
 
 Zuruf and Leine are German for shout and leash. They stay.
 
-Below the leash the agent builds its own controls with [A2UI](https://a2ui.org): knobs that are wired into the running code, and offers you can accept or refuse.
+What the DJ says and asks appears above the code. It builds these controls itself with [A2UI](https://a2ui.org): offers you can accept or refuse, and knobs that are wired into the running code. The leash, the plan for the next bars and the log are below the code.
+
+The Claude at the bottom dances to the kick it hears, not to a clock. Without a kick it sways with its eyes closed, and for a drop it puts on sunglasses.
 
 ## Demo genres
 
@@ -100,6 +102,8 @@ Claude Code ── MCP (stdio) ── server/mcp.mjs
 - **`src/engine/compile.ts`** checks Strudel code before it may play. It also adds `knob()` and the instruments `.anthem() .stab() .pluck() .pad() .roll() .acid()`.
 - **`src/engine/dsp.ts`** synthesises the kicks, basses and screeches that per-note effects cannot reach.
 - **`src/engine/console.ts`**, **`engineer.ts`** and **`master.ts`** are the mixing desk, automatic levels, pad effects and mastering.
+- **`src/engine/shape.ts`** is what your hands do to a voice: part of it happens inside the notes, the rest in the voice's own channel.
+- **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.
 - **`server/`** contains the bridge, the MCP server, the sample cache and the loop search (`scripts/loops.py`).
 - **`.claude/skills/dj/`** teaches Claude how to play.
@@ -113,7 +117,13 @@ pnpm test                          # timing, genre changes, code checks, sound r
 pnpm build
 ```
 
-These scripts need `pnpm dev` and drive a muted Chrome:
+These scripts need `pnpm dev` and drive a muted Chrome. The newest page gets the DJ, so do not run them against a set that is playing. Use a second copy of the folder on its own port instead:
+
+```sh
+PORT=5299 pnpm dev
+APP_URL=http://localhost:5299 node scripts/longset.mjs
+```
+
 
 | Script | Purpose |
 |---|---|
@@ -127,6 +137,8 @@ These scripts need `pnpm dev` and drive a muted Chrome:
 | `node scripts/record.mjs <dir>` | Records every style to WAV |
 
 `uv run --with numpy --with scipy python scripts/analyse.py <dir>/*.wav` reports punch, stereo width and spectrum of the recordings.
+
+`demos/` holds test pieces for [strudel.cc](https://strudel.cc): paste one, press ctrl+enter and judge a sound by ear before it goes into the app. What makes each style is collected in [docs/styles-research.md](docs/styles-research.md).
 
 ## Status
 
