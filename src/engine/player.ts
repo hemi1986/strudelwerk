@@ -1,13 +1,16 @@
 import * as core from '@strudel/core'
 import { getAudioContext, registerSynthSounds, samples, webaudioOutput } from '@strudel/webaudio'
 import { getSound, getSuperdoughAudioController, initAudio, loadBuffer, soundMap, tables } from 'superdough'
-import { compile, knobs, orbitOf } from './compile'
+import { arrange, write, type Brief } from './composer'
+import { compile, knobs, openness, orbitOf } from './compile'
 import { Conductor, type Step } from './conductor'
 import { RECIPES, toWav } from './dsp'
 import { blend, PAD_BOOK, type EffectId, type Sector } from './effects'
 import { CRASH, GENRE_BOOK, RISERS } from './genres'
 import { Master } from './master'
 import { Timeline } from './timeline'
+import { VOICE_OF, type Slot, type Track } from './track'
+import type { Kit } from './kits'
 import { GENRES, LAYERS, type Clip, type GenreId, type Hap, type LayerName, type Pattern } from './types'
 
 const DRUM_MACHINES = '/samples/felixroos/dough-samples/main/tidal-drum-machines.json'
@@ -49,6 +52,14 @@ export class Player {
   private handLog = new Map<string, { seconds: number; peak: number }>()
   private handTime = 0
   onBar: (bar: number) => void = () => {}
+  loadedUp = false
+  /** Tracks the agent has sent and nobody has heard yet. */
+  readonly queue: Track[] = []
+  private ready = new Map<GenreId, Track>()
+  /** Samples the last track asked for and did not get. */
+  private lost = 0
+  private recent: Track[] = []
+  private kits: (Kit & { files: Record<string, string> })[] = []
 
   /** Needs a user gesture, browsers block audio otherwise. */
   async load(onProgress: (text: string) => void) {
@@ -59,6 +70,11 @@ export class Player {
     await registerSynthSounds()
     onProgress('drum machines')
     await Promise.all([samples(DRUM_MACHINES), samples(KIT), tables(WAVETABLES)])
+
+    onProgress('instruments')
+    await samples(await (await fetch('/instruments/index.json')).json(), '/instruments/')
+
+    await this.loadKits()
 
     onProgress('synthesis')
     const map: Record<string, Record<string, string[]>> = {}
@@ -75,13 +91,122 @@ export class Player {
     const outputs = new Map(LAYERS.map((l) => [l, controller.getOrbit(orbitOf(l), [0, 1]).output as AudioNode]))
     this.master ??= await Master.create(this.ctx, outputs)
 
-    onProgress('patterns')
-    const book = GENRES.flatMap((g) => Object.entries(GENRE_BOOK[g].layers) as [LayerName, string[]][])
-    book.push(['fx', [CRASH, ...RISERS]])
-    for (const [layer, codes] of book)
-      for (const code of codes) this.clips.set(code, await compile(layer, code, this.clipOptions))
-    onProgress('samples')
+    for (const code of [CRASH, ...RISERS]) this.clips.set(code, await compile('fx', code, this.clipOptions))
     await this.preload([...this.clips.values()])
+    // Every genre has its first track in the drawer, so any of them can start at once.
+    for (const [i, genre] of GENRES.entries()) {
+      onProgress(`tracks ${i + 1} of ${GENRES.length}`)
+      await this.prepare(genre)
+    }
+    this.loadedUp = true
+  }
+
+  /** Studio loops, if scripts/kits.py has prepared any. */
+  private async loadKits() {
+    const res = await fetch('/kits/kits.json')
+    if (!res.headers.get('content-type')?.includes('json')) return
+    this.kits = await res.json()
+    const loops = this.kits.flatMap(({ id, files }) => Object.entries(files).map(([part, file]) => [`${id}_${part}`, [file]]))
+    await samples(Object.fromEntries(loops), '/kits/')
+    await samples(await (await fetch('/kits/sounds.json')).json(), '/kits/')
+    await samples(await (await fetch('/kits/instruments.json')).json(), '/kits/')
+  }
+
+  /** Has the next track of a genre finished before anyone needs it. */
+  private async prepare(genre: GenreId) {
+    const track = write(Math.floor(Math.random() * 2 ** 31), genre, {}, this.recent, this.kits)
+    const errors = await this.learn(track)
+    if (errors.length) console.error(track.style, errors)
+    else this.ready.set(genre, track)
+  }
+
+  /** Compiles and loads every part. Collects all errors instead of stopping at the first. */
+  private async learn(track: Track) {
+    const errors: string[] = []
+    const clips: Clip[] = []
+    for (const [slot, code] of Object.entries(track.parts) as [Slot, string][]) {
+      // One part per turn of the event loop, the running set needs its share.
+      await new Promise((resolve) => setTimeout(resolve))
+      try {
+        clips.push(await compile(VOICE_OF[slot], code, this.clipOptions))
+      } catch (e) {
+        errors.push(`${slot}: ${e instanceof Error ? e.message : e}`)
+      }
+    }
+    if (errors.length) return errors
+    for (const clip of clips) this.clips.set(clip.code, clip)
+    this.lost = await this.preload(clips)
+    return errors
+  }
+
+  private takeTrack = (genre: GenreId, travelling = false): Track | null => {
+    let track = this.queue.shift() ?? null
+    if (!track && (travelling || !this.conductor.free)) {
+      track = this.ready.get(genre) ?? null
+      if (track) this.ready.delete(genre)
+      setTimeout(() => this.ready.has(genre) || this.prepare(genre).catch(console.error), 2000)
+    }
+    if (track) this.recent = [...this.recent.slice(-24), track]
+    return track
+  }
+
+  /** A whole track from the agent: checked and loaded first, then queued or put on right away. */
+  async playTrack(brief: Brief, soon: boolean) {
+    let track: Track
+    try {
+      track = arrange(Math.floor(Math.random() * 2 ** 31), brief, this.recent, this.kits)
+    } catch (e) {
+      return { errors: [e instanceof Error ? e.message : String(e)] }
+    }
+    const errors = await this.learn(track)
+    if (errors.length) return { errors }
+    const about = { title: track.title, minutes: Math.round((track.scenes.length * 8 * 240) / track.bpm / 6) / 10, form: track.scenes.map((s) => s.section).join(' '), ...(this.lost && { warning: `${this.lost} samples could not be loaded and stay silent` }) }
+    this.queue.push(track)
+    if (!this.running) {
+      this.start('techno')
+      return { ...about, starts: 'now' }
+    }
+    if (!soon) return { ...about, starts: 'after the current track' }
+    this.queue.pop()
+    this.recent = [...this.recent.slice(-24), track]
+    return { ...about, starts: `bar ${this.conductor.cutTo(track, this.position)}` }
+  }
+
+  /** Skips to the next track. False if there is none yet. */
+  skip() {
+    const track = this.takeTrack(this.conductor.target)
+    if (track) this.conductor.cutTo(track, this.position)
+    return Boolean(track)
+  }
+
+  /** Adds a sample pack from GitHub, through the cache of the dev server. */
+  async addSamples(source: string | Record<string, string | string[]>, base = '') {
+    const local = (address: string) => {
+      const m = /^github:([\w.-]+)\/([\w.-]+)(?:\/([\w.-]+))?(\/.*)?$/.exec(address)
+      if (!m) throw new Error('Only GitHub works: "github:user/repo/branch"')
+      return `/samples/${m[1]}/${m[2]}/${m[3] ?? 'main'}${m[4] ?? ''}`.replace(/\/$/, '')
+    }
+    const before = new Set(Object.keys(soundMap.get()))
+    if (typeof source === 'string') {
+      const url = local(source)
+      const list = url.endsWith('.json') ? url : `${url}/strudel.json`
+      const other = list.replace('/main/', '/master/')
+      const found = (await fetch(list)).ok ? list : (await fetch(other)).ok ? other : null
+      if (!found) throw new Error(`No strudel.json at ${source}. Send a map of file paths with a base instead`)
+      await samples(found)
+    } else await samples(source, `${local(base)}/`)
+    const added = Object.keys(soundMap.get()).filter((name) => !before.has(name))
+    return { added: added.length, sounds: added.slice(0, 200).join(' ') }
+  }
+
+  findSounds(query: string) {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    const all = Object.entries(soundMap.get() as Record<string, { data?: { samples?: unknown } }>)
+    return all
+      .filter(([name]) => words.every((w) => name.toLowerCase().includes(w)))
+      .slice(0, 150)
+      .map(([name, { data }]) => (Array.isArray(data?.samples) ? `${name}(${data.samples.length})` : name))
+      .join(' ')
   }
 
   start(genre: GenreId) {
@@ -93,7 +218,7 @@ export class Player {
       this.timeline,
       (code) => this.clips.get(code)!,
       genre,
-      Math.random,
+      this.takeTrack,
       (bar, text) => this.log.push({ bar, text }),
     )
     this.cyclist = new core.Cyclist({
@@ -129,6 +254,8 @@ export class Player {
   }
 
   travelTo(genre: GenreId) {
+    this.queue.length = 0
+    if (!this.ready.has(genre)) return null
     return this.conductor.travelTo(genre, this.position)
   }
 
@@ -147,6 +274,7 @@ export class Player {
     const perSecond = this.bpm / 240 / 2
     this.charge = Math.max(0, Math.min(1, this.charge + passed * (onRim ? perSecond : -perSecond * 2)))
     this.master.apply(this.amounts)
+    openness.value = 0.5 + (this.amounts.open ?? 0) / 2
     this.master.tension(this.charge)
     const where = this.focus.size ? [...this.focus].join('+') : 'everything'
     for (const [effect, amount] of Object.entries(this.amounts)) {
@@ -174,6 +302,7 @@ export class Player {
 
   private relax() {
     this.amounts = {}
+    openness.value = 0.5
     this.master.apply({})
     this.master.tension(0)
   }
@@ -248,10 +377,14 @@ export class Player {
       if (this.conductor.dropBar === bar) {
         this.master.release(time)
         this.amounts = {}
+        openness.value = 0.5
       }
       this.master.beat(time, cps * 240)
       this.conductor.onBar(bar)
-      const { mix, hall } = GENRE_BOOK[this.conductor.target]
+      const book = GENRE_BOOK[this.conductor.target]
+      const { track } = this.conductor
+      const mix = track.mix ?? (this.conductor.free ? {} : book.mix)
+      const hall = track.hall ?? (this.conductor.free ? 0.5 : book.hall)
       this.master.engineer.mix = mix
       this.master.console.size(hall, time)
       this.master.engineer.cue((layer) => this.timeline.at(layer, bar)?.code ?? null, time)
@@ -279,9 +412,14 @@ export class Player {
           jobs.set(`${name}:${n}`, Promise.resolve(getSound(name).onTrigger(0, { s: name, n, note: 'f1', duration: 0.1 }, () => {}, 1)))
           continue
         }
-        const list = data?.samples
-        // Our own sounds are keyed by note and already in memory.
-        if (!Array.isArray(list)) continue
+        let list = data?.samples
+        if (list && !Array.isArray(list)) {
+          // One recording per note: fetch the one this note will be played with.
+          const want = typeof value.note === 'number' ? value.note : core.noteToMidi(value.note ?? 'c2')
+          const near = Object.keys(list).reduce((a, b) => (Math.abs(core.noteToMidi(b) - want) < Math.abs(core.noteToMidi(a) - want) ? b : a))
+          list = [list[near]].flat()
+        }
+        if (!list?.length) continue
         const url = list[Number(n) % list.length]
         if (!jobs.has(url)) jobs.set(url, loadBuffer(url, this.ctx, name, n))
       }
@@ -291,6 +429,7 @@ export class Player {
     late.catch(() => {})
     const failed = (await Promise.allSettled([...jobs.values()].map((job) => Promise.race([job, late])))).filter((r) => r.status === 'rejected')
     if (failed.length) console.warn(`${failed.length} of ${jobs.size} samples failed to load`)
+    return failed.length
   }
 
   get soundCount() {

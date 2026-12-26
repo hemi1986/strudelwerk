@@ -10,9 +10,22 @@ button { font: inherit; color: inherit; background: none; border: 1px solid #2a3
 button:hover { border-color: var(--ink); }
 button:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
 .panic { margin-left: auto; border-color: var(--hot); color: var(--hot); }
-nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-nav button { font-size: 17px; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+nav button { padding: 8px 10px; }
 nav small { color: var(--dim); }
+.desk { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.wish input, .wish button { font-size: 17px; padding: 12px 14px; }
+.wish input { border-color: var(--acid); }
+.track { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.track b { color: #fff; font-size: 17px; margin-right: 8px; }
+.track ol { display: flex; gap: 3px; align-items: end; height: 22px; }
+.track li { width: 14px; height: 10px; background: #2a332f; }
+.track li.drop { height: 22px; }
+.track li.groove, .track li.peak { height: 15px; }
+.track li.break { height: 5px; }
+.track li.past { background: #55702a; }
+.track li.now { background: var(--acid); }
+.track small { color: var(--dim); }
 nav .here { background: var(--acid); color: #000; border-color: var(--acid); }
 nav .here small { color: #000; }
 nav .there { border-color: var(--acid); color: var(--acid); animation: blink .8s steps(2) infinite; }
@@ -58,5 +71,5 @@ ol { list-style: none; padding: 0; }
 .plan b { display: inline-block; width: 38px; color: var(--acid); }
 .log { color: var(--dim); }
 .scope { position: fixed; inset: auto 0 0; width: 100%; height: 110px; pointer-events: none; }
-@media (max-width: 900px) { .stage { grid-template-columns: 1fr; } aside { order: -1; } }
+@media (max-width: 900px) { .stage { grid-template-columns: 1fr; }  }
 @media (prefers-reduced-motion: reduce) { nav .there, .layer pre { animation: none; } }

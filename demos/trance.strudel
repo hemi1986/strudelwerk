@@ -1,0 +1,21 @@
+// strudelwerk: one synth, one gate, one filter. Paste into strudel.cc and press ctrl+enter.
+// The way of working is learned from Switch Angel's "Coding Trance Music".
+setcpm(140/4)
+
+const open = slider(1300, 200, 7000)
+const gate = "x ~ x x ~ x x ~ x x ~ x ~ x x x"
+
+kick: s("bd:3*4").gain(.8).duck("2:3:4").duckattack(.18).duckdepth(.8).orbit(1)
+
+bass: n("<0 0 5 [3 4]>").sub(14).scale("a:minor")
+  .s("supersaw").struct(gate).clip(.7)
+  .lpf(open).lpenv(2).lpd(.15).lps(.3).gain(.6).orbit(2)
+
+lead: n("<0 0 5 [3 4]>".add("0@2 <4 7>@3 <2 1 4 -1>@3")).add(7).scale("a:minor")
+  .s("supersaw").struct(gate).clip(.7)
+  .lpf(open).lpenv(2).lpd(.15).lps(.3)
+  .delay(.6).delaytime(3/16/(140/240)).delayfeedback(.5)
+  .pan(rand).gain(.45).orbit(3)
+
+hats: s("[~ oh]*4").decay(.12).gain(.4).orbit(4)
+clap: s("~ cp ~ cp").room(.3).gain(.6).orbit(4)

@@ -12,8 +12,8 @@ page.on('console', (m) => {
 page.on('pageerror', (e) => note(e.message))
 page.on('response', (r) => r.status() >= 400 && note(`${r.status()} ${r.url()}`))
 await page.goto('http://localhost:5199')
-for (const genre of ['ebm', 'industrial', 'hardstyle', 'techno']) {
-  await page.getByRole('button', { name: new RegExp(genre) }).click()
+for (const genre of ['ebm', 'techno', 'acid', 'hardstyle', 'hardtechno', 'gabber', 'industrial', 'electropop', 'chiptune']) {
+  await page.getByRole('button', { name: new RegExp(`^${genre}`) }).click()
   await page.waitForFunction(() => window.player.running)
   for (let i = 0; i < 4; i++) {
     const r = await page.evaluate(async (ms) => {
@@ -36,7 +36,7 @@ for (const genre of ['ebm', 'industrial', 'hardstyle', 'techno']) {
     }, (seconds * 1000) / 4)
     console.log(r)
   }
-  if (genre === 'hardstyle' && process.argv[3]) await page.screenshot({ path: process.argv[3] })
+  if (genre === 'hardtechno' && process.argv[3]) await page.screenshot({ path: process.argv[3] })
 }
 console.log(await page.evaluate(() => player.log.map((e) => `[${e.bar}] ${e.text}`).join('\n')))
 console.log('problems', problems.size ? Object.fromEntries(problems) : 'none')

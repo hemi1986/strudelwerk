@@ -61,6 +61,60 @@ server.registerTool(
   },
   (args) => call('play', args),
 )
+const PART = z.string().optional()
+const SECTION = z.enum(['intro', 'groove', 'peak', 'break', 'build', 'drop'])
+const SLOT = z.enum(['kick', 'kick2', 'fill', 'bass', 'bass2', 'hook', 'hook2', 'riff', 'soft', 'chords', 'texture', 'clap', 'roll', 'perc', 'hats', 'ride'])
+server.registerTool(
+  'track',
+  {
+    description:
+      'Sends a whole track of 2 to 4 minutes in any style. It is checked, loaded and queued, or put on right away; from silence it starts the set. Our own styles fill every gap themselves, so a style alone is enough, and every part you send replaces theirs: euphoric, raw, reverse, psy (hardstyle), early rave, terror (gabber), hypnotic, peak time (techno), schranz, hard rave (hardtechno), acid house, acid techno (acid), sequencer punk, body music, command control, old school (ebm), rhythmic noise, industrial rock (industrial), synthpop, electroclash (electropop), platformer, boss fight (chiptune). A genre name picks one of its styles. Any other style name is yours: give title, bpm and parts. If errors come back nothing was queued.',
+    inputSchema: {
+      thought: z.string().max(140).optional().describe('One sentence for the audience'),
+      title: z.string().max(40).optional(),
+      style: z.string().max(40).optional(),
+      key: z.string().max(3).optional().describe('Root note, such as f or bb. Your parts have to follow it'),
+      mode: z.string().max(24).optional(),
+      bpm: z.number().min(60).max(200).optional(),
+      parts: z
+        .object({
+          kick: PART.describe('main kick with .duck()'), kick2: PART.describe('kick variation'), fill: PART.describe('kick for the last bar of a phrase'),
+          bass: PART, bass2: PART, hook: PART.describe('the tune, first drop'), hook2: PART.describe('the tune bigger or answered, last drop'),
+          riff: PART.describe('the other lead'), soft: PART.describe('the tune as the break plays it'), chords: PART, texture: PART.describe('noise, drone, field recording'),
+          clap: PART, roll: PART.describe('snare roll for the build'), perc: PART, hats: PART, ride: PART.describe('full top end'),
+        })
+        .strict()
+        .optional(),
+      form: z
+        .array(z.object({ section: SECTION, play: z.array(SLOT).min(1).max(6), end: z.enum(['fill', 'hole']).optional(), riser: z.boolean().optional() }))
+        .min(4)
+        .max(40)
+        .optional()
+        .describe('Scenes of 8 bars each. Without it you get a dance form with break, build and two drops'),
+      mix: z.object({ kick: z.number(), bass: z.number(), lead: z.number(), hats: z.number(), perc: z.number(), atmos: z.number() }).partial().optional().describe('Fader offsets in dB, -8 to 6'),
+      hall: z.number().min(0).max(1).optional().describe('Shared reverb, 0 dry, 1 big hall'),
+      start: z.enum(['next', 'soon']).default('next').describe('next = after the current track, soon = on the next 4-bar line'),
+      wait: z.boolean().default(false).describe('Wait for the next moment afterwards'),
+    },
+  },
+  (args) => call('track', args),
+)
+server.registerTool(
+  'samples',
+  {
+    description: 'Loads a sample pack from GitHub while the set runs and returns the new sound names. Check the licence first.',
+    inputSchema: {
+      source: z.union([z.string(), z.record(z.union([z.string(), z.array(z.string())]))]).describe('"github:user/repo" or "github:user/repo/branch" with a strudel.json, or a map of your own: {"rain":["field/rain1.wav"]}'),
+      base: z.string().optional().describe('For a map: "github:user/repo/branch/folder"'),
+    },
+  },
+  (args) => call('samples', args),
+)
+server.registerTool(
+  'sounds',
+  { description: 'Finds loaded sounds by name, with their number of variants. Empty query lists the first 150.', inputSchema: { query: z.string().default('') } },
+  (args) => call('sounds', args),
+)
 server.registerTool(
   'ui',
   {

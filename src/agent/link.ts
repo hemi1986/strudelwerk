@@ -1,12 +1,14 @@
+import type { Brief } from '../engine/composer'
 import { player } from '../engine/player'
 import { LAYERS, type LayerName } from '../engine/types'
 import { onUserAction, receive } from './surfaces'
 
-/** The agent is asked for new material when this many bars are left. */
-const NOTICE = 8
 /** Below the usual tool timeouts, so waiting never looks like a hang. */
 const WAIT_MS = 45_000
-const PRESENT_MS = 90_000
+/** Research for a new style takes a while, that is not absence. */
+const PRESENT_MS = 240_000
+/** With a track running, the next one is wanted this many bars before its end. */
+const TRACK_NOTICE = 56
 
 interface PlayRequest {
   thought?: string
@@ -24,7 +26,7 @@ class AgentLink {
   connected = false
   private lastSeen = -Infinity
   private events: string[] = []
-  private askedFor = -1
+  private askedFor: unknown = null
   private known = new Map<LayerName, string>()
   private wake: (() => void) | null = null
 
@@ -60,13 +62,27 @@ class AgentLink {
   }
 
   private isDue() {
-    const { openFrom } = player.conductor
-    return openFrom !== this.askedFor && openFrom - player.position <= NOTICE
+    if (!player.running) return false
+    const { track, left } = player.conductor
+    return !player.queue.length && left <= TRACK_NOTICE && this.askedFor !== track
   }
 
   private async handle(method: string, params: Record<string, unknown>) {
     this.lastSeen = performance.now()
-    if (!player.running) return { status: 'No set is running. The human has to click a genre in the web app.' }
+    if (method === 'sounds') return { sounds: player.findSounds(String(params.query ?? '')) }
+    if (!player.loadedUp) {
+      if (method === 'next') await new Promise((resolve) => setTimeout(resolve, 5000))
+      return { status: 'The page is silent. The human has to type a wish or click a demo first, browsers insist on that.', events: this.events.splice(0) }
+    }
+    if (method === 'samples') return player.addSamples(params.source as string, params.base as string | undefined)
+    if (method === 'track') {
+      const { thought, start, wait = false, ...brief } = params as Brief & { thought?: string; start?: string; wait?: boolean }
+      const result = await player.playTrack(brief, start === 'soon')
+      if ('errors' in result) return result
+      if (thought) this.thought = thought
+      return wait ? { ...result, ...(await this.next()) } : result
+    }
+    if (!player.running && method !== 'next') return { status: 'Loaded but silent. Send a track to start the set.', events: this.events.splice(0) }
     if (method === 'look') {
       this.known.clear()
       return this.state()
@@ -92,7 +108,7 @@ class AgentLink {
         {
           start: start === 'phrase' ? openFrom : start === 'soon' ? undefined : start,
           hold: Math.max(4, Math.min(64, hold)),
-          bpm: bpm && Math.max(90, Math.min(200, bpm)),
+          bpm: bpm && Math.max(60, Math.min(200, bpm)),
           name: `DJ: ${thought ?? 'rebuild'}`,
         },
       )
@@ -114,10 +130,10 @@ class AgentLink {
       this.wake = null
     }
     this.lastSeen = performance.now()
-    if (!player.running) return { status: 'Set stopped.' }
+    if (!player.running) return { status: 'Silent. A track from you starts the set.', events: this.events.splice(0) }
     const due = this.isDue()
-    if (due) this.askedFor = player.conductor.openFrom
-    return this.state(due ? 'phrase is running out, new material please' : this.events.length ? 'the human did something' : 'nothing new, keep waiting')
+    if (due) this.askedFor = player.conductor.track
+    return this.state(due ? 'send the next track, this one ends soon' : this.events.length ? 'the human did something' : 'nothing new, keep waiting')
   }
 
   private state(reason?: string) {
@@ -137,7 +153,13 @@ class AgentLink {
       bar,
       bpm: Math.round(player.bpm * 10) / 10,
       section: conductor.section,
-      genre: conductor.genre === conductor.target ? conductor.genre : `${conductor.genre} → ${conductor.target}`,
+      track: {
+        ...Object.fromEntries((['title', 'style', 'key', 'mode', 'bpm'] as const).map((k) => [k, conductor.track[k]])),
+        chords: conductor.track.chords.join(' '),
+        bars_left: conductor.left,
+        next: player.queue[0]?.title ?? 'nothing from you yet',
+      },
+      genre: conductor.free ? 'yours' : conductor.genre === conductor.target ? conductor.genre : `${conductor.genre} → ${conductor.target}`,
       planned_until: conductor.openFrom,
       leine: this.leash < 0.34 ? 'short: do exactly what they ask' : this.leash < 0.67 ? 'medium: your own ideas within the frame' : 'long: break out, surprise',
       knobs: { ...player.knobs },

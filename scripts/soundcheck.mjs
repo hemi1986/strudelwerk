@@ -1,5 +1,5 @@
 // Plays the app in a muted Chrome and measures what we cannot hear:
-// level of every clip, a full set with transition and drop, errors, timing.
+// a full set with transition, every pad effect and a drop, errors, timing. Single parts: levels.mjs
 // Usage: pnpm dev, then: node scripts/soundcheck.mjs [screenshot-dir]
 import { chromium } from 'playwright-core'
 
@@ -17,7 +17,7 @@ page.on('console', (m) => {
 page.on('pageerror', (e) => note(`pageerror ${e.message}`))
 await page.goto('http://localhost:5199')
 const t0 = Date.now()
-await page.getByRole('button', { name: /techno/ }).click()
+await page.getByRole('button', { name: /^techno/ }).click()
 await page.waitForFunction(() => window.player.running || document.querySelector('[role=alert]'), null, { timeout: 60000 })
 console.log(`loaded in ${Date.now() - t0} ms, ${await page.evaluate(() => player.soundCount)} sounds`)
 
@@ -81,29 +81,6 @@ console.log('drop planned for bar', bar)
 await page.waitForFunction((b) => player.position >= b, bar)
 await row('drop', 4000)
 if (shots) await page.screenshot({ path: `${shots}/3-drop.png` })
-
-console.log('\nsingle clips (dB before master)')
-const clips = await page.evaluate(async () => {
-  player.conductor.onBar = () => {}
-  const { GENRE_BOOK } = await import('/src/engine/genres.ts')
-  const out = []
-  for (const [genre, { layers, bpm }] of Object.entries(GENRE_BOOK))
-    for (const [layer, codes] of Object.entries(layers))
-      codes.forEach((_, i) => out.push({ genre, layer, i, bpm }))
-  return out
-})
-for (const c of clips) {
-  const m = await page.evaluate(async ({ genre, layer, i }) => {
-    const { GENRE_BOOK } = await import('/src/engine/genres.ts')
-    const bar = Math.floor(player.position) + 1
-    player.timeline.clearFrom(0)
-    player.conductor.dropBar = null
-    player.timeline.set(layer, bar, player.clips.get(GENRE_BOOK[genre].layers[layer][i]))
-    await new Promise((f) => setTimeout(f, 2600))
-    return measure(3200)
-  }, c)
-  console.log(`${c.genre} ${c.layer} ${c.i}`.padEnd(22), 'peak', m.mix.peak, 'rms', m.mix.rms)
-}
 
 await page.keyboard.press('Escape')
 await page.waitForTimeout(500)

@@ -1,3 +1,4 @@
+import { RECIPES } from './dsp'
 import * as core from '@strudel/core'
 import * as mini from '@strudel/mini'
 import * as tonal from '@strudel/tonal'
@@ -20,6 +21,10 @@ const knob = (name: unknown, initial: unknown = 0.5) => {
   knobs[key] ??= Number(plain(initial))
   return core.ref(() => knobs[key])
 }
+/** How far the hand has opened the filters, 0 to 1. Half open when nobody touches the pad. */
+export const openness = { value: 0.5 }
+/** A cutoff in the human's hand: `.lpf(hand(400, 8000))`. */
+const hand = (low = 400, high = 8000) => core.ref(() => low * (high / low) ** openness.value)
 /** Double-quoted strings arrive as patterns; knob names need the text back. */
 const plain = (v: any): string => (core.isPattern(v) ? String(v.queryArc(0, 1)[0]?.value) : String(v))
 
@@ -40,39 +45,38 @@ function registerAcid() {
   }
 }
 
-/** Playable instruments, so a line of code starts out sounding finished. */
+/**
+ * Playable instruments, so a line of code starts out sounding finished. They shape recordings
+ * of real synth patches (public/instruments): `.stab('jupiter', 1800)` or just `.stab(1800)`.
+ * The name stands in single quotes, double quotes would make a pattern of it.
+ */
 function registerInstruments() {
   const P = core.Pattern.prototype
-  const saws = (p: Pattern | any, voices: number, detune: number) => p.s('supersaw').unison(voices).detune(detune)
-  /** Wide trance lead, filter snaps open on every note. */
-  P.anthem = function (cutoff: unknown = 2500) {
-    return saws(this, 7, 0.28).spread(0.6).attack(0.004).decay(0.35).sustain(0.55).release(0.22).lpf(cutoff).lpq(1).lpenv(2).lpd(0.25).lps(0.4)
+  const define = (name: string, voice: string, cutoff: number, shape: (p: any, cutoff: unknown, plain: any) => unknown) => {
+    P[name] = function (...args: unknown[]) {
+      const named = typeof args[0] === 'string'
+      return shape(this.s(named ? args[0] : voice).clip(1).postgain(1.6), args[named ? 1 : 0] ?? cutoff, this)
+    }
   }
+  /** Wide lead, filter snaps open on every note. */
+  define('anthem', 'jp8k', 2500, (p, cutoff) => p.attack(0.002).decay(0.35).sustain(0.65).release(0.2).lpf(cutoff).lpq(1).lpenv(2).lpd(0.25).lps(0.4))
   /** Short chord hit for dub and rave stabs. */
-  P.stab = function (cutoff: unknown = 1200) {
-    return saws(this, 5, 0.2).spread(0.5).attack(0.002).decay(0.22).sustain(0).release(0.08).lpf(cutoff).lpq(3).lpenv(2.2).lpd(0.13).lps(0).ftype('24db')
-  }
+  define('stab', 'jupiter', 1200, (p, cutoff) => p.attack(0.001).decay(0.24).sustain(0).release(0.08).lpf(cutoff).lpq(2).lpenv(2.4).lpd(0.14).lps(0).ftype('24db'))
   /** Soft bubble for sequences. */
-  P.pluck = function (cutoff: unknown = 900) {
-    return saws(this, 3, 0.12).spread(0.45).attack(0.001).decay(0.16).sustain(0).release(0.06).lpf(cutoff).lpq(5).lpenv(2.6).lpd(0.09).lps(0).ftype('24db')
-  }
+  define('pluck', 'syncpluck', 900, (p, cutoff) => p.attack(0.001).decay(0.18).sustain(0).release(0.08).lpf(cutoff).lpq(3).lpenv(2.6).lpd(0.1).lps(0).ftype('24db'))
   /** Slow wide bed. */
-  P.pad = function (cutoff: unknown = 1200) {
-    return saws(this, 7, 0.22).spread(0.7).attack(0.6).decay(0.5).sustain(0.8).release(1.2).lpf(cutoff).lpq(0.7)
-  }
-  /** Tight rolling bass: saw with a sine underneath. */
-  P.roll = function (cutoff: unknown = 300) {
-    return core.stack(
-      this.s('sawtooth').attack(0.002).decay(0.13).sustain(0.15).release(0.02).lpf(cutoff).lpq(4).lpenv(2.4).lpd(0.08).lps(0).ftype('ladder'),
-      this.s('sine').attack(0.002).decay(0.16).sustain(0.3).release(0.02).gain(0.9),
-    )
-  }
+  define('pad', 'oberheim', 1200, (p, cutoff) => p.attack(0.5).decay(0.5).sustain(0.85).release(1).lpf(cutoff).lpq(0.7))
+  /** Tight rolling bass with a clean sine underneath. */
+  define('roll', 'boog', 300, (p, cutoff, plain) => core.stack(
+    p.attack(0.001).decay(0.15).sustain(0.1).release(0.02).hpf(90).lpf(cutoff).lpq(3).lpenv(3).lpd(0.08).lps(0).ftype('24db'),
+    plain.s('sine').attack(0.002).decay(0.16).sustain(0.3).release(0.02).gain(0.9),
+  ))
 }
 
 let ready: Promise<void> | undefined
 export function initScope(): Promise<void> {
   ready ??= (async () => {
-    await core.evalScope(core, mini, tonal, { knob })
+    await core.evalScope(core, mini, tonal, { knob, hand })
     mini.miniAllStrings()
     registerAcid()
     registerInstruments()
@@ -82,6 +86,15 @@ export function initScope(): Promise<void> {
 
 /** Each layer has its own orbit, so sidechain targets are stable: kick=1, bass=2, lead=3 ... */
 export const orbitOf = (layer: LayerName) => LAYERS.indexOf(layer) + 1
+
+/**
+ * Strudel plays a sample without a note as if it were asked for c2, however it was tuned.
+ * Our own sounds then come out up to two octaves too low or a fifth too high.
+ */
+function atHome(value: Record<string, unknown>) {
+  const home = RECIPES[value.s as string]?.[0]
+  return home && value.note == null && value.freq == null ? { ...value, note: home } : value
+}
 
 export interface CompileOptions {
   hasSound?: (name: string) => boolean
@@ -96,7 +109,7 @@ export async function compile(layer: LayerName, code: string, { hasSound }: Comp
   const { pattern } = await core.evaluate(code, transpiler, {})
   if (!core.isPattern(pattern)) throw new Error(`${layer}: code does not return a pattern`)
 
-  const routed: Pattern = pattern.orbit(orbitOf(layer))
+  const routed: Pattern = pattern.withValue(atHome).orbit(orbitOf(layer))
   let total = 0
   for (let bar = 0; bar < TEST_BARS; bar++) {
     const haps = routed.queryArc(bar, bar + 1, { propagateExceptions: true })

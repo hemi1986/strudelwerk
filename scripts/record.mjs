@@ -1,17 +1,18 @@
 // Records full mixes and single layers to WAV so they can be analysed offline.
-// Usage: pnpm dev, then: node scripts/record.mjs <out-dir> [genre ...] [--solo]
+// Usage: pnpm dev, then: node scripts/record.mjs <out-dir> [genre or style ...] [--solo] [--takes=n]
 import { chromium } from 'playwright-core'
 import fs from 'node:fs'
 
 const [dir, ...rest] = process.argv.slice(2)
 const solo = rest.includes('--solo')
+const takes = Number(rest.find((a) => a.startsWith('--takes='))?.slice(8) ?? 1)
 const wanted = rest.filter((a) => !a.startsWith('--'))
 const browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] })
 const page = await browser.newPage()
 page.on('pageerror', (e) => console.log('pageerror', e.message))
 page.on('console', (m) => m.type() === 'error' && console.log('console', m.text().slice(0, 200)))
 await page.goto('http://localhost:5199')
-await page.getByRole('button', { name: /techno/ }).click()
+await page.getByRole('button', { name: /^techno/ }).click()
 await page.waitForFunction(() => window.player.running || document.querySelector('[role=alert]'), null, { timeout: 120000 })
 const alert = await page.locator('[role=alert]').allTextContents()
 if (alert.length) console.log('alert', alert)
@@ -27,6 +28,7 @@ await page.evaluate(async () => {
   player.conductor.onBar = () => {}
   window.recordClips = async (clips, seconds, bpm, genre) => {
     player.conductor.target = genre
+    player.conductor.track = { ...player.conductor.track, genre, mix: undefined, hall: undefined }
     const bar = Math.floor(player.position) + 1
     player.timeline.clearFrom(0)
     player.conductor.bpmAt = () => bpm
@@ -45,7 +47,6 @@ await page.evaluate(async () => {
     return { rate: ctx.sampleRate, data: btoa(s) }
   }
 })
-const book = await page.evaluate(async () => (await import('/src/engine/genres.ts')).GENRE_BOOK)
 const save = (name, { rate, data }) => {
   const pcm = Buffer.from(data, 'base64')
   const h = Buffer.alloc(44)
@@ -54,15 +55,20 @@ const save = (name, { rate, data }) => {
   h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40)
   fs.writeFileSync(`${dir}/${name}.wav`, Buffer.concat([h, pcm]))
 }
-for (const [id, { bpm, layers, form }] of Object.entries(book)) {
-  if (wanted.length && !wanted.includes(id)) continue
-  const most = Math.max(...Object.values(layers).map((v) => v.length))
-  if (solo) {
-    for (const [layer, codes] of Object.entries(layers))
-      for (const [i, code] of codes.entries()) save(`${id}-${layer}${i}`, await page.evaluate((a) => recordClips(...a), [[[layer, code]], 7, bpm, id]))
-  } else {
-    for (let i = 0; i < Math.min(2, most); i++)
-      save(`${id}-${i}`, await page.evaluate((a) => recordClips(...a), [form.drop.map((l) => [l, layers[l][i % layers[l].length]]), 10, bpm, id]))
+const styles = await page.evaluate(async () => Object.entries((await import('/src/engine/styles.ts')).STYLES).map(([style, { genre }]) => ({ style, genre })))
+for (const { style, genre } of styles) {
+  if (wanted.length && !wanted.includes(genre) && !wanted.includes(style)) continue
+  for (let take = 0; take < takes; take++) {
+  const { bpm, mixes, hook } = await page.evaluate(async ([style, solo, take]) => {
+    const { arrange } = await import('/src/engine/composer.ts')
+    const track = arrange(4711 + take * 97, { style }, [], player.kits)
+    await player.learn(track)
+    const { layers } = track.scenes.findLast((s) => s.section === 'drop')
+    const all = Object.entries(layers).map(([layer, slot]) => [layer, track.parts[slot]])
+    return { bpm: track.bpm, hook: track.parts.hook, mixes: solo ? all.map((one) => [one[0], [one]]) : [['drop', all]] }
+  }, [style, solo, take])
+  for (const [name, clips] of mixes) save(`${style.replaceAll(' ', '-')}${takes > 1 ? take : ''}-${name}`, await page.evaluate((a) => recordClips(...a), [clips, 9, bpm, genre]))
+  console.log(style, take, bpm, hook?.slice(0, 90))
   }
 }
 await browser.close()

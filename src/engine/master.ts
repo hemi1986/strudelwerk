@@ -122,6 +122,8 @@ export class Master {
 
     const param = (name: string) => this.worklet.parameters.get(name)!
     this.set = {
+      // Happens in the notes themselves, see hand() in compile.ts.
+      open: () => {},
       thin: (a, at) => ramp(thin.frequency, FLOOR * 60 ** a, at),
       muffle: (a, at) => {
         ramp(dull.frequency, OPEN * (180 / OPEN) ** a, at)

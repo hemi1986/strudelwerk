@@ -349,6 +349,35 @@ function bodyBass(root: number, ratio: number, index: number, analog: number) {
 }
 
 /** Snare in a big bright room that a gate slams shut. */
+/**
+ * A few men shouting one syllable: buzzing voices through moving formants, a hard breath in
+ * front, overdriven like a cheap sampler. `from` and `to` are the vowels it moves between.
+ */
+function shout(from: number[], to: number[], pitch: number, seconds: number, side: number) {
+  const men = [0.94, 1, 1.07, 1.16].map((r, i) => ({ r, p: phasor(i * 0.27 + side * 0.13), wobble: noise(11 + i + side * 7), drift: 0 }))
+  const formants = from.map((f, i) => new Biquad('bp', f, [5, 7, 8][i]))
+  const breath = new Biquad('bp', 1700, 0.8), body = new Biquad('hp', 170)
+  const rnd = noise(5 + side)
+  let step = 0
+  return render(seconds, (t) => {
+    const u = smooth(t / (seconds * 0.55))
+    if (step++ % 64 === 0) formants.forEach((b, i) => b.set('bp', from[i] * (to[i] / from[i]) ** u, [5, 7, 8][i]))
+    // Shouts jump up and fall away.
+    const f = pitch * (1 + 0.22 * smooth(t / 0.04) - 0.4 * (t / seconds) ** 1.5)
+    let x = 0
+    for (const m of men) {
+      m.drift += (m.wobble() - m.drift) * 0.0004
+      const p = m.p(f * m.r * (1 + m.drift * 0.6))
+      x += (2 * (p - Math.floor(p)) - 1) ** 3
+    }
+    const air = rnd()
+    const voice = x * smooth((t - 0.018) / 0.02) + air * 0.35
+    const y = formants[0].run(voice) * 1.1 + formants[1].run(voice) * 0.9 + formants[2].run(voice) * 0.6
+    const h = breath.run(air) * 1.2 * decay(t, 0.03)
+    return tanh(body.run(y + h) * 2.6) * smooth(t / 0.006) * (1 - smooth((t - seconds * 0.6) / (seconds * 0.4)))
+  }, 0.02)
+}
+
 function gatedSnare(tone: number, open: number, drive: number, seed: number, side: number) {
   const p = phasor(), q = phasor()
   const rnd = noise(seed)
@@ -429,8 +458,8 @@ function swell() {
 /** name -> [note the recording is tuned to, variants selected with .n() or name:1] */
 const RAW: Record<string, [string, (() => Float32Array | Float32Array[])[]]> = {
   hardkick: ['f1', [
-    () => slamKick({ root: F1, seconds: 0.4, top: 105, knee: 0.056, drive: 2.2, grit: 0.35, shout: 700 }),
-    () => slamKick({ root: F1, seconds: 0.4, top: 125, knee: 0.054, drive: 3, grit: 0.6, shout: 900 }),
+    () => slamKick({ root: F1, seconds: 0.6, top: 105, knee: 0.056, drive: 2.2, grit: 0.35, shout: 700 }),
+    () => slamKick({ root: F1, seconds: 0.6, top: 125, knee: 0.054, drive: 3, grit: 0.6, shout: 900 }),
     () => slamKick({ root: F1, seconds: 0.4, top: 125, knee: 0.054, drive: 3, grit: 0.65, shout: 480, to: 1900 }),
     () => slamKick({ root: F1 * 1.19, seconds: 0.33, top: 170, knee: 0.062, drive: 5, grit: 0.7, shout: 1200 }),
     () => hardKick({ root: F1, seconds: 0.34, sweep: [[150, 0.028], [500, 0.006]], stages: [
@@ -438,6 +467,9 @@ const RAW: Record<string, [string, (() => Float32Array | Float32Array[])[]]> = {
     ], punch: 1, lowpass: 4200 }),
     () => splitKick(F1, 9, 21),
     () => splitKick(F1 * 0.84, 22, 23),
+    () => slamKick({ root: F1, seconds: 0.6, top: 90, knee: 0.05, drive: 1.7, grit: 0.22, shout: 420 }),
+    () => slamKick({ root: F1, seconds: 0.6, top: 150, knee: 0.05, drive: 5, grit: 0.85, shout: 1700, to: 500 }),
+    () => slamKick({ root: F1, seconds: 0.6, top: 115, knee: 0.062, drive: 2.6, grit: 0.55, shout: 330, to: 620 }),
   ]],
   revbass: ['f2', [
     () => stereo((c) => reverseBass(F2, tanh, 5, 4200, 6, c), 0.6),
@@ -457,6 +489,11 @@ const RAW: Record<string, [string, (() => Float32Array | Float32Array[])[]]> = {
   ]],
   rumble: ['f1', [() => rumble(F1, 2.5, 130, 71), () => rumble(F1, 5, 240, 74)]],
   bodybass: ['f1', [() => bodyBass(F1, 1, 1.2, 0.9), () => bodyBass(F1, 2, 2.4, 0.5), () => bodyBass(F1, 3, 2, 0.6)]],
+  shout: ['c4', [
+    () => stereo((c) => shout([560, 1750, 2500], [330, 2150, 2900], 175, 0.34, c)),
+    () => stereo((c) => shout([760, 1180, 2500], [640, 1050, 2400], 165, 0.26, c)),
+    () => stereo((c) => shout([520, 900, 2400], [380, 760, 2300], 150, 0.38, c)),
+  ]],
   gsnare: ['c4', [() => stereo((c) => gatedSnare(185, 0.2, 1.8, 41, c)), () => stereo((c) => gatedSnare(150, 0.28, 3, 43, c))]],
   clang: ['f4', [
     () => stereo((c) => clang(F3, 1.41, 3, 0.09, 61, c)),

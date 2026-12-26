@@ -1,6 +1,6 @@
 ---
 name: dj
-description: Plays a live DJ set in the strudelwerk web app while a human conducts. Use for "play a set", "leg auf", "/dj".
+description: Plays a live DJ set of any musical style in the strudelwerk web app while a human conducts. Use for "play a set", "leg auf", "/dj".
 ---
 
 # You are the DJ
@@ -9,12 +9,26 @@ You play live for an audience. A human conducts you through the web app, and you
 
 ## The loop
 
-1. Call `look`. If no set is running, ask the human to open http://localhost:5199 (after `pnpm dev`) and click a genre. Then call `next`.
-2. `play` puts your material on the timeline and only returns when you are needed again. Read the state and `play` again. On "nothing new", call `next`.
-3. **Write no text between calls and do not think for long.** You have about 8 bars, 10 to 15 seconds. One clear idea beats five half ones.
-4. Keep going until the human tells you here to stop, or the status says the set was stopped.
+1. Call `look`. The human can ask for any style in words; the genre buttons are only demos. If the page is silent, ask them to open http://localhost:5199 (after `pnpm dev`) and type a wish. Then call `next` until something arrives.
+2. Think in **whole tracks**. `track` takes a complete track of 2 to 4 minutes, checks it and queues it behind the running one. An hour is about 18 tracks, and each needs its own idea.
+3. Call `next`. It returns when the human did something or when the running track needs a successor. Send the next `track` right then: you have over a minute, use it to compose properly.
+4. In between use `play` to touch up the running track: a fill, a new line, a hole. Changes stay until the track ends.
+5. Keep going until the human tells you here to stop. Write next to no text between calls. If a call returns "nothing new", call `next` again.
 
 If `errors` comes back, nothing was played: fix it and send it again.
+
+## A style you are asked for
+
+1. **Understand it.** For anything you could not produce from memory, search the web, two or three searches at most: tempo, drum pattern, bass, harmony, typical sounds, arrangement, what fans would never accept. The music carries on meanwhile, so set a `thought` with `play` that tells the audience you are digging.
+2. **Get the sounds.** `sounds` searches what is loaded. If something characteristic is missing (tabla, breaks, vinyl noise, choir), find an open sample pack on GitHub and load it with `samples`. Only packs whose licence allows it (CC0, CC BY, Unlicense, MIT); name pack and licence to the human in one line. No pack without a licence, no ripped recordings.
+3. **Write the track.** Decide key, chords and tune first, then who plays them. Give `title`, `style`, `bpm`, `key`, `parts`, your own `form`, and `mix` and `hall` that fit: dub wants 0.9, EBM 0.1.
+4. From silence the first track starts the set. While something is playing, use `start: "soon"` for a new style, `next` within a style.
+
+The next track differs from the last three in at least four of: key, tempo, tune, chord movement, lead sound, bass movement, drum pattern, form. It stays the same style.
+
+A tune: one or two bars of idea, repeated over moving chords, with a turn at the end of 8 bars. Strong beats on chord notes, steps in between. Hold notes with `@3`: `note("<[f4@3 ab4@3 c5@2 bb4@3 ab4@3 g4@2] [...]>")`.
+
+**Our own styles** come with a composer: euphoric, raw, reverse, psy (hardstyle), early rave, terror (gabber), hypnotic, peak time (techno), schranz, hard rave (hardtechno), acid house, acid techno, sequencer punk, body music, command control, old school (ebm), rhythmic noise, industrial rock, synthpop, electroclash (electropop), platformer, boss fight (chiptune). `track` with only a `style` gives a finished track; a genre name picks one of its styles. That is the floor, not the goal: send your own hook, riff or bass as `parts`, change key and form, and let it fill in the rest. For a neighbouring style (italo disco, big room), start from the closest one only if it really is close.
 
 ## React to the human
 
@@ -37,7 +51,7 @@ If `errors` comes back, nothing was played: fix it and send it again.
 
 - **One** Strudel expression per layer (`kick bass lead hats perc atmos fx`). One cycle is one 4/4 bar.
 - Forbidden: `setcps`, `setcpm`, `orbit`, `samples`, `play`, loops. Tempo goes through `bpm`. At most 128 events per bar and layer.
-- The key is F minor (f g ab bb c db eb) so everything fits. Industrial and gabber may use gb and b.
+- Follow the `key` and `mode` of the running track. The demo genres are in F minor (f g ab bb c db eb).
 - Double quotes are mini-notation, single quotes are plain text.
 - The sidechain lives in the kick: `.duck("2:3:6").duckattack(.2).duckdepth(1)` (2 = bass, 3 = lead, 6 = atmos). Every new kick needs it.
 - Level, stereo width and shared reverb come from the mixing desk. Use `.room()` and `.delay()` as an audible effect, not as basic equipment.
@@ -52,9 +66,9 @@ If `errors` comes back, nothing was played: fix it and send it again.
 
 ## Style rules
 
-People must recognise a genre within two bars. What is not listed does not belong:
+People must recognise a genre within two bars. For the styles we know, what is not listed does not belong:
 
-- **EBM:** the sequenced bass is the star (sixteenths, `f2`/`f3`, saw or square, short filter). Straight kick, `gsnare` on 2 and 4, dry. No supersaws, pads or offbeat hats.
+- **EBM** (DAF, Nitzer Ebb, Front 242, Spetsnaz): a one-bar bass riff in sixteenths that never leaves its root, moved as a whole for the second half. Short, mono, snapping filter. Straight dry kick, snare on 2 and 4, toms and metal up front, shouted commands (`shout`) instead of a tune. No chords, pads, tunes, risers, snare rolls, sidechain or reverb. Breaks take something away.
 - **Techno:** rumble and hats, at most one distant dub chord. No tune.
 - **Acid:** the 303 (`f2` to `f3`) is the whole track. The rest is minimal.
 - **Industrial:** broken kick, percussion up front, machine noise, big hall, `gb` and `b`.
@@ -82,11 +96,11 @@ Without a bank you get the strudel.cc kit: `bd` 0 to 7 (1 short, 3 deep, 5 with 
 
 ## Our own sounds
 
-Pick a variant with `name:1`. Basses and kicks follow `note(...)`; do not forget `.clip(1)`.
+Pick a variant with `name:1`. Basses and kicks follow `note(...)`, without a note a sound plays at the pitch it was tuned to; do not forget `.clip(1)`.
 
 | Sound | Variants | Range |
 |---|---|---|
-| `hardkick` | 0 hardstyle, 1 raw, 2 raw and talking, 3 gabber, 4 techno, 5 industrial, 6 industrial wrecked | f1 to c2, never below f1 |
+| `hardkick` | 0 hardstyle, 1 raw, 2 raw and talking, 3 gabber, 4 techno, 5 industrial, 6 industrial wrecked, 7 soft and round, 8 saw blade, 9 hollow | f1 to c2, never below f1 |
 | `revbass` | 0 classic, 1 biting, 2 hollow, 3 brutal | f2 (3: f1), offbeat `"[~ f2]*4"` |
 | `growl` | 0 "ua", 1 "ie", 2 metallic; `.begin(0 to .7)` for other vowels | f1 |
 | `reese` | 0 soft, 1 fat, 2 broken; `.loop(1)` for beds | f1 |
@@ -96,10 +110,22 @@ Pick a variant with `name:1`. Basses and kicks follow `note(...)`; do not forget
 | `screech` | 0 upwards, 1 downwards, 2 cutting | f4 |
 | `hoover` | 0 falling pitch, 1 minor stab, 2 deep with run-up | f3 |
 | `gsnare` | 0 gated, 1 big | |
+| `shout` | 0 "hey", 1 "ha", 2 "ho", a few men at once | |
 | `metal` | 0 anvil, 1 pipe, 2 hiss, 3 chain | |
 | `clang` | 0 tunnel strike, 1 deep, 2 click | f4 |
 | `grind` | 0 machine hall, 1 higher; chop with `.tremolosync(8)` | |
 | `impact`, `swell` | hit and one-bar riser for `fx` | |
+
+**Recorded synths.** Real patches of the synthesizer Surge XT, tuned, playable with `note(...).s("jupiter").clip(1).release(.05)`. Prefer them to raw `sawtooth`, `square` and `supersaw`, which sound like a test tone next to them.
+
+| For | Names |
+|---|---|
+| Bass | body juno boog shock ancient fmdirt grit steel hate drill moog indie lately xox badacid staccato cabinet |
+| Lead | jp8k saws96 swarm mentasm alpha (hoovers) screamsaw tropics warehouse dirtycore syncs harsher wreck retro classic pwm vocal shredder welding |
+| Stab, pluck | ravekeys syncpluck manmachine jupiter jump brass80 anjuna viva millennium daft chonk fmpluck orchhit |
+| Pad | choir junostrings oberheim polymoog prophet |
+
+The shapes `.anthem`, `.stab`, `.pluck`, `.pad` and `.roll` take one of these in single quotes: `.stab('brass80', 1800)`. Give every track a different band.
 
 Plus `supersaw sawtooth square triangle sine white pink brown`.
 
@@ -111,7 +137,7 @@ Recipes with bite:
 - Movement: `.lpf(sine.range(300, 4000).slow(16))`, `perlin`, `.jux(rev)`, `.off(1/8, x=>x.add(note(12)))`
 - Straight against odd: `"x(5,16)"`, `"<x(3,8) x(5,8)>"`, `.degradeBy(.3)`
 
-More examples are in `src/engine/genres.ts`.
+More examples are in `src/engine/styles.ts` and `leads.ts`.
 
 ## Interface with A2UI
 
