@@ -1,0 +1,35 @@
+// strudelwerk: hardstyle. The tail of the kick plays the tune's roots. Paste into strudel.cc, ctrl+enter.
+// Eight bars reverse bass, eight bars drop. The slider opens the lead.
+setcpm(150/4)
+
+const open = slider(3200, 400, 8000)
+const root = "<e1 c1 g1 d1>"
+
+// click plus overdriven sine that falls onto the root
+punch: s("RolandTR909_bd*4").decay(.08).distort("3:.4").gain(.7).orbit(1)
+tail: note(root).struct("x*4").s("sine")
+  .penv(30).pattack(0).pdecay(.055).attack(0).decay("<.17!8 .34!8>").sustain(0)
+  .distort("<4:.45!8 9:.28!8>").lpf("<1200!8 4500!8>").gain(.8).orbit(1)
+
+// swells between the kicks, silent on them
+reverse: note(root).add(note(12)).struct("[~ x]*4").s("sawtooth")
+  .attack(.09).decay(.08).sustain(0).lpf(420).lpq(3)
+  .distort("3:.4").gain(.7).mask("<1!8 0!8>").orbit(2)
+
+lead: note(`<
+  [b4@3 e5@3 g5@2 fs5@3 e5@3 d5@2] [e5@3 c5@3 g4@2 c5@4 d5@4]
+  [b4@3 d5@3 g5@2 a5@3 g5@3 fs5@2] [fs5@3 d5@3 a4@2 d5@4 ds5@4]>`)
+  .layer(
+    x => x.s("supersaw").detune(.25).gain(.42),
+    x => x.sub(note(12)).s("sawtooth").distort("1.5:.3").gain(.22))
+  .attack(.005).decay(.3).sustain(.5).release(.08).lpf(open)
+  .room(.35).delay(.25).delaytime(.3).delayfeedback(.35)
+  .mask("<0!8 1!8>").orbit(3)
+
+// chords in the rhythm of the lead
+chords: note("<[e3,b3,g4] [c3,g3,e4] [g3,b3,d4] [d3,a3,fs4]>")
+  .struct("<[x@3 x@3 x@2 x@3 x@3 x@2] [x@3 x@3 x@2 x@4 x@4]>")
+  .s("supersaw").decay(.2).sustain(.3).release(.05).lpf(open).gain(.25)
+  .mask("<0!8 1!8>").orbit(3)
+
+clap: s("~ RolandTR909_cp ~ RolandTR909_cp").room(.2).gain("<.5!8 .25!8>").orbit(4)

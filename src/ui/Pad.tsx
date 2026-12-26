@@ -11,6 +11,7 @@ const point = (turn: number, r: number) => [Math.sin(turn * 2 * Math.PI) * r, -M
 export function Pad({ sectors }: { sectors: Sector[] }) {
   const origin = useRef<[number, number] | null>(null)
   const hand = useRef<[number, number]>([0, 0])
+  const wasPending = useRef(false)
   const [, tick] = useState(0)
 
   useEffect(() => {
@@ -19,8 +20,10 @@ export function Pad({ sectors }: { sectors: Sector[] }) {
 
   useFrame(() => {
     if (origin.current) player.hold(...hand.current)
-    // Also redraws while a drop is pending and the handle is already back home.
-    if (origin.current || player.conductor?.dropBar != null) tick((n) => n + 1)
+    // Also redraws while a drop is pending, and once more when it has landed.
+    const pending = player.conductor?.dropBar != null
+    if (origin.current || pending || wasPending.current) tick((n) => n + 1)
+    wasPending.current = pending
   })
 
   const move = (e: PointerEvent) => {

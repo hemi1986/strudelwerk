@@ -4,6 +4,8 @@ import { LAYERS, type LayerName } from './types'
 const CEILING: Record<LayerName, number> = { kick: -10, bass: -13, lead: -13, hats: -20, perc: -15, atmos: -18, fx: -13 }
 /** Quieter than ceiling minus this gets lifted, anything in between is left alone. */
 const WINDOW = 4
+/** How loud the composer's parts usually are. A new clip starts from here until it has been heard. */
+const USUAL: Record<LayerName, number> = { kick: -10, bass: -14, lead: -16, hats: -26, perc: -17, atmos: -20, fx: -15 }
 const MAX_LIFT = 12
 const MAX_CUT = 20
 const SILENCE = 1e-5
@@ -66,7 +68,8 @@ export class Engineer {
 
   private trimOf(layer: LayerName, code: string | null) {
     const seen = code ? this.heard.get(`${layer} ${code}`) : undefined
-    if (!seen || seen.frames < ENOUGH) return 0
+    if (!code) return 0
+    if (!seen || seen.frames < ENOUGH) return trimFor(layer, USUAL[layer], this.mix[layer])
     return trimFor(layer, 10 * Math.log10(seen.power / seen.frames), this.mix[layer])
   }
 

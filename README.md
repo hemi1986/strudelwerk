@@ -2,11 +2,11 @@
 
 An AI agent plays a live DJ set by writing [Strudel](https://strudel.cc) code. You conduct it.
 
-![strudelwerk playing hardstyle: running code on the left, the effect pad on the right](docs/strudelwerk.png)
+![strudelwerk playing dark disco: the DJ's question and the running code on the left, the effect pad and the bent body of the lead on the right, a dancing Claude at the bottom](docs/strudelwerk.png)
 
-You pick a genre, the music never stops, and the code you hear is the code you see. Claude invents new patterns while the set is running, rebuilds the track when you change genre, and hands you controls it made up for the moment. You bend the sound on the pad, shout wishes and decide how long the leash is.
+You ask for any style in your own words, the music never stops, and the code you hear is the code you see. Claude looks up what makes the style, fetches samples if it needs them, writes one track after another and hands you controls it made up for the moment. You throw effects with the pad, bend the sound of every voice with your hands, shout wishes and decide how long the leash is.
 
-There is no API key involved. The DJ is a [Claude Code](https://claude.com/claude-code) session on your machine that talks to the page through a small local MCP server. Without it, an autopilot keeps the set going.
+There is no API key involved. The DJ is a [Claude Code](https://claude.com/claude-code) session on your machine that talks to the page through a small local MCP server. Without it, an autopilot plays the demo genres.
 
 ## Quick start
 
@@ -17,13 +17,13 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5199 and click a genre. The first start downloads the drum samples and caches them in `.cache`, later starts work offline.
+Open http://localhost:5199 and click a demo genre. The first start downloads the drum samples and caches them in `.cache`, later starts work offline.
 
 ### Let Claude play
 
-1. Keep `pnpm dev` running and start a set in the browser.
+1. Keep `pnpm dev` running and the page open.
 2. Run `claude` in this folder and approve the `dj` MCP server.
-3. Type `/dj`.
+3. Type `/dj`, then ask for something in the browser: "dub techno in the rain".
 
 Choose "always allow" for the DJ tools, otherwise a permission prompt interrupts the set. If Claude is late or offline, the autopilot takes over and keeps using its ideas.
 
@@ -31,30 +31,60 @@ Choose "always allow" for the DJ tools, otherwise a permission prompt interrupts
 
 | Control | What it does |
 |---|---|
-| **Genre** | Starts a set, or rebuilds the running one: new kick and bass arrive four bars into the change |
+| **Zuruf** | A shout to the DJ. Any style, or any wish such as "more pressure, less melody" |
+| **Demos** | Nine genres that play without Claude. During a set the music is rebuilt, new kick and bass arrive after four bars |
+| **Next track** | Skips to the next one |
 | **Pad** | Drag towards an effect, further out is stronger, let go and it springs back. Each genre has its own set |
+| **Bodies** | Every voice is a living body with its own sound running along the skin. Grab the skin and bend it: buzz saw or soft, open or dark, long or short, wide or mono, loud or off, echo. It stays that way, a double click lets it go |
 | **Rim of the pad** | Hold to charge a drop, let go to fire it on the next four-bar line |
 | **Layer name** | Click `kick`, `lead` and so on, and the pad only grabs those layers |
-| **Zuruf** | A shout to the DJ, such as "more pressure, less melody" |
 | **Leine** | The leash. Short: the DJ obeys. Long: it breaks out |
 | **Esc** | Silence |
 
 Zuruf and Leine are German for shout and leash. They stay.
 
-Below the leash the agent builds its own controls with [A2UI](https://a2ui.org): knobs that are wired into the running code, and offers you can accept or refuse.
+What the DJ says and asks appears above the code. It builds these controls itself with [A2UI](https://a2ui.org): offers you can accept or refuse, and knobs that are wired into the running code. The leash, the plan for the next bars and the log are below the code.
 
-## Genres
+The Claude at the bottom dances to the kick it hears, not to a clock. Without a kick it sways with its eyes closed, and for a drop it puts on sunglasses.
 
-| Genre | BPM | Recognise it by |
-|---|---|---|
-| EBM | 122 | Dry sequenced bass, gated snare |
-| Techno | 134 | Rumble and hats, no tune |
-| Acid | 138 | The 303 is the whole show |
-| Industrial | 142 | Broken kick, machines, a big hall |
-| Hardstyle | 152 | Distorted kick, reverse bass, a large melody |
-| Gabber | 175 | Kick and hoover, little else |
+## Demo genres
 
-Everything is in F minor, so any two genres can overlap during a change.
+They play without Claude, one composed track after another. Every track has its own key, tempo, chords, tune, sounds and form.
+
+| Genre | Styles |
+|---|---|
+| Electropop | synthpop, electroclash |
+| EBM | sequencer punk, body music, command control, old school |
+| Techno | hypnotic, peak time |
+| Acid | acid house, acid techno |
+| Industrial | rhythmic noise, industrial rock |
+| Hardtechno | schranz, hard rave |
+| Hardstyle | euphoric, raw, reverse, psy |
+| Gabber | early rave, terror |
+| Chiptune | platformer, boss fight |
+
+Claude can use these styles too and replace any part of a track with its own, or write in a style that is not listed.
+
+## Instruments
+
+The synths are recordings of 53 presets of [Surge XT](https://surge-synthesizer.github.io), an open synthesizer, in `public/instruments`, plus five of its kicks. They ship with the repo. What you record with Surge XT is yours, [factory presets included](https://surge-synthesizer.github.io/faq). To add more:
+
+1. Unpack `surge-xt-macos-1.3.4-pluginsonly.zip` from the [releases](https://github.com/surge-synthesizer/releases-xt/releases) to `.cache/surge/zip`.
+2. Clone the tag `release_xt_1.3.4` of [surge](https://github.com/surge-synthesizer/surge) to `.cache/surge/src` for the presets.
+3. Add a line to `scripts/instruments.py` and run `uv run scripts/instruments.py <name>`.
+
+### Studio loops
+
+With loops the demo genres sound a lot more like records. They come from [MusicRadar's SampleRadar](https://www.musicradar.com/news/tech/free-music-samples-royalty-free-loops-hits-and-multis-to-download), free to use in music but not to be handed on, so everybody fetches their own copy (about 4 GB) into `.cache`. You need [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv run scripts/packs.py    # download
+uv run scripts/kits.py     # bands that fit together, for the demo genres
+uv run scripts/synths.py   # single notes as instruments
+uv run scripts/loops.py index  # 3500 loops the DJ can search and fit to any key and tempo
+```
+
+Hard kicks come from your own files in `.cache/hardstyle`. Without any of this the genres play on synthesisers.
 
 ## How it works
 
@@ -67,13 +97,15 @@ Claude Code ── MCP (stdio) ── server/mcp.mjs
 ```
 
 - **`src/engine/timeline.ts`** knows which code plays on which layer from which bar.
-- **`src/engine/conductor.ts`** handles form, genre changes and drops, and is the autopilot.
+- **`src/engine/conductor.ts`** plays tracks scene by scene and handles genre changes and drops.
+- **`src/engine/composer.ts`** writes a track, or turns the agent's brief into one. `styles.ts` says what makes a style, `leads.ts` holds the lead sounds, `theory.ts` the notes, chords and tunes.
 - **`src/engine/compile.ts`** checks Strudel code before it may play. It also adds `knob()` and the instruments `.anthem() .stab() .pluck() .pad() .roll() .acid()`.
-- **`src/engine/genres.ts`** holds the starting material: patterns, form, mix and space per genre.
 - **`src/engine/dsp.ts`** synthesises the kicks, basses and screeches that per-note effects cannot reach.
 - **`src/engine/console.ts`**, **`engineer.ts`** and **`master.ts`** are the mixing desk, automatic levels, pad effects and mastering.
+- **`src/engine/shape.ts`** is what your hands do to a voice: part of it happens inside the notes, the rest in the voice's own channel.
+- **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.
-- **`server/`** contains the bridge, the MCP server and the sample cache.
+- **`server/`** contains the bridge, the MCP server, the sample cache and the loop search (`scripts/loops.py`).
 - **`.claude/skills/dj/`** teaches Claude how to play.
 
 Code the agent sends runs in your browser. The check in `compile.ts` prevents musical accidents, it is not a sandbox. The bridge only accepts requests from your own machine with a custom header, so other websites cannot reach it.
@@ -85,17 +117,28 @@ pnpm test                          # timing, genre changes, code checks, sound r
 pnpm build
 ```
 
-These scripts need `pnpm dev` and drive a muted Chrome:
+These scripts need `pnpm dev` and drive a muted Chrome. The newest page gets the DJ, so do not run them against a set that is playing. Use a second copy of the folder on its own port instead:
+
+```sh
+PORT=5299 pnpm dev
+APP_URL=http://localhost:5299 node scripts/longset.mjs
+```
+
 
 | Script | Purpose |
 |---|---|
 | `node scripts/guest-dj.mjs` | Plays through the real MCP server, the way Claude does |
 | `node scripts/journey.mjs hardstyle ebm` | Logs what a listener gets after a click and a genre change |
 | `node scripts/longset.mjs` | Travels through several genres and watches timing and memory |
-| `node scripts/soundcheck.mjs` | Levels of every clip, the pad and a drop |
-| `node scripts/record.mjs <dir>` | Records every genre to WAV |
+| `node scripts/anystyle.mjs` | A style without a demo: Zuruf, samples from GitHub, whole tracks |
+| `node scripts/levels.mjs` | Loudness of every part in every style |
+| `node scripts/shapes.mjs` | Bends the lead in every direction and measures what comes out |
+| `node scripts/soundcheck.mjs` | Genre change, pad effects and a drop |
+| `node scripts/record.mjs <dir>` | Records every style to WAV |
 
 `uv run --with numpy --with scipy python scripts/analyse.py <dir>/*.wav` reports punch, stereo width and spectrum of the recordings.
+
+`demos/` holds test pieces for [strudel.cc](https://strudel.cc): paste one, press ctrl+enter and judge a sound by ear before it goes into the app. What makes each style is collected in [docs/styles-research.md](docs/styles-research.md).
 
 ## Status
 
@@ -107,7 +150,7 @@ Early and loud. Planned next: conducting by gravity, with genres as masses and t
 - Drums from [uzu-drumkit](https://github.com/tidalcycles/uzu-drumkit) by Switch Angel, Mot4i and Ludens, and the Tidal drum machine samples
 - Wavetables from [uzu-wavetables](https://github.com/tidalcycles/uzu-wavetables)
 
-Samples are downloaded at runtime and are not part of this repository.
+Samples are downloaded at runtime and are not part of this repository. Packs that Claude adds during a set come from GitHub under their own licences.
 
 ## License
 

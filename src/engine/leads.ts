@@ -1,0 +1,57 @@
+// Who sings the tune. Every entry turns a melody in octave 4 into a finished sound.
+// Most are recordings of real synth patches, see scripts/instruments.py.
+// `postgain` brings them all to about the same level, so a new track never jumps out.
+
+const ECHO = '.delay(.3).delaytime(.296).delayfeedback(.4)'
+const chip = (N: string, rest: string) => `${N}${rest}.attack(.001).release(.01).postgain(1.7)`
+/** A recorded instrument, played as long as the note is written. */
+const real = (name: string, rest = '') => (N: string) => `${N}.s("${name}").clip(1).release(.08).postgain(1.9)${rest}`
+
+export const LEADS = {
+  // Big and trancey
+  wall: (N) => `${N}
+  .layer(x=>x.s("jp8k"), x=>x.add(note(12)).s("saws96").hpf(900).gain(.5), x=>x.sub(note(12)).s("swarm").gain(.6))
+  .clip(1).release(.12).postgain(1.6)${ECHO}`,
+  swarm: real('swarm', `.lpf(6500)${ECHO}`),
+  fifths: (N) => `${N}.layer(x=>x.s("warehouse"), x=>x.add(note(7)).s("warehouse").gain(.45), x=>x.sub(note(12)).s("jp8k").gain(.4)).clip(1).release(.1).postgain(1.6)`,
+  opening: real('saws96', '.release(.2).lpf(saw.range(600, 9000).slow(16)).delay(.3).delaytime(.296).delayfeedback(.45)'),
+  viva: real('viva', ECHO),
+  pad: (N) => `${N}.pad('choir', saw.range(900, 7000).slow(16)).attack(.03).release(.6)`,
+  // Dirty
+  shout: real('screamsaw', '.penv(7).pdecay(.05).distort("1.4:.5").hpf(300).lpf(sine.range(3000, 9000).slow(8))'),
+  wave: real('syncs', '.distort("1.2:.6").hpf(250)'),
+  siren: real('dirtycore', '.penv("<12 -12 5 12>").pdecay(.12).distort("1.5:.5").hpf(400)'),
+  sting: (N) => `${N}.s("screech:<0 2>").clip(.9).delay(.3).delaytime(.197).delayfeedback(.4)`,
+  hoover: (N) => `${N}.sub(note(12)).s("mentasm").clip(1).postgain(1.9).penv("<-5 0 -7 0>").pdecay(.09).release(.06).delay(.2).delaytime(.197)`,
+  alpha: (N) => `${N}.sub(note(12)).s("alpha").clip(1).postgain(1.9).penv("<0 -12 0 -5>").pdecay(.1).release(.06).distort("1:.7").delay(.2).delaytime(.197)`,
+  dirt: (N) => `${N}.sub(note(12)).s("wreck").clip(.8).postgain(1.9).release(.03).lpf(3800).lpenv(1.5).lpd(.12)`,
+  harsher: real('harsher', '.clip(.85).hpf(250)'),
+  shredder: real('shredder', '.hpf(300).delay(.25).delaytime(.197).delayfeedback(.35)'),
+  welding: real('welding', '.clip(.8).hpf(250).lpf(7000)'),
+  // Machines
+  acid: (N) => `${N}.sub(note(24)).acid(sine.range(500, 2600).slow(8), "0 0 1 0 0 1 0 1").distort("1.6:.5").postgain(3)`,
+  hollow: real('tropics', '.delay(.3).delaytime(.197).delayfeedback(.4)'),
+  ravekeys: real('ravekeys', '.delay(.25).delaytime(.197).delayfeedback(.35)'),
+  brass: (N) => `${N}.sub(note(12)).s("jump").clip(1).postgain(1.9).release(.06)`,
+  buzz: real('manmachine', '.delay(.2).delaytime(.12)'),
+  // Clean and sweet
+  pluck: real('syncpluck', '.lpf(sine.range(1500, 8000).slow(16)).delay(.4).delaytime(.296).delayfeedback(.5)'),
+  anjuna: real('anjuna', '.release(.3).delay(.4).delaytime(.296).delayfeedback(.5)'),
+  bell: real('fmpluck', '.release(.4).delay(.35).delaytime(.296).delayfeedback(.45)'),
+  whistle: (N) => `${N}.add(note(12)).s("triangle").fmi(1.1).fmh(2).vib(6).vibmod(.18)
+  .attack(.01).decay(.3).sustain(.7).release(.25).distort("1:.6").delay(.4).delaytime(.296).delayfeedback(.5)`,
+  glass: real('millennium', '.release(.3).delay(.3).delaytime(.375).delayfeedback(.35)'),
+  singer: real('vocal', '.vib(5).vibmod(.1).delay(.25).delaytime(.375).delayfeedback(.35)'),
+  softsaw: real('classic', '.lpf(5000).delay(.25).delaytime(.375).delayfeedback(.35)'),
+  retro: real('retro', '.delay(.25).delaytime(.375).delayfeedback(.35)'),
+  pwm: real('pwm', '.vib(5).vibmod(.08).lpf(6000).delay(.25).delaytime(.375).delayfeedback(.3)'),
+  jupiter: real('jupiter', '.release(.15).delay(.25).delaytime(.375).delayfeedback(.3)'),
+  // Old consoles
+  thin: (N) => chip(N, '.s("pulse").pw(.125).decay(.2).sustain(.5).vib(6).vibmod(.12)'),
+  round: (N) => chip(N, '.s("pulse").pw(.5).decay(.25).sustain(.6).vib(5).vibmod(.1)'),
+  twin: (N) => `${chip(N, '.layer(x=>x.s("pulse").pw(.25), x=>x.late(3/16).s("pulse").pw(.25).gain(.35)).decay(.18).sustain(.5)')}`,
+  slide: (N) => chip(N, '.s("pulse").pw(.25).penv("<-5 -12 -3 -7>").pdecay(.06).decay(.2).sustain(.6)'),
+  cartridge: (N) => chip(N, '.s("wt_vgame:<0 3>").decay(.25).sustain(.5)'),
+  flute: (N) => chip(N, '.add(note(12)).s("triangle").vib(6).vibmod(.2).decay(.4).sustain(.7)'),
+} satisfies Record<string, (N: string) => string>
+export type Lead = keyof typeof LEADS

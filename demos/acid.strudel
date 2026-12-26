@@ -1,0 +1,23 @@
+// strudelwerk: acid. One 303 line and your hand on it. Paste into strudel.cc and press ctrl+enter.
+// First slider: cutoff. Second slider: how hard the envelope bites. Ride both slowly.
+setcpm(132/4)
+
+const cutoff = slider(260, 120, 2000)
+const bite = slider(3, 0, 6, .1)
+
+kick: s("RolandTR909_bd*4").gain(.9).orbit(1)
+
+// twelve steps over four on the floor: the line comes back to the one only every three bars
+acid: note("[a1 a1 a2 a1 g1 a1 c2 a1 a1 a2 e2 g1]/.75")
+  .s("sawtooth").attack(0).decay("[.1 .1 .22 .1 .1 .22]/.375").sustain(0)
+  .penv("[0 0 -12 0 0 0 -3 0 0 0 5 0]/.75").pattack(0).pdecay(.05)
+  .lpf(cutoff).lpq(14).lpenv(bite).lpd("[.1 .1 .2 .1]/.25").lps(0).ftype("ladder")
+  .distort("2.2:.3").gain(.7).orbit(2)
+
+// one chord, a lot of room
+stab: note("<[~ ~ ~ [a3,c4,e4,g4]] ~ ~ ~>")
+  .s("sawtooth").decay(.12).sustain(0).lpf(1100).room(.8).size(7).gain(.3).orbit(3)
+
+hats: s("[~ RolandTR909_oh]*4").decay(.09).gain(.4).orbit(4)
+shaker: s("RolandTR909_hh*16").gain("[.12 .22 .06 .18]*4").orbit(4)
+clap: s("~ RolandTR909_cp ~ RolandTR909_cp").room(.15).gain(.45).orbit(4)

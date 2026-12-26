@@ -12,7 +12,7 @@ page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/Lit is in
 page.on('pageerror', (e) => problems.push(e.message))
 
 const dj = new Client({ name: 'guest', version: '1' })
-await dj.connect(new StdioClientTransport({ command: 'node', args: ['server/mcp.mjs'] }))
+await dj.connect(new StdioClientTransport({ command: 'node', args: ['server/mcp.mjs'], env: { ...process.env, DJ_URL: process.env.APP_URL ?? 'http://localhost:5199' } }))
 const call = async (name, args = {}) => {
   const t = Date.now()
   const r = await dj.callTool({ name, arguments: args })
@@ -20,10 +20,10 @@ const call = async (name, args = {}) => {
   return JSON.parse(r.content[0].text.startsWith('{') ? r.content[0].text : '{}')
 }
 console.log('tools', (await dj.listTools()).tools.map((t) => t.name).join(', '))
-const blocked = await fetch('http://localhost:5199/dj/look', { method: 'POST' })
+const blocked = await fetch(`${process.env.APP_URL ?? 'http://localhost:5199'}/dj/look`, { method: 'POST' })
 console.log('without header:', blocked.status)
 
-await page.goto('http://localhost:5199')
+await page.goto(process.env.APP_URL ?? 'http://localhost:5199')
 await page.waitForTimeout(1500)
 await call('look')
 await page.getByRole('button', { name: /hardstyle/ }).click()

@@ -14,7 +14,8 @@ export function djBridge(): Plugin {
   return {
     name: 'dj-bridge',
     configureServer(server) {
-      let page: WebSocket | null = null
+      /** Open pages, the newest last. It gets the music, and when it closes the one before takes over. */
+      const pages: WebSocket[] = []
       let counter = 0
       const waiting = new Map<number, (answer: object) => void>()
       const sockets = new WebSocketServer({ noServer: true })
@@ -23,14 +24,14 @@ export function djBridge(): Plugin {
         if (req.url !== '/dj') return
         if (!LOCAL.test(req.headers.origin ?? '')) return socket.destroy()
         sockets.handleUpgrade(req, socket, head, (ws) => {
-          page = ws
+          pages.push(ws)
           ws.on('message', (raw) => {
             const answer = JSON.parse(String(raw))
             waiting.get(answer.id)?.(answer)
             waiting.delete(answer.id)
           })
           ws.on('close', () => {
-            if (page === ws) page = null
+            pages.splice(pages.indexOf(ws), 1)
           })
         })
       })
@@ -40,6 +41,7 @@ export function djBridge(): Plugin {
           res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body))
         }
         if (req.method !== 'POST' || req.headers['x-dj'] !== '1') return send(403, { error: 'DJ only' })
+        const page = pages.at(-1)
         if (!page) return send(503, { error: 'No web app open. Open http://localhost:5199 in the browser.' })
         let body = ''
         for await (const chunk of req) body += chunk
@@ -55,7 +57,7 @@ export function djBridge(): Plugin {
               clearTimeout(timer)
               resolve(a)
             })
-            page!.send(JSON.stringify({ id, method: req.url?.slice(1), params }))
+            page.send(JSON.stringify({ id, method: req.url?.slice(1), params }))
           })
           send(answer.error ? 500 : 200, answer.error ? { error: answer.error } : (answer.result ?? {}))
         } catch (e) {
