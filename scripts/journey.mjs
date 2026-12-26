@@ -5,7 +5,7 @@ const b = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] })
 const [g, next] = process.argv.slice(2)
 {
   const p = await b.newPage()
-  await p.goto('http://localhost:5199')
+  await p.goto(process.env.APP_URL ?? 'http://localhost:5199')
   await p.getByRole('button', { name: new RegExp('^' + g) }).first().click()
   await p.waitForFunction(() => window.player.running, null, { timeout: 60000 })
   console.log('\n## ' + g)

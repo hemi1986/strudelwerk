@@ -16,7 +16,7 @@ describe('sound of a voice', () => {
     expect(shapeNote(slice, { ...NEUTRAL, length: -1 })).toEqual(slice)
   })
   it('keeps values in range and reports only what was moved', () => {
-    expect([limit('buzz', -1), limit('tone', -3), limit('level', 2)]).toEqual([0, -1, 1])
+    expect([limit('echo', -1), limit('buzz', -3), limit('level', 2)]).toEqual([0, -1, 1])
     const shapes = cleanShapes()
     shapes.lead.buzz = 0.5
     expect(moved(shapes)).toEqual({ lead: { buzz: 0.5 } })

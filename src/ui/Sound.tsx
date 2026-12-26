@@ -7,11 +7,11 @@ import { useFrame } from './useFrame'
 const VOICES: Voice[] = ['lead', 'bass', 'kick', 'hats', 'perc', 'atmos']
 /** Clockwise from the top. Pulling the skin out there gives more, pushing it in gives less. */
 const SIDES: { key: keyof Shape; out: string; in?: string }[] = [
-  { key: 'buzz', out: 'Buzz saw' },
+  { key: 'buzz', out: 'Buzz saw', in: 'soft' },
   { key: 'tone', out: 'Open', in: 'dark' },
   { key: 'length', out: 'Long', in: 'short' },
   { key: 'echo', out: 'Echo' },
-  { key: 'wide', out: 'Wide' },
+  { key: 'wide', out: 'Wide', in: 'mono' },
   { key: 'level', out: 'Loud', in: 'off' },
 ]
 const REST = 72
@@ -40,7 +40,7 @@ function outline(voice: Voice, time: number) {
     const sample = wave[Math.round(Math.abs(1 - 2 * turn) * 700)]
     // Buzz grows the teeth of a saw blade, and the blade turns.
     const tooth = (turn * 32 + time * 1.5) % 1
-    const r = REST + value * REACH + Math.max(-16, Math.min(16, sample * 60)) + shape.buzz * (11 + loud * 16) * (tooth - 0.5)
+    const r = REST + value * REACH + Math.max(-16, Math.min(16, sample * 60)) * (1 + Math.min(0, shape.buzz) * 0.7) + Math.max(0, shape.buzz) * (11 + loud * 16) * (tooth - 0.5)
     d += `${i ? 'L' : 'M'}${(Math.sin(turn * TURN) * r).toFixed(1)} ${(-Math.cos(turn * TURN) * r).toFixed(1)}`
   }
   return { d: d + 'Z', loud }
@@ -67,7 +67,8 @@ export function Sound() {
       small?.setAttribute('d', d)
       small?.setAttribute('fill-opacity', String(0.1 + Math.min(0.8, loud * 1.6)))
       if (v !== voice) continue
-      const { echo, wide } = player.shapes[v]
+      const { echo } = player.shapes[v]
+      const wide = Math.max(0, player.shapes[v].wide)
       const draw = (name: string, transform: string, opacity: number) => {
         const path = bodies.current.get(name)
         path?.setAttribute('d', d)
@@ -128,7 +129,7 @@ export function Sound() {
       </div>
       <svg
         className="body" viewBox="-230 -152 460 304" role="group" aria-label={`Body of ${voice}`}
-        style={{ '--heat': `${shape.buzz * 100}%` } as React.CSSProperties}
+        style={{ '--heat': `${Math.max(0, shape.buzz) * 100}%` } as React.CSSProperties}
         onPointerDown={grab} onPointerMove={bend} onPointerUp={release} onPointerCancel={release}
         onDoubleClick={() => change(NEUTRAL)}
       >

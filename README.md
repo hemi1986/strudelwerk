@@ -35,7 +35,7 @@ Choose "always allow" for the DJ tools, otherwise a permission prompt interrupts
 | **Demos** | Nine genres that play without Claude. During a set the music is rebuilt, new kick and bass arrive after four bars |
 | **Next track** | Skips to the next one |
 | **Pad** | Drag towards an effect, further out is stronger, let go and it springs back. Each genre has its own set |
-| **Bodies** | Every voice is a living body with its own sound running along the skin. Grab the skin and bend it: buzz saw, open or dark, long or short, echo, wide, loud. It stays that way, a double click lets it go |
+| **Bodies** | Every voice is a living body with its own sound running along the skin. Grab the skin and bend it: buzz saw or soft, open or dark, long or short, wide or mono, loud or off, echo. It stays that way, a double click lets it go |
 | **Rim of the pad** | Hold to charge a drop, let go to fire it on the next four-bar line |
 | **Layer name** | Click `kick`, `lead` and so on, and the pad only grabs those layers |
 | **Leine** | The leash. Short: the DJ obeys. Long: it breaks out |

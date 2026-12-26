@@ -20,10 +20,10 @@ const call = async (name, args = {}) => {
   return JSON.parse(r.content[0].text.startsWith('{') ? r.content[0].text : '{}')
 }
 console.log('tools', (await dj.listTools()).tools.map((t) => t.name).join(', '))
-const blocked = await fetch('http://localhost:5199/dj/look', { method: 'POST' })
+const blocked = await fetch(`${process.env.APP_URL ?? 'http://localhost:5199'}/dj/look`, { method: 'POST' })
 console.log('without header:', blocked.status)
 
-await page.goto('http://localhost:5199')
+await page.goto(process.env.APP_URL ?? 'http://localhost:5199')
 await page.waitForTimeout(1500)
 await call('look')
 await page.getByRole('button', { name: /hardstyle/ }).click()

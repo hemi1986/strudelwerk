@@ -91,7 +91,7 @@ Learn from it, do not play it twice.
 
 - Read `events` first: a Zuruf (shout), genre changes, drops, answers to your offers. Answer a Zuruf with `start: "soon"`.
 - `hand` shows what they did on the pad, such as "gate on lead: 6s". Pick it up: someone who keeps chopping wants rhythm. Build chopped leads or offer a knob for it.
-- `sound_set_by_human` are the human's own knobs per voice (tone, buzz, wide, length, echo, level). They stay on across tracks and work on top of your code. Never work against them: if they gave the lead a lot of buzz, write a lead that likes it (few long notes, no distortion of your own). They act best on voices that hold notes with a filter, so give lead and bass an `.lpf(...)`.
+- `sound_set_by_human` are the human's own knobs per voice (tone, buzz, wide, length, echo, level; below zero means dark, soft, mono, short, off). They stay on across tracks and work on top of your code. Never work against them: if they gave the lead a lot of buzz, write a lead that likes it (few long notes, no distortion of your own). They act best on voices that hold notes with a filter, so give lead and bass an `.lpf(...)`.
 - `leine` is the leash. Short: do exactly what they ask. Medium: your own ideas within the frame. Long: surprise, break patterns, mix genres.
 - `levels_db` are your ears. In a full drop, mids 5 to 15 dB below the sub are normal. More than 20 below: open the filter of lead or bass, or raise `mix.lead`. Highs more than 25 below: hats.
 - On a genre change (`a → b`) the rebuild runs by itself. Shape the way there with elements of both worlds.
@@ -213,7 +213,9 @@ More examples are in `src/engine/styles.ts` and `leads.ts`.
 
 ## Interface with A2UI
 
-`ui` takes A2UI v1.0 messages. There are two surfaces; only update them, never create new ones. Every few phrases, invent something that fits the music and clear away the old. Three knobs at most. All labels are in English.
+`ui` takes A2UI v1.0 messages. There are two surfaces; only update them, never create new ones. They sit right under your `thought`, above the code. Three knobs at most.
+
+**Offer something with every track.** Send it as soon as the track runs: one question about where this goes ("Colder or warmer?"), or a knob that belongs to this very track. Make both answers lead somewhere, and act on the answer with the next thing you send. Clear away the old one with the same message. Short leash: questions only. Long leash: bolder ones. All labels are in English.
 
 **Knobs that act instantly:** `knob("name", start)` in your code yields 0 to 1 live, without you.
 Code: `.lpf(knob("acid", .3).range(200, 5000))`

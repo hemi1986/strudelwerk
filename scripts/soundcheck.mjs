@@ -15,7 +15,7 @@ page.on('console', (m) => {
   if (['error', 'warning'].includes(m.type()) || /error|too late|not found/i.test(m.text())) note(m.text().slice(0, 200))
 })
 page.on('pageerror', (e) => note(`pageerror ${e.message}`))
-await page.goto('http://localhost:5199')
+await page.goto(process.env.APP_URL ?? 'http://localhost:5199')
 const t0 = Date.now()
 await page.getByRole('button', { name: /^techno/ }).click()
 await page.waitForFunction(() => window.player.running || document.querySelector('[role=alert]'), null, { timeout: 60000 })

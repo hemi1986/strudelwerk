@@ -23,7 +23,7 @@ const now = () => page.evaluate(() => {
   return `${player.conductor.track?.title} | bar ${Math.floor(player.position)} | ${player.bpm.toFixed(0)} bpm | peak ${Math.max(...b.map(Math.abs)).toFixed(2)}`
 })
 
-await page.goto('http://localhost:5199')
+await page.goto(process.env.APP_URL ?? 'http://localhost:5199')
 await page.waitForTimeout(1500)
 await call('look')
 await page.getByLabel('Zuruf').fill('dub techno in the rain')

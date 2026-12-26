@@ -137,7 +137,10 @@ export function App() {
               {player.queue[0] && <small>then: {player.queue[0].title}</small>}
             </div>
           )}
-          {agent.thought && <p className="thought">{agent.thought}</p>}
+          <div className="voice">
+            {agent.thought && <p className="thought">{agent.thought}</p>}
+            <Surface id="deck" />
+          </div>
         <div className="code">
           {LAYERS.map((l) => (
             <CodeLayer
@@ -149,10 +152,7 @@ export function App() {
             />
           ))}
         </div>
-        </div>
-        <aside>
-          <Surface id="pad" />
-          <Sound />
+        <section className="booth" aria-label="What the DJ is up to">
           <label className="leash">
             Leine
             <input
@@ -162,7 +162,6 @@ export function App() {
             />
             <small>short: obeys, long: breaks out</small>
           </label>
-          <Surface id="deck" />
           <ol className="plan">
             {upcoming.map((e) => (
               <li key={`${e.layer}${e.from}`}>
@@ -175,6 +174,11 @@ export function App() {
               <li key={i + e.text}>[{e.bar + 1}] {e.text}</li>
             ))}
           </ol>
+        </section>
+        </div>
+        <aside>
+          <Surface id="pad" />
+          <Sound />
         </aside>
       </div>
       <Scope player={player} />

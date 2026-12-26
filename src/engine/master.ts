@@ -55,7 +55,8 @@ export class Master {
       // After the engineer, or the automatic levels would work against the human.
       const channel = new Channel(ctx, layer, this.engineer.insert(layer, output))
       this.channels.set(layer, channel)
-      const levelled = this.console.strip(layer, channel.output)
+      this.console.strip(layer, channel.output).connect(channel.fold.input)
+      const levelled = channel.fold.output
       levelled.connect(strip.wet).connect(fx)
       levelled.connect(strip.dry).connect(this.mix)
       this.strips.set(layer, strip)

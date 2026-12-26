@@ -11,7 +11,7 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'
 const page = await browser.newPage()
 page.on('pageerror', (e) => console.log('pageerror', e.message))
 page.on('console', (m) => m.type() === 'error' && console.log('console', m.text().slice(0, 200)))
-await page.goto('http://localhost:5199')
+await page.goto(process.env.APP_URL ?? 'http://localhost:5199')
 await page.getByRole('button', { name: /^techno/ }).click()
 await page.waitForFunction(() => window.player.running || document.querySelector('[role=alert]'), null, { timeout: 120000 })
 const alert = await page.locator('[role=alert]').allTextContents()

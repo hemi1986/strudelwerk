@@ -6,7 +6,7 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'
 const page = await browser.newPage()
 page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/Lit is in dev/.test(m.text()) && console.log(m.type(), m.text().slice(0, 300)))
 page.on('pageerror', (e) => console.log('pageerror', e.message))
-await page.goto('http://localhost:5199')
+await page.goto(process.env.APP_URL ?? 'http://localhost:5199')
 await page.getByRole('button', { name: /^techno/ }).click()
 await page.waitForFunction(() => window.player.running, null, { timeout: 180000 })
 const styles = await page.evaluate(async () => (await import('/src/engine/styles.ts')).STYLE_NAMES)
