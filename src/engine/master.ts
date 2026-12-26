@@ -1,6 +1,7 @@
 import { Console, monoBass } from './console'
 import type { EffectId } from './effects'
 import { Engineer } from './engineer'
+import { Channel, type Shape } from './shape'
 import { LAYERS, type LayerName } from './types'
 
 const OPEN = 20000
@@ -20,10 +21,11 @@ export class Master {
   readonly console: Console
   private rooms: { wet: GainNode; dry: GainNode }
   private strips = new Map<LayerName, { wet: GainNode; dry: GainNode }>()
+  private channels = new Map<LayerName, Channel>()
   private set: Record<EffectId, (amount: number, at?: number) => void>
   private worklet: AudioWorkletNode
   private echoTime: DelayNode
-  private charge: { hp: BiquadFilterNode; noise: GainNode; tone: BiquadFilterNode }
+  private charge: { hp: BiquadFilterNode }
   private out: GainNode
 
   static async create(ctx: AudioContext, outputs: Map<LayerName, AudioNode>) {
@@ -50,7 +52,10 @@ export class Master {
       const strip = { wet: gain(1), dry: gain(0) }
       const output = outputs.get(layer)!
       output.disconnect()
-      const levelled = this.console.strip(layer, this.engineer.insert(layer, output))
+      // After the engineer, or the automatic levels would work against the human.
+      const channel = new Channel(ctx, layer, this.engineer.insert(layer, output))
+      this.channels.set(layer, channel)
+      const levelled = this.console.strip(layer, channel.output)
       levelled.connect(strip.wet).connect(fx)
       levelled.connect(strip.dry).connect(this.mix)
       this.strips.set(layer, strip)
@@ -153,18 +158,10 @@ export class Master {
     this.mixDirect = (a, at) => ramp(direct.gain, 1 - a, at)
 
     // Drop tension sits behind everything, whatever layer the hand is holding.
-    const noise = new AudioBuffer({ length: ctx.sampleRate * 2, sampleRate: ctx.sampleRate })
-    const data = noise.getChannelData(0)
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-    const source = new AudioBufferSourceNode(ctx, { buffer: noise, loop: true })
     const trim = gain(0.5)
     this.charge = {
       hp: filter({ type: 'highpass', frequency: FLOOR, Q: 0.7 }),
-      tone: filter({ type: 'bandpass', frequency: 400, Q: 2.5 }),
-      noise: gain(0),
     }
-    source.connect(this.charge.tone).connect(this.charge.noise).connect(trim)
-    source.start()
 
     // Mastering: gentle glue, a little air, peaks shaved softly before the limiter.
     const glue = new DynamicsCompressorNode(ctx, { threshold: -16, knee: 10, ratio: 1.8, attack: 0.03, release: 0.16 })
@@ -189,6 +186,19 @@ export class Master {
     this.mixDirect(Math.min(1, (amounts.crush ?? 0) + (amounts.scream ?? 0) * 1.3), at)
   }
 
+  /** The human's own sound for one voice. */
+  shape(layer: LayerName, shape: Shape) {
+    this.channels.get(layer)!.set(shape)
+  }
+
+  /** The last samples of one voice, for drawing. */
+  wave(layer: LayerName, into: Float32Array<ArrayBuffer>) {
+    this.channels.get(layer)!.wave(into)
+  }
+  thump(layer: LayerName) {
+    return this.channels.get(layer)!.thump()
+  }
+
   /** Which layers run through the effects; none selected means all. */
   focus(layers: Set<LayerName>) {
     for (const [layer, { wet, dry }] of this.strips) {
@@ -206,8 +216,6 @@ export class Master {
     const t = this.ctx.currentTime
     this.charge.hp.frequency.setTargetAtTime(FLOOR * 35 ** amount, t, 0.04)
     this.charge.hp.Q.setTargetAtTime(0.7 + amount * 5, t, 0.04)
-    this.charge.noise.gain.setTargetAtTime(amount ** 2 * 0.5, t, 0.04)
-    this.charge.tone.frequency.setTargetAtTime(400 * 16 ** amount, t, 0.04)
   }
 
   /** Opens everything at an exact audio time. */
@@ -215,7 +223,6 @@ export class Master {
     this.apply({}, at)
     this.charge.hp.frequency.setTargetAtTime(FLOOR, at - 0.004, 0.001)
     this.charge.hp.Q.setTargetAtTime(0.7, at - 0.004, 0.001)
-    this.charge.noise.gain.setTargetAtTime(0, at - 0.004, 0.001)
   }
 
   /** Keeps tempo effects on the grid. */
@@ -223,6 +230,7 @@ export class Master {
     const length = 60 / bpm
     this.worklet.port.postMessage({ time, length })
     this.echoTime.delayTime.setTargetAtTime(length * 0.75, this.ctx.currentTime, 0.05)
+    for (const channel of this.channels.values()) channel.tempo(length)
   }
 
   /** Rough ears for the agent: level in dB of sub, low, mid and high. */

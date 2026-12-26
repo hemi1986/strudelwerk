@@ -23,8 +23,8 @@ export interface StyleSpec {
   form: (d: Dice) => Scene[]
 }
 
-const scene = (section: Part, play: string, end?: Scene['end'], riser = false): Scene => ({
-  section, end, riser,
+const scene = (section: Part, play: string, end?: Scene['end']): Scene => ({
+  section, end,
   layers: Object.fromEntries((play.split(' ') as Slot[]).map((slot) => [VOICE_OF[slot], slot])),
 })
 
@@ -92,7 +92,7 @@ const danceForm = (d: Dice, daring = 0): Scene[] => {
     [scene('break', 'soft'), scene('break', 'chords soft')],
     [scene('break', 'chords soft')],
   ])
-  const build = scene('build', 'chords soft roll', 'hole', true)
+  const build = scene('build', 'chords soft roll', 'hole')
   const first = [scene('drop', 'kick bass hook clap', 'fill'), scene('drop', 'kick bass hook clap hats', 'hole')]
   // The part without the tune: kick and riff alone, so the tune is missed.
   const middle = d.pick([
@@ -100,7 +100,7 @@ const danceForm = (d: Dice, daring = 0): Scene[] => {
     [scene('groove', 'kick2 bass clap ride', 'fill'), scene('groove', 'kick2 bass riff clap ride', 'hole')],
   ])
   const last = [scene('drop', 'kick bass hook2 clap hats', 'fill'), scene('drop', 'kick2 bass hook2 clap ride', 'fill')]
-  const out = scene('groove', 'kick2 bass hats clap', 'hole', true)
+  const out = scene('groove', 'kick2 bass hats clap', 'hole')
   // Some tracks throw the first drop without asking.
   return d.chance(daring)
     ? [...intro, ...first, ...middle, ...pause, build, ...last, out]
@@ -116,9 +116,9 @@ const clubForm = (d: Dice): Scene[] => [
   ]),
   scene('peak', 'kick bass hats clap riff'), scene('peak', 'kick2 bass hats perc riff', 'hole'),
   ...d.pick([
-    [scene('break', 'chords soft hats'), scene('build', 'chords soft hats perc', 'hole', true)],
-    [scene('break', 'texture soft'), scene('build', 'texture soft roll', 'hole', true)],
-    [scene('build', 'bass soft perc', 'hole', true)],
+    [scene('break', 'chords soft hats'), scene('build', 'chords soft hats perc', 'hole')],
+    [scene('break', 'texture soft'), scene('build', 'texture soft roll', 'hole')],
+    [scene('build', 'bass soft perc', 'hole')],
   ]),
   scene('drop', 'kick bass hook perc ride'), scene('drop', 'kick2 bass hook perc ride texture', 'fill'),
   ...d.pick([
@@ -136,12 +136,12 @@ const songForm = (d: Dice): Scene[] => {
   return [
     d.pick([scene('intro', 'kick bass riff'), scene('intro', 'kick riff hats chords'), scene('intro', 'kick bass hook clap')]),
     ...verse,
-    scene('build', 'chords riff roll', 'hole', true),
+    scene('build', 'chords riff roll', 'hole'),
     ...chorus('hook'),
     scene('groove', 'kick bass riff clap', 'fill'),
     ...(d.chance(0.6) ? [verse[1]] : []),
     ...d.pick([[scene('break', 'chords soft')], [scene('break', 'chords'), scene('break', 'chords soft hats')]]),
-    scene('build', 'chords riff roll', 'hole', true),
+    scene('build', 'chords riff roll', 'hole'),
     ...chorus('hook2'),
     scene('groove', 'kick bass riff hats', 'hole'),
   ]

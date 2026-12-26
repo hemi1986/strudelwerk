@@ -1,4 +1,4 @@
-import { CRASH, RISERS } from './genres'
+import { HIT } from './genres'
 import { Timeline } from './timeline'
 import { SCENE, type Scene, type Slot, type Track } from './track'
 import type { Clip, GenreId, LayerName, Voice } from './types'
@@ -131,8 +131,7 @@ export class Conductor {
     arriving('bass', start + 4)
     arriving('kick', start + 4)
     if (length > 8) arriving('lead', start + 8)
-    this.timeline.set('kick', end - 2, null)
-    this.rise(end)
+    this.timeline.set('kick', end - 1, null)
     this.arrive(end)
     this.log(start, `${before.title} → "${track.title}", ${genre}, ${length} bars, ${Math.round(bpm)} → ${track.bpm} BPM`)
     return [start, end]
@@ -217,14 +216,13 @@ export class Conductor {
   private planScene(bar: number, announced = false) {
     if (this.scene >= this.track.scenes.length) this.begin(this.nextTrack(this.target) ?? this.track, bar)
     const { scenes } = this.track
-    const { section, layers, end, riser } = scenes[this.scene]
+    const { section, layers, end } = scenes[this.scene]
     const opening = scenes[this.scene - 1]?.section !== section || announced
     if (opening) this.origin = bar
     for (const v of VOICES) this.timeline.set(v, bar, this.part(v, layers[v], this.origin))
     if (end === 'hole') this.timeline.set('kick', bar + SCENE - 1, null)
     if (end === 'fill' && layers.kick) this.timeline.set('kick', bar + SCENE - 1, this.part('kick', 'fill', this.origin))
-    if (opening && layers.kick) this.crash(bar)
-    if (riser) this.rise(bar + SCENE)
+    if (opening && layers.kick) this.hit(bar)
     this.pendingSections.push({ bar, section, scene: this.scene })
     this.scene++
     this.nextPhrase = bar + SCENE
@@ -245,14 +243,8 @@ export class Conductor {
     this.dropBar = null
   }
 
-  /** Four bars of build-up that end on this bar. */
-  private rise(bar: number) {
-    this.timeline.set('fx', bar - 4, this.clipFor(RISERS[bar % 3 ? 0 : 1]))
-    this.timeline.set('fx', bar, null)
-  }
-
-  private crash(bar: number) {
-    this.timeline.set('fx', bar, this.clipFor(CRASH))
+  private hit(bar: number) {
+    this.timeline.set('fx', bar, this.clipFor(HIT))
     this.timeline.set('fx', bar + 1, null)
   }
 }

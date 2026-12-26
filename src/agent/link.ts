@@ -1,5 +1,6 @@
 import type { Brief } from '../engine/composer'
 import { player } from '../engine/player'
+import { moved } from '../engine/shape'
 import { LAYERS, type LayerName } from '../engine/types'
 import { onUserAction, receive } from './surfaces'
 
@@ -75,6 +76,7 @@ class AgentLink {
       return { status: 'The page is silent. The human has to type a wish or click a demo first, browsers insist on that.', events: this.events.splice(0) }
     }
     if (method === 'samples') return player.addSamples(params.source as string, params.base as string | undefined)
+    if (method === 'loops') return player.addLoops(params)
     if (method === 'track') {
       const { thought, start, wait = false, ...brief } = params as Brief & { thought?: string; start?: string; wait?: boolean }
       const result = await player.playTrack(brief, start === 'soon')
@@ -150,6 +152,7 @@ class AgentLink {
       reason: reason,
       events: events,
       hand: player.takeHandLog(),
+      sound_set_by_human: moved(player.shapes),
       bar,
       bpm: Math.round(player.bpm * 10) / 10,
       section: conductor.section,

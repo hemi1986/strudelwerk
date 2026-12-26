@@ -35,6 +35,7 @@ Choose "always allow" for the DJ tools, otherwise a permission prompt interrupts
 | **Demos** | Nine genres that play without Claude. During a set the music is rebuilt, new kick and bass arrive after four bars |
 | **Next track** | Skips to the next one |
 | **Pad** | Drag towards an effect, further out is stronger, let go and it springs back. Each genre has its own set |
+| **Bodies** | Every voice is a living body with its own sound running along the skin. Grab the skin and bend it: buzz saw, open or dark, long or short, echo, wide, loud. It stays that way, a double click lets it go |
 | **Rim of the pad** | Hold to charge a drop, let go to fire it on the next four-bar line |
 | **Layer name** | Click `kick`, `lead` and so on, and the pad only grabs those layers |
 | **Leine** | The leash. Short: the DJ obeys. Long: it breaks out |
@@ -78,6 +79,7 @@ With loops the demo genres sound a lot more like records. They come from [MusicR
 uv run scripts/packs.py    # download
 uv run scripts/kits.py     # bands that fit together, for the demo genres
 uv run scripts/synths.py   # single notes as instruments
+uv run scripts/loops.py index  # 3500 loops the DJ can search and fit to any key and tempo
 ```
 
 Hard kicks come from your own files in `.cache/hardstyle`. Without any of this the genres play on synthesisers.
@@ -99,7 +101,7 @@ Claude Code ── MCP (stdio) ── server/mcp.mjs
 - **`src/engine/dsp.ts`** synthesises the kicks, basses and screeches that per-note effects cannot reach.
 - **`src/engine/console.ts`**, **`engineer.ts`** and **`master.ts`** are the mixing desk, automatic levels, pad effects and mastering.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.
-- **`server/`** contains the bridge, the MCP server and the sample cache.
+- **`server/`** contains the bridge, the MCP server, the sample cache and the loop search (`scripts/loops.py`).
 - **`.claude/skills/dj/`** teaches Claude how to play.
 
 Code the agent sends runs in your browser. The check in `compile.ts` prevents musical accidents, it is not a sandbox. The bridge only accepts requests from your own machine with a custom header, so other websites cannot reach it.
@@ -120,6 +122,7 @@ These scripts need `pnpm dev` and drive a muted Chrome:
 | `node scripts/longset.mjs` | Travels through several genres and watches timing and memory |
 | `node scripts/anystyle.mjs` | A style without a demo: Zuruf, samples from GitHub, whole tracks |
 | `node scripts/levels.mjs` | Loudness of every part in every style |
+| `node scripts/shapes.mjs` | Bends the lead in every direction and measures what comes out |
 | `node scripts/soundcheck.mjs` | Genre change, pad effects and a drop |
 | `node scripts/record.mjs <dir>` | Records every style to WAV |
 

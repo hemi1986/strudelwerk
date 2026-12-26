@@ -13,9 +13,5 @@ export const GENRE_BOOK: Record<GenreId, Genre> = {
   chiptune: { bpm: '130–176', mix: { kick: -2, lead: 1, bass: 1, atmos: 2, hats: -2 }, hall: 0.05 },
 }
 
-export const CRASH = `stack(s("impact"), s("cr:1").gain(.8))`
-/** Four bars of build-up before a section hits. No notes, they have to fit every key. */
-export const RISERS = [
-  `stack(s("sd:3*16").gain(saw.range(.15, .6)).hpf(saw.range(200, 900)), s("swell").gain(.7))`,
-  `s("<sd:1*4 sd:1*8 sd:1*16 sd:1*32>").speed(saw.range(1, 1.5)).gain(saw.range(.3, .7)).room(.3)`,
-]
+/** Opens a new section. A deep thump and nothing that hisses: no crash cymbals, no noise risers. */
+export const HIT = `s("impact")`

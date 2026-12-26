@@ -6,6 +6,8 @@ import { GENRE_BOOK } from '../engine/genres'
 import { SCENE } from '../engine/track'
 import { GENRES, LAYERS, type GenreId } from '../engine/types'
 import { CodeLayer } from './CodeLayer'
+import { Sound } from './Sound'
+import { Dancer } from './Dancer'
 import { Scope } from './Scope'
 import { useFrame } from './useFrame'
 
@@ -150,6 +152,7 @@ export function App() {
         </div>
         <aside>
           <Surface id="pad" />
+          <Sound />
           <label className="leash">
             Leine
             <input
@@ -175,6 +178,7 @@ export function App() {
         </aside>
       </div>
       <Scope player={player} />
+      <Dancer />
     </main>
   )
 }

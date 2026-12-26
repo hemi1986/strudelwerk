@@ -23,8 +23,6 @@ export interface Scene {
   layers: Partial<Record<Voice, Slot>>
   /** The kick's last bar: a fill, or silence. */
   end?: 'fill' | 'hole'
-  /** Four bars of rising noise at the end. */
-  riser?: boolean
 }
 export interface Track {
   title: string

@@ -432,27 +432,10 @@ function donk(root: number, ratio: number) {
   })
 }
 
+/** A falling sine. No noise in it: this opens every section and must not hiss. */
 function impact() {
   const p = phasor()
-  const rnd = noise(99)
-  const lp = new Biquad('lp', 5000)
-  let step = 0
-  return render(2.6, (t) => {
-    if (step++ % 64 === 0) lp.set('lp', 200 + 7000 * decay(t, 0.35))
-    return tanh(sine(p(28 + 90 * decay(t, 0.18))) * 2.5 * decay(t, 0.9) + lp.run(rnd()) * 1.4 * decay(t, 0.5))
-  }, 0.3)
-}
-
-function swell() {
-  const seconds = 1.6
-  const rnd = noise(31)
-  const bp = new Biquad('bp', 500, 1)
-  let step = 0
-  return render(seconds, (t) => {
-    const u = t / seconds
-    if (step++ % 64 === 0) bp.set('bp', 500 * 14 ** u, 1.1)
-    return tanh(bp.run(rnd()) * 3) * u ** 2.4
-  }, 0.006)
+  return render(2.6, (t) => tanh(sine(p(28 + 90 * decay(t, 0.18))) * 2.5 * decay(t, 0.9)), 0.3)
 }
 
 /** name -> [note the recording is tuned to, variants selected with .n() or name:1] */
@@ -519,7 +502,6 @@ const RAW: Record<string, [string, (() => Float32Array | Float32Array[])[]]> = {
     () => stereo((c) => metal([87, 203, 411, 777], 0.12, 1, 9, c)),
   ]],
   impact: ['f1', [impact]],
-  swell: ['f4', [swell]],
 }
 
 /** Every variant returns one or two channels, levelled. */

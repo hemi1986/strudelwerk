@@ -10,7 +10,7 @@ import { GENRES, type GenreId, type Part } from './types'
 
 /** What the agent sends. In one of our own styles everything but the style may be missing. */
 export interface Brief extends Partial<Pick<Track, 'title' | 'style' | 'key' | 'mode' | 'bpm' | 'parts' | 'mix' | 'hall'>> {
-  form?: { section: Part; play: Slot[]; end?: 'fill' | 'hole'; riser?: boolean }[]
+  form?: { section: Part; play: Slot[]; end?: 'fill' | 'hole' }[]
 }
 
 const isStyle = (name?: string): name is Style => STYLE_NAMES.includes(name as Style)

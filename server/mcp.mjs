@@ -86,7 +86,7 @@ server.registerTool(
         .strict()
         .optional(),
       form: z
-        .array(z.object({ section: SECTION, play: z.array(SLOT).min(1).max(6), end: z.enum(['fill', 'hole']).optional(), riser: z.boolean().optional() }))
+        .array(z.object({ section: SECTION, play: z.array(SLOT).min(1).max(6), end: z.enum(['fill', 'hole']).optional() }))
         .min(4)
         .max(40)
         .optional()
@@ -109,6 +109,30 @@ server.registerTool(
     },
   },
   (args) => call('samples', args),
+)
+server.registerTool(
+  'loops',
+  {
+    description:
+      'The record box: 3500 studio loops (drums, basses, synths, pads, guitars, pianos), found by words and brought to your key and tempo, so they fit together in ANY style. Returns ready code for every loop plus its strongest note per bar, so you can write your own line on top. Call it first for every track you compose. A new call brings different loops.',
+    inputSchema: {
+      key: z.string().max(3).describe('Root note of your track, such as a or eb'),
+      mode: z.enum(['minor', 'major', 'dorian', 'phrygian', 'mixolydian', 'lydian', 'locrian', 'harmonic minor']).default('minor'),
+      bpm: z.number().min(60).max(200),
+      want: z
+        .array(
+          z.object({
+            as: z.enum(['drums', 'hats', 'snare', 'perc', 'roll', 'bass', 'lead', 'arp', 'stab', 'keys', 'guitar', 'pad', 'vox', 'fx']),
+            words: z.string().max(80).default('').describe('Style, era, mood or instrument: "italo 80s", "dub deep", "straight kick", "no kick", "acid". Moods it knows: techno house disco italo 80s synthwave trance rave ebm industrial metal rock pop chiptune electro funk hiphop breakbeat minimal dark uplifting'),
+            n: z.number().int().min(1).max(3).default(1).describe('How many to choose from'),
+          }),
+        )
+        .min(1)
+        .max(6)
+        .describe('In order of importance: later ones are chosen to fit the earlier ones'),
+    },
+  },
+  (args) => call('loops', args),
 )
 server.registerTool(
   'sounds',

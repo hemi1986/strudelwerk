@@ -5,7 +5,7 @@ import { arrange, compose, stylesOf } from '../src/engine/composer'
 import { Conductor } from '../src/engine/conductor'
 import { blend, PAD_BOOK } from '../src/engine/effects'
 import { trimFor } from '../src/engine/engineer'
-import { CRASH, RISERS } from '../src/engine/genres'
+import { HIT } from '../src/engine/genres'
 import { STYLE_NAMES, STYLES } from '../src/engine/styles'
 import { keyOf } from '../src/engine/theory'
 import { Timeline } from '../src/engine/timeline'
@@ -29,7 +29,7 @@ beforeAll(async () => {
         }
       }
   }
-  for (const code of [CRASH, ...RISERS]) clips.set(code, await compile('fx', code))
+  clips.set(HIT, await compile('fx', HIT))
 }, 120_000)
 const clipFor = (code: string) => {
   const clip = clips.get(code)

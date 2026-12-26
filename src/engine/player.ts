@@ -6,8 +6,9 @@ import { compile, knobs, openness, orbitOf } from './compile'
 import { Conductor, type Step } from './conductor'
 import { RECIPES, toWav } from './dsp'
 import { blend, PAD_BOOK, type EffectId, type Sector } from './effects'
-import { CRASH, GENRE_BOOK, RISERS } from './genres'
+import { GENRE_BOOK, HIT } from './genres'
 import { Master } from './master'
+import { cleanShapes, limit, shapeNote, type Shape } from './shape'
 import { Timeline } from './timeline'
 import { VOICE_OF, type Slot, type Track } from './track'
 import type { Kit } from './kits'
@@ -25,6 +26,8 @@ export interface Note {
   locations: { start: number; end: number }[]
   from: number
   to: number
+  /** A piece of a loop: its start says nothing about where a drum hits. */
+  slice: boolean
 }
 
 const hasSound = (name: string) => Boolean(getSound(name))
@@ -47,6 +50,8 @@ export class Player {
   amounts: Partial<Record<EffectId, number>> = {}
   sectors: Sector[] = PAD_BOOK.techno
   readonly focus = new Set<LayerName>()
+  /** The human's sound for every voice. Survives track changes. */
+  readonly shapes = cleanShapes()
   charge = 0
   /** What the hand did since the agent last looked: "echo on lead" -> seconds, strongest amount. */
   private handLog = new Map<string, { seconds: number; peak: number }>()
@@ -59,6 +64,8 @@ export class Player {
   /** Samples the last track asked for and did not get. */
   private lost = 0
   private recent: Track[] = []
+  /** Loops the agent has already been given. */
+  private heard: string[] = []
   private kits: (Kit & { files: Record<string, string> })[] = []
 
   /** Needs a user gesture, browsers block audio otherwise. */
@@ -90,8 +97,9 @@ export class Player {
     // Opening every orbit up front also gives sidechains a target before it first plays.
     const outputs = new Map(LAYERS.map((l) => [l, controller.getOrbit(orbitOf(l), [0, 1]).output as AudioNode]))
     this.master ??= await Master.create(this.ctx, outputs)
+    for (const layer of LAYERS) this.master.shape(layer, this.shapes[layer])
 
-    for (const code of [CRASH, ...RISERS]) this.clips.set(code, await compile('fx', code, this.clipOptions))
+    this.clips.set(HIT, await compile('fx', HIT, this.clipOptions))
     await this.preload([...this.clips.values()])
     // Every genre has its first track in the drawer, so any of them can start at once.
     for (const [i, genre] of GENRES.entries()) {
@@ -169,7 +177,9 @@ export class Player {
     if (!soon) return { ...about, starts: 'after the current track' }
     this.queue.pop()
     this.recent = [...this.recent.slice(-24), track]
-    return { ...about, starts: `bar ${this.conductor.cutTo(track, this.position)}` }
+    const now = this.position
+    const bar = this.conductor.cutTo(track, now)
+    return { ...about, starts: `bar ${bar}, in ${Math.round(((bar - now) * 240) / this.bpm)} seconds` }
   }
 
   /** Skips to the next track. False if there is none yet. */
@@ -197,6 +207,21 @@ export class Player {
     } else await samples(source, `${local(base)}/`)
     const added = Object.keys(soundMap.get()).filter((name) => !before.has(name))
     return { added: added.length, sounds: added.slice(0, 200).join(' ') }
+  }
+
+  /** Studio loops for any style, already in the wanted key and tempo. */
+  async addLoops(request: { want?: unknown[] }) {
+    const res = await fetch('/kits/find', { method: 'POST', headers: { 'x-dj': '1' }, body: JSON.stringify({ ...request, avoid: this.heard.slice(-60) }) })
+    const answer = await res.json()
+    if (answer.error) return { errors: [answer.error as string] }
+    type Pick = { sound: string; file?: string; from?: string; variation?: Pick }
+    const picks: Pick[] = answer.found.flatMap((f: { picks: Pick[] }) => f.picks)
+    const all = picks.flatMap((p) => (p.variation ? [p, p.variation] : [p]))
+    await samples(Object.fromEntries(all.map((p) => [p.sound, [p.file!]])), '/kits/')
+    // The next search brings something else.
+    this.heard.push(...picks.map((p) => p.from!))
+    for (const p of all) delete p.file
+    return answer as object
   }
 
   findSounds(query: string) {
@@ -307,6 +332,13 @@ export class Player {
     this.master.tension(0)
   }
 
+  /** Changes some of a voice's knobs, also before anything plays. */
+  shape(layer: LayerName, patch: Partial<Shape>) {
+    const shape = this.shapes[layer]
+    for (const [key, v] of Object.entries(patch) as [keyof Shape, number][]) shape[key] = limit(key, v)
+    this.master?.shape(layer, shape)
+  }
+
   toggleFocus(layer: LayerName) {
     if (!this.focus.delete(layer)) this.focus.add(layer)
     this.master.focus(this.focus)
@@ -395,8 +427,9 @@ export class Player {
     }
     const { layer, code, locations = [] } = hap.context
     if (layer === 'kick') this.master.console.pump(time, 0.25 / cps)
-    this.notes.push({ layer, code, locations, from: time, to: time + Math.max(0.09, Number(hap.duration) / cps) })
-    Promise.resolve(webaudioOutput(hap, time, cps)).catch((e) => console.error(`[${layer}]`, e))
+    const shaped = hap.withValue((v: Record<string, unknown>) => shapeNote(v, this.shapes[layer as LayerName]))
+    this.notes.push({ layer, code, locations, from: time, to: time + Math.max(0.09, Number(shaped.duration) / cps), slice: shaped.value.begin !== undefined })
+    Promise.resolve(webaudioOutput(shaped, time, cps)).catch((e) => console.error(`[${layer}]`, e))
   }
 
   /** Strudel loads samples on first use, which would swallow the first hit. */
