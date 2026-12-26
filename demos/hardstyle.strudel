@@ -9,7 +9,7 @@ const root = "<e1 c1 g1 d1>"
 punch: s("RolandTR909_bd*4").decay(.08).distort("3:.4").gain(.7).orbit(1)
 tail: note(root).struct("x*4").s("sine")
   .penv(30).pattack(0).pdecay(.055).attack(0).decay("<.17!8 .34!8>").sustain(0)
-  .distort("<4:.45!8 9:.42!8>").lpf("<1200!8 4500!8>").gain("<.8!8 .6!8>").orbit(1)
+  .distort("<4:.45!8 9:.28!8>").lpf("<1200!8 4500!8>").gain(.8).orbit(1)
 
 // swells between the kicks, silent on them
 reverse: note(root).add(note(12)).struct("[~ x]*4").s("sawtooth")
