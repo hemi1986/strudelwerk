@@ -1,0 +1,21 @@
+// strudelwerk: EBM. The bass is the song. Paste into strudel.cc and press ctrl+enter.
+// One dry sawtooth in sixteenths. The slider is the filter: leave it low, open it for the chorus.
+setcpm(126/4)
+
+const open = slider(160, 80, 900)
+
+kick: s("RolandTR909_bd*4").decay(.18).gain(.9).orbit(1)
+snare: s("~ RolandTR707_sd ~ RolandTR707_sd").gain(.75).room(.12).orbit(4)
+
+bass: note("<[f1 f1 f2 f1 f1 f1 gb1 f1 f1 f1 f2 f1 ab1 f1 eb1 f1]!3 [db1 db1 db2 db1 db1 db1 db2 db1 eb1 eb1 eb2 eb1 eb1 eb1 gb1 e1]>")
+  .s("sawtooth").attack(0).decay(.13).sustain(0)
+  .lpf(open).lpq(4).lpenv(3.5).lpd(.09).lps(0)
+  .distort("2:.35").gain(.75).orbit(2)
+
+// answers the bass every other bar
+lead: note("<~ [~ ~ c5 ~ db5 c5 ~ ab4] ~ [~ ~ f5 ~ eb5 db5 ~ c5]>")
+  .s("square").decay(.16).sustain(0).lpf(1800).lpenv(1.5).lpd(.1)
+  .delay(.3).delaytime(60/126*.75).delayfeedback(.35).gain(.3).orbit(3)
+
+hats: s("[~ RolandTR707_hh]*4").gain(.35).orbit(4)
+metal: s("<~ ~ ~ [~ ~ ~ RolandTR808_cb*2]>").speed(.7).distort("1.5:.3").room(.3).gain(.35).orbit(4)
