@@ -253,6 +253,18 @@ Pick a variant with `name:1`. Basses and kicks follow `note(...)`, without a not
 | Pad | choir junostrings oberheim polymoog prophet |
 | Kick | trancekick (f1), roomkick (g1), classickick (bb1), analogkick (f1), vinylkick (e1). Always with a note near the one in brackets: `note("g1*4").s("trancekick").clip(1)` |
 
+**Guitars.** Real strings, played like the synths above: `note("a2 ~ a2 c3").s("chug").clip(1)`.
+
+| Name | What it is | Range |
+|---|---|---|
+| `cleanguitar` | electric, no distortion: funk, new wave, dub, ambient | c2 to c6 |
+| `nylonguitar` | classical, warm: bossa, flamenco, chill | c2 to c6 |
+| `leadguitar` | distorted single notes that hold on: solos, hooks | e2 to e6 |
+| `powerchord` | distorted root, fifth and octave from ONE note, wide. Never stack chords of it | c2 to b4 |
+| `chug` | the same with the palm on the strings, short: riffs in eighths and sixteenths | c2 to c4 |
+
+A metal riff mixes the last two on one layer: `stack(note("e2*3 ~ e2*3 ~").s("chug"), note("~ g2 ~ a2").s("powerchord")).clip(1)`. Chords on the clean ones sound strummed with a little offset: `note("[a3,c4,e4]").s("nylonguitar").off(1/48, x=>x.add(note(12)).gain(.6))`.
+
 **Studio synths.** Single notes of real machines, there if `sounds` finds `moogbass`. The best basses we have:
 
 | For | Names |

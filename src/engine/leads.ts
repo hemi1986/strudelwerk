@@ -46,6 +46,11 @@ export const LEADS = {
   retro: real('retro', '.delay(.25).delaytime(.375).delayfeedback(.35)'),
   pwm: real('pwm', '.vib(5).vibmod(.08).lpf(6000).delay(.25).delaytime(.375).delayfeedback(.3)'),
   jupiter: real('jupiter', '.release(.15).delay(.25).delaytime(.375).delayfeedback(.3)'),
+  // Guitars, see scripts/guitars.py
+  guitar: real('leadguitar', `.postgain(1.45).vib(5).vibmod(.06)${ECHO}`),
+  power: (N) => `${N}.sub(note(12)).s("powerchord").clip(1).release(.06).postgain(2.25)`,
+  twang: real('cleanguitar', '.postgain(1.7).release(.25).delay(.3).delaytime(.296).delayfeedback(.4)'),
+  nylon: real('nylonguitar', '.release(.4)'),
   // Old consoles
   thin: (N) => chip(N, '.s("pulse").pw(.125).decay(.2).sustain(.5).vib(6).vibmod(.12)'),
   round: (N) => chip(N, '.s("pulse").pw(.5).decay(.25).sustain(.6).vib(5).vibmod(.1)'),

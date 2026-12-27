@@ -10,7 +10,7 @@ import {
 import { openMic, type Mic } from './mic'
 
 export const LENGTHS = [2, 4, 8] as const
-export const VOICES: Lead[] = ['jupiter', 'swarm', 'pluck', 'anjuna', 'softsaw', 'wall', 'singer', 'bell', 'shout', 'hoover', 'whistle', 'retro']
+export const VOICES: Lead[] = ['jupiter', 'swarm', 'pluck', 'anjuna', 'softsaw', 'wall', 'singer', 'bell', 'shout', 'hoover', 'whistle', 'retro', 'guitar', 'power', 'twang', 'nylon']
 /** The microphone runs this much longer than the take, for late voices and slow cables. */
 const TAIL = 0.35
 const PRE = 0.15

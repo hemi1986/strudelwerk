@@ -78,6 +78,8 @@ The synths are recordings of 53 presets of [Surge XT](https://surge-synthesizer.
 2. Clone the tag `release_xt_1.3.4` of [surge](https://github.com/surge-synthesizer/surge) to `.cache/surge/src` for the presets.
 3. Add a line to `scripts/instruments.py` and run `uv run scripts/instruments.py <name>`.
 
+The five guitars (clean, nylon, lead, power chords, palm mutes) are made from recordings by [FreePats](https://freepats.zenvoid.org), dedicated to the public domain (CC0), and ship with the repo too. Amplifier and speaker are a few lines in `scripts/guitars.py`. To change them, unpack the small bridge set of the [clean electric](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html), the direct electric from the same page and the [nylon guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html), each as SFZ with FLAC, to `.cache/guitars/clean`, `direct` and `nylon`, then run `uv run scripts/guitars.py`.
+
 ### Studio loops
 
 With loops the demo genres sound a lot more like records. They come from [MusicRadar's SampleRadar](https://www.musicradar.com/news/tech/free-music-samples-royalty-free-loops-hits-and-multis-to-download), free to use in music but not to be handed on, so everybody fetches their own copy (about 4 GB) into `.cache`. You need [uv](https://docs.astral.sh/uv/).

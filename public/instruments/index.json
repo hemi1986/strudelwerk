@@ -144,6 +144,17 @@
   "ab5": "chonk/ab5.ogg",
   "c6": "chonk/c6.ogg"
  },
+ "chug": {
+  "c2": "chug/c2.ogg",
+  "eb2": "chug/eb2.ogg",
+  "gb2": "chug/gb2.ogg",
+  "a2": "chug/a2.ogg",
+  "c3": "chug/c3.ogg",
+  "eb3": "chug/eb3.ogg",
+  "gb3": "chug/gb3.ogg",
+  "a3": "chug/a3.ogg",
+  "c4": "chug/c4.ogg"
+ },
  "classic": {
   "a2": "classic/a2.ogg",
   "c3": "classic/c3.ogg",
@@ -163,6 +174,21 @@
  },
  "classickick": {
   "bb1": "classickick/bb1.ogg"
+ },
+ "cleanguitar": {
+  "c2": "cleanguitar/c2.ogg",
+  "e2": "cleanguitar/e2.ogg",
+  "ab2": "cleanguitar/ab2.ogg",
+  "c3": "cleanguitar/c3.ogg",
+  "e3": "cleanguitar/e3.ogg",
+  "ab3": "cleanguitar/ab3.ogg",
+  "c4": "cleanguitar/c4.ogg",
+  "e4": "cleanguitar/e4.ogg",
+  "ab4": "cleanguitar/ab4.ogg",
+  "c5": "cleanguitar/c5.ogg",
+  "e5": "cleanguitar/e5.ogg",
+  "ab5": "cleanguitar/ab5.ogg",
+  "c6": "cleanguitar/c6.ogg"
  },
  "daft": {
   "c2": "daft/c2.ogg",
@@ -381,6 +407,25 @@
   "eb3": "lately/eb3.ogg",
   "gb3": "lately/gb3.ogg"
  },
+ "leadguitar": {
+  "e2": "leadguitar/e2.ogg",
+  "g2": "leadguitar/g2.ogg",
+  "bb2": "leadguitar/bb2.ogg",
+  "db3": "leadguitar/db3.ogg",
+  "e3": "leadguitar/e3.ogg",
+  "g3": "leadguitar/g3.ogg",
+  "bb3": "leadguitar/bb3.ogg",
+  "db4": "leadguitar/db4.ogg",
+  "e4": "leadguitar/e4.ogg",
+  "g4": "leadguitar/g4.ogg",
+  "bb4": "leadguitar/bb4.ogg",
+  "db5": "leadguitar/db5.ogg",
+  "e5": "leadguitar/e5.ogg",
+  "g5": "leadguitar/g5.ogg",
+  "bb5": "leadguitar/bb5.ogg",
+  "db6": "leadguitar/db6.ogg",
+  "e6": "leadguitar/e6.ogg"
+ },
  "manmachine": {
   "c2": "manmachine/c2.ogg",
   "e2": "manmachine/e2.ogg",
@@ -441,6 +486,21 @@
   "eb3": "moog/eb3.ogg",
   "gb3": "moog/gb3.ogg"
  },
+ "nylonguitar": {
+  "c2": "nylonguitar/c2.ogg",
+  "e2": "nylonguitar/e2.ogg",
+  "ab2": "nylonguitar/ab2.ogg",
+  "c3": "nylonguitar/c3.ogg",
+  "e3": "nylonguitar/e3.ogg",
+  "ab3": "nylonguitar/ab3.ogg",
+  "c4": "nylonguitar/c4.ogg",
+  "e4": "nylonguitar/e4.ogg",
+  "ab4": "nylonguitar/ab4.ogg",
+  "c5": "nylonguitar/c5.ogg",
+  "e5": "nylonguitar/e5.ogg",
+  "ab5": "nylonguitar/ab5.ogg",
+  "c6": "nylonguitar/c6.ogg"
+ },
  "oberheim": {
   "c2": "oberheim/c2.ogg",
   "e2": "oberheim/e2.ogg",
@@ -485,6 +545,20 @@
   "e5": "polymoog/e5.ogg",
   "ab5": "polymoog/ab5.ogg",
   "c6": "polymoog/c6.ogg"
+ },
+ "powerchord": {
+  "c2": "powerchord/c2.ogg",
+  "eb2": "powerchord/eb2.ogg",
+  "gb2": "powerchord/gb2.ogg",
+  "a2": "powerchord/a2.ogg",
+  "c3": "powerchord/c3.ogg",
+  "eb3": "powerchord/eb3.ogg",
+  "gb3": "powerchord/gb3.ogg",
+  "a3": "powerchord/a3.ogg",
+  "c4": "powerchord/c4.ogg",
+  "eb4": "powerchord/eb4.ogg",
+  "gb4": "powerchord/gb4.ogg",
+  "a4": "powerchord/a4.ogg"
  },
  "prophet": {
   "c2": "prophet/c2.ogg",
