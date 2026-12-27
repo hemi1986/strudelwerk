@@ -17,7 +17,7 @@ export function djBridge(): Plugin {
       /** Open pages, the newest last. It gets the music, and when it closes the one before takes over. */
       const pages: WebSocket[] = []
       let counter = 0
-      const waiting = new Map<number, (answer: object) => void>()
+      const waiting = new Map<number, { page: WebSocket; answer: (answer: object) => void }>()
       const sockets = new WebSocketServer({ noServer: true })
 
       server.httpServer?.on('upgrade', (req, socket, head) => {
@@ -27,11 +27,17 @@ export function djBridge(): Plugin {
           pages.push(ws)
           ws.on('message', (raw) => {
             const answer = JSON.parse(String(raw))
-            waiting.get(answer.id)?.(answer)
+            waiting.get(answer.id)?.answer(answer)
             waiting.delete(answer.id)
           })
           ws.on('close', () => {
             pages.splice(pages.indexOf(ws), 1)
+            // A closed or reloaded page never answers. Tell the DJ now instead of letting it hang.
+            for (const [id, { page, answer }] of waiting) {
+              if (page !== ws) continue
+              waiting.delete(id)
+              answer({ error: 'No web app open, the page was closed or reloaded just now.' })
+            }
           })
         })
       })
@@ -53,11 +59,12 @@ export function djBridge(): Plugin {
               waiting.delete(id)
               resolve({ error: 'The web app does not answer. Is the tab asleep?' })
             }, ANSWER_MS)
-            waiting.set(id, (a) => {
+            waiting.set(id, { page, answer: (a) => {
               clearTimeout(timer)
               resolve(a)
-            })
-            page.send(JSON.stringify({ id, method: req.url?.slice(1), params }))
+            } })
+            const name = decodeURIComponent(String(req.headers['x-dj-name'] ?? ''))
+            page.send(JSON.stringify({ id, method: req.url?.slice(1), params, name }))
           })
           send(answer.error ? 500 : 200, answer.error ? { error: answer.error } : (answer.result ?? {}))
         } catch (e) {

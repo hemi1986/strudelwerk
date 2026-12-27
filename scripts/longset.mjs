@@ -13,6 +13,9 @@ page.on('pageerror', (e) => note(e.message))
 page.on('response', (r) => r.status() >= 400 && note(`${r.status()} ${r.url()}`))
 await page.goto(process.env.APP_URL ?? 'http://localhost:5199')
 for (const genre of ['ebm', 'techno', 'acid', 'hardstyle', 'hardtechno', 'gabber', 'industrial', 'electropop', 'chiptune']) {
+  // The demos fold away once music plays.
+  const folded = page.getByRole('button', { name: 'demos', expanded: false })
+  if (await folded.count()) await folded.click()
   await page.getByRole('button', { name: new RegExp(`^${genre}`) }).click()
   await page.waitForFunction(() => window.player.running)
   for (let i = 0; i < 4; i++) {

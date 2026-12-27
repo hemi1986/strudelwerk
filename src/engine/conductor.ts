@@ -3,7 +3,7 @@ import { Timeline } from './timeline'
 import { SCENE, type Scene, type Slot, type Track } from './track'
 import type { Clip, GenreId, LayerName, Voice } from './types'
 
-export type Section = 'intro' | 'groove' | 'peak' | 'break' | 'build' | 'drop' | 'transition' | 'agent'
+export type Section = 'intro' | 'groove' | 'peak' | 'break' | 'build' | 'drop' | 'transition' | 'agent' | 'hum'
 const VOICES: Voice[] = ['kick', 'bass', 'lead', 'hats', 'perc', 'atmos']
 
 /** Changes are planned this many bars early, well ahead of the audio scheduler. */
@@ -32,6 +32,11 @@ export class Conductor {
   private origin = 0
   /** What the agent wrote over the running track. */
   private rewritten: Partial<Record<Voice, string>> = {}
+  /** The human has hummed a tune for this track. */
+  private hummed = false
+  /** What the agent had put on the lead before that. */
+  private leadBefore: string | undefined
+  private leadless = false
   private nextPhrase = 0
   private pendingSections: { bar: number; section: Section; genre?: GenreId; scene?: number }[] = []
   private ramp: { from: number; to: number; a: number; b: number }
@@ -75,6 +80,7 @@ export class Conductor {
     this.track = track
     this.scene = 0
     this.rewritten = {}
+    this.hummed = this.leadless = false
   }
 
   bpmAt(bar: number) {
@@ -176,6 +182,63 @@ export class Conductor {
     this.log(start, name)
   }
 
+  /**
+   * Clears the stage for a voice: the track's groove without its lead, held until the take is
+   * over. The take starts on a 4-bar line, so the tune meets the chords it was sung over.
+   */
+  makeRoom(position: number, bars: number): { quiet: number; bar: number } | null {
+    if (this.genre !== this.target) return null
+    const quiet = Math.ceil(position + 0.3)
+    let bar = nextMultiple(quiet + 2, 4)
+    while (this.bpmAt(bar) !== this.bpmAt(bar + bars)) bar += 4
+    const { scenes } = this.track
+    const bed = scenes.find((s) => s.section === 'groove' && s.layers.kick && s.layers.bass) ?? scenes[this.dropScene(0)]
+    this.replan(quiet)
+    for (const v of VOICES) this.timeline.set(v, quiet, v === 'lead' ? null : this.part(v, bed.layers[v], quiet - (quiet % 4)))
+    this.pendingSections.push({ bar: quiet, section: 'hum' })
+    this.nextPhrase = bar + bars + 4
+    return { quiet, bar }
+  }
+
+  /**
+   * Gives the lead to the human's tune until the track is over. With a take it runs on from
+   * where it was sung, twice, before the form carries on; without one it only replaces the last.
+   */
+  sing(clip: Clip, from: number, take?: { bar: number; bars: number }) {
+    if (take) {
+      this.origin = take.bar
+      this.nextPhrase = take.bar + nextMultiple(from - take.bar + take.bars * 2, 8)
+      // A tune that comes at the very end still gets its drop.
+      if (this.scene > this.track.scenes.length - 3) this.scene = this.dropScene(0)
+      this.log(from, 'your tune')
+    }
+    if (!this.hummed) this.leadBefore = this.rewritten.lead
+    this.rewritten.lead = clip.code
+    this.hummed = true
+    this.leadless = false
+    this.timeline.clearFrom(from, 'lead')
+    this.timeline.set('lead', from, { code: clip.code, pattern: clip.pattern.late(this.origin % 16) })
+  }
+
+  /** Takes the human's tune out again. The track's own lead returns, unless the tune was all it had. */
+  letTuneGo(from: number, silent: boolean) {
+    if (!this.hummed && !silent) return
+    this.rewritten.lead = this.leadBefore
+    this.hummed = false
+    this.leadless = silent
+    const { scenes } = this.track
+    this.timeline.clearFrom(from, 'lead')
+    this.timeline.set('lead', from, this.part('lead', scenes[this.sceneIndex]?.layers.lead, this.origin))
+    // The next scene may be planned already.
+    const planned = this.nextPhrase - SCENE
+    if (planned > from) this.timeline.set('lead', planned, this.part('lead', scenes[this.scene - 1]?.layers.lead, this.origin))
+  }
+
+  /** The bar a tune on the lead counts from. */
+  get tuneFrom() {
+    return this.origin % 16
+  }
+
   /** First bar without a plan. */
   get openFrom() {
     return this.nextPhrase
@@ -219,7 +282,9 @@ export class Conductor {
     const { section, layers, end } = scenes[this.scene]
     const opening = scenes[this.scene - 1]?.section !== section || announced
     if (opening) this.origin = bar
-    for (const v of VOICES) this.timeline.set(v, bar, this.part(v, layers[v], this.origin))
+    // Some styles know no tune. A hummed one gets its moments all the same.
+    const lead = layers.lead ?? (this.hummed && ['peak', 'drop', 'break'].includes(section) ? 'hook' : undefined)
+    for (const v of VOICES) this.timeline.set(v, bar, this.part(v, v === 'lead' ? lead : layers[v], this.origin))
     if (end === 'hole') this.timeline.set('kick', bar + SCENE - 1, null)
     if (end === 'fill' && layers.kick) this.timeline.set('kick', bar + SCENE - 1, this.part('kick', 'fill', this.origin))
     if (opening && layers.kick) this.hit(bar)
@@ -230,6 +295,7 @@ export class Conductor {
 
   /** A part of the track, counted from `origin` so tunes and sweeps begin at their beginning. */
   private part(voice: Voice, slot: Slot | undefined, origin: number): Clip | null {
+    if (voice === 'lead' && this.leadless) return null
     const code = slot && slot !== 'fill' && slot !== 'roll' && this.rewritten[voice] || (slot && this.track.parts[slot])
     if (!code) return null
     const { pattern } = this.clipFor(code)

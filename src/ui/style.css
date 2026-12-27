@@ -16,6 +16,27 @@ nav small { color: var(--dim); }
 .desk { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .wish input, .wish button { font-size: 17px; padding: 12px 14px; }
 .wish input { border-color: var(--acid); }
+.wish .mic { min-width: 84px; border-color: var(--acid); color: var(--acid); }
+.wish .mic.live { background: var(--hot); border-color: var(--hot); color: #000; }
+.wish select, .hum select { font: inherit; color: var(--ink); background: #101412; border: 1px solid #2a332f; padding: 6px 8px; }
+.hum { display: grid; gap: 8px; }
+.hum label, .hum small { color: var(--dim); }
+.hum .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.hum .row input { vertical-align: middle; width: 110px; }
+.hum [aria-pressed=true] { background: var(--acid); color: #000; border-color: var(--acid); }
+.hum .asked { border-color: var(--acid); color: var(--acid); animation: blink .8s steps(2) infinite; }
+.hum small b { color: var(--hot); }
+.tune { margin: 2px 0 12px 72px; }
+.tune .row button { padding: 4px 10px; }
+.tune .notes { padding: 0; border-color: #1c2320; }
+.tune canvas { display: block; width: 100%; height: 56px; }
+.tune.open canvas { height: 170px; }
+.tune canvas.off { opacity: .3; }
+.code { position: relative; }
+.humming { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 300px; background: var(--bg); border: 1px solid #1c2320; }
+.code:has(.humming) { min-height: 300px; }
+.next summary { color: var(--dim); cursor: pointer; }
+.next .booth { margin-top: 10px; }
 .track { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .track b { color: #fff; font-size: 17px; margin-right: 8px; }
 .track ol { display: flex; gap: 3px; align-items: end; height: 22px; }
@@ -73,7 +94,15 @@ a2ui-react-pad, a2ui-react-board { display: block; }
 .body .touched text { fill: var(--skin); }
 .body g:focus { outline: none; }
 .body g:focus-visible text { fill: #fff; text-decoration: underline; }
-.dancer { position: fixed; left: 8vw; bottom: 4px; width: 140px; height: 122px; pointer-events: none; overflow: visible; z-index: 1; filter: drop-shadow(0 0 4px #000); }
+.dancer { position: fixed; left: 0; bottom: 4px; width: 140px; height: 122px; pointer-events: none; touch-action: none; overflow: visible; z-index: 2; filter: drop-shadow(0 0 4px #000); }
+.dancer g { pointer-events: auto; cursor: grab; }
+.dancer:active g { cursor: grabbing; }
+.dancer:focus { outline: none; }
+.dancer:focus-visible [data-p=all] { stroke: var(--acid); stroke-width: 3; }
+.rope { position: fixed; left: 0; bottom: 0; width: 100%; height: 140px; pointer-events: none; overflow: visible; z-index: 1; filter: drop-shadow(0 0 3px #000); }
+.rope path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.rope rect { fill: var(--dim); }
+.rope text { fill: #fff; font-size: 13px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
 .dancer .shut, .dancer .shades, .dancer .zzz { display: none; }
 .dancer[data-mood=asleep] .shut, .dancer[data-mood=dreaming] .shut, .dancer[data-mood=wild] .shades, .dancer[data-mood=asleep] .zzz { display: inline; }
 .dancer[data-mood=asleep] .eyes, .dancer[data-mood=dreaming] .eyes { display: none; }
@@ -81,12 +110,10 @@ a2ui-react-pad, a2ui-react-board { display: block; }
 form { display: flex; gap: 8px; }
 form input { flex: 1; min-width: 0; font: inherit; color: #fff; background: #101412; border: 1px solid #2a332f; padding: 8px 10px; }
 input[type=range] { accent-color: var(--acid); }
-.leash { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
-.leash small { grid-column: 2; color: var(--dim); }
 .voice:not(:has(.thought, .board > *)) { display: none; }
 .voice { display: grid; gap: 12px; }
 .board:has(> *) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 14px 16px; border-left: 4px solid var(--acid); background: #10150f; }
-.booth { display: grid; grid-template-columns: minmax(200px, 1.2fr) minmax(130px, .7fr) minmax(0, 1.6fr); gap: 24px; align-items: start; padding-top: 14px; border-top: 1px solid #2a332f; }
+.booth { display: grid; grid-template-columns: minmax(130px, .7fr) minmax(0, 1.6fr); gap: 24px; align-items: start; }
 .knob { display: grid; grid-template-columns: 1fr 110px; gap: 12px; align-items: center; color: color-mix(in srgb, var(--acid) calc(var(--v) * 100%), var(--ink)); }
 .offer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; animation: ask 1.6s; }
 .offer button { border-color: var(--acid); color: var(--acid); }
