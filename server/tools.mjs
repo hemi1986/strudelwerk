@@ -36,8 +36,14 @@ const tool = (name, { description, inputSchema }, run) => TOOLS.push({ name, des
 
 tool(
   'guide',
-  { description: 'How to be the DJ: the loop, the code rules, sounds and styles. Read it once before you play.', inputSchema: {} },
-  async () => ({ content: [{ type: 'text', text: (await readFile(new URL('../.claude/skills/dj/SKILL.md', import.meta.url), 'utf8')).replace(/^---[\s\S]*?---\s*/, '') }] }),
+  {
+    description: 'How to be the DJ: the loop, the code rules, sounds and styles. Read it once before you play.',
+    inputSchema: { simple: z.boolean().default(false).describe('true for small, slow or local models: one page, enough to play all night') },
+  },
+  async ({ simple }) => {
+    const all = (await readFile(new URL('../.claude/skills/dj/SKILL.md', import.meta.url), 'utf8')).replace(/^---[\s\S]*?---\s*/, '')
+    return { content: [{ type: 'text', text: simple ? all.match(/## The simple way[\s\S]*?(?=\n## )/)[0] : all }] }
+  },
 )
 
 tool(
@@ -56,10 +62,11 @@ tool(
   },
   async (args) => {
     // While the human reloads the page there is none for a moment. No reason to go home.
-    for (let i = 0; i * 5 < args.seconds; i++) {
-      const answer = await call('next', args)
+    const end = Date.now() + args.seconds * 1000
+    for (let left = args.seconds; left > 0; left = Math.round((end - Date.now()) / 1000)) {
+      const answer = await call('next', { seconds: left })
       if (!answer.isError || !answer.content[0].text.includes('No web app open')) return answer
-      await new Promise((resolve) => setTimeout(resolve, 5000))
+      await new Promise((resolve) => setTimeout(resolve, 2000))
     }
     return { content: [{ type: 'text', text: 'No page open right now. Call next again.' }] }
   },

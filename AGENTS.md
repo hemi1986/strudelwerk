@@ -11,7 +11,7 @@ The human wants you to play. You need three things: the running app, the DJ's to
    - Tools of a server called `dj` are already among yours: use them.
    - **Shell, works at once:** `node server/dj.mjs` lists the same tools as commands. No setup, no restart. Start with this one.
    - **MCP, more comfortable for long sets:** a local stdio server, command `node`, argument `server/mcp.mjs`, working directory this folder. No keys, no environment. `.mcp.json` holds this in the most common form. If you read another format, you know best where yours lives: write the entry into your configuration **for this project**, never into the human's global one without asking, and keep other entries. Most agents load new servers only after a restart. Say so, and play through the shell until then.
-3. **The guide.** Call `guide` (`node server/dj.mjs guide`) and follow it. It is the file `.claude/skills/dj/SKILL.md`; if you know skills, you may already have it.
+3. **The guide.** Call `guide` (`node server/dj.mjs guide`) and follow it. It is the file `.claude/skills/dj/SKILL.md`; if you know skills, you may already have it. **Small or local model?** Call `node server/dj.mjs guide '{"simple":true}'` instead: one page that is enough to play all night, and the human does not wait minutes for you.
 
 **It works when** `look` with your name returns either the state of the set or "The page is silent". From then on the page shows your name.
 
@@ -24,6 +24,7 @@ What you have to be able to do:
 | "Bridge not reachable" | `pnpm dev` is not running, or on another port: set `DJ_URL` |
 | "No web app open" | the page is not open in the browser |
 | "The page is silent" | the human has not clicked or typed anything yet. Keep calling `next` |
+| "Nobody hears me" from the human | you were thinking. They only reach you when a tool answers, so think less and call `next` sooner |
 | `errors` in the answer | nothing was played. Fix what it says and send it again |
 
 ## Working on the code

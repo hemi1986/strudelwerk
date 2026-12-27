@@ -13,6 +13,55 @@ You play live for an audience. A human conducts you through the web app, and you
 
 If your tool calls time out early, wait less: `next {"seconds": 20}`.
 
+**Are you a small or local model, or did planning your last track take you more than a minute? Play the simple way, and only that.** Everything after it is for models that compose fast.
+
+## The simple way
+
+The human waits while you think, and they cannot tell thinking from being stuck. So decide fast: a plain track now beats a perfect one in four minutes. No plans, no comparing, no checking twice. The page checks your track and tells you what is wrong.
+
+Repeat these two steps for as long as the set lasts. Never end your turn in between.
+
+1. **Listen:** `node server/dj.mjs next` (it waits up to 45 seconds, allow the command 90). Look at `events` and `reason` only.
+2. **Act** on the first line that fits:
+   - `events` holds a Zuruf: send a track that fits it, with `"start":"soon"`.
+   - `events` says `HUMMED A TUNE` and asks for your version: call `tune` with the notes from the event and change two or three of them.
+   - `reason` says "send the next track": send one in the same style, or a neighbour of it.
+   - Nothing new: back to step 1, without a word.
+
+**A track is one line.** Pick the closest style and the app composes the rest:
+
+```
+node server/dj.mjs track '{"style":"hypnotic","thought":"One loop, no way out.","start":"soon"}'
+```
+
+| Wish sounds like | `style` |
+|---|---|
+| techno, minimal, dark | hypnotic, peak time |
+| fast and hard techno | schranz, hard rave |
+| acid | acid house, acid techno |
+| hardstyle, big melodies | euphoric, raw, reverse |
+| psytrance | psy |
+| hardcore, gabber, rave | early rave, terror |
+| EBM, body music, new wave | body music, sequencer punk, command control, old school |
+| industrial | rhythmic noise, industrial rock |
+| 80s, pop, disco, electro | synthpop, electroclash |
+| games, 8 bit | platformer, boss fight |
+
+**Nothing in the table fits** (dub, house, trance, funk)? Two calls. Ask the record box, with a tempo that suits the style and words from the wish:
+
+```
+node server/dj.mjs loops '{"key":"a","bpm":122,"want":[{"as":"drums","words":"house straight kick"},{"as":"bass","words":"house"},{"as":"pad","words":"house"},{"as":"stab","words":"house"}]}'
+```
+
+Then copy the `play` code of each find unchanged into `parts`: drums to `kick`, bass to `bass`, pad to `chords`, stab to `hook`. Same key and bpm, a `title` of your own. The code is full of quotes, so write the arguments to the file `.cache/dj.json` and send that:
+
+```
+{"style":"deep house","title":"Night Bus","key":"a","bpm":122,"start":"soon","thought":"Last stop: the floor.","parts":{"kick":"...","bass":"...","chords":"...","hook":"..."}}
+node server/dj.mjs track @.cache/dj.json
+```
+
+If `errors` comes back, leave out the part it names and send again. Fails twice? Send a style from the table. "More of this", "faster" or "harder" is a new track from the table too, `bpm` changes the tempo.
+
 ## The loop
 
 1. Call `look` with your `name`, the audience sees it. The human can ask for any style in words; the genre buttons are only demos. If the page is silent, ask them to open http://localhost:5199 (after `pnpm dev`) and type a wish. Then call `next` until something arrives.

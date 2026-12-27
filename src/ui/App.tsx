@@ -12,18 +12,23 @@ import { HumButton, HumMessage, HumStage, Tune } from './HumDesk'
 import { Scope } from './Scope'
 import { useFrame } from './useFrame'
 
+/** Below this, silence is just the pause between two calls. */
+const THINKING = 15
+/** From here on it may be stuck, and only the human can tell. */
+const STUCK = 240
+const clock = (s: number) => (s < THINKING ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)
+
 export function App() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [progress, setProgress] = useState('')
   const [wish, setWish] = useState('')
-  const [asked, setAsked] = useState('')
   const [demos, setDemos] = useState(false)
   const [, redraw] = useState('')
 
   // Re-render only when something visible changed, not 60 times a second.
   useFrame(() => {
     const { running, conductor, position, focus } = player
-    redraw([running, Math.floor(position * 4), conductor?.target, conductor?.dropBar, focus.size, agent.thought, agent.present, agent.name, conductor?.track.title, conductor?.sceneIndex, player.queue.length].join())
+    redraw([running, Math.floor(position * 4), conductor?.target, conductor?.dropBar, focus.size, agent.thought, agent.present, agent.name, clock(agent.quiet), agent.wish?.text, agent.wish?.heard, conductor?.track.title, conductor?.sceneIndex, player.queue.length].join())
   })
 
   const load = async () => {
@@ -45,8 +50,7 @@ export function App() {
   const shout = async () => {
     const text = wish.trim()
     if (!text) return
-    agent.tell(`Zuruf: ${text}`)
-    setAsked(text)
+    agent.shout(text)
     setWish('')
     // Loading right here uses the click the browser wants before it allows sound.
     await load()
@@ -58,7 +62,7 @@ export function App() {
 
   const play = async (genre: GenreId) => {
     if (!(await load())) return
-    setAsked('')
+    agent.wish = null
     if (!player.running) {
       player.start(genre)
       agent.tell(`Set started with ${genre}`)
@@ -79,6 +83,7 @@ export function App() {
   const { running, conductor, timeline, focus } = player
   const track = running ? conductor.track : null
   const position = player.position
+  const { wish: called } = agent
   const bar = Math.floor(position)
   const upcoming = running ? timeline.upcoming(bar).filter((e) => e.layer !== 'fx').slice(0, 5) : []
 
@@ -100,7 +105,7 @@ export function App() {
             {conductor.section}
           </p>
         )}
-        <p className={`who ${agent.present ? 'live' : ''}`}>{agent.present ? `${agent.name} is playing` : 'Autopilot'}</p>
+        <p className={`who ${agent.present ? 'live' : ''}`}>{!agent.present ? 'Autopilot' : agent.quiet < THINKING ? `${agent.name} is playing` : `${agent.name} is thinking ${clock(agent.quiet)}`}</p>
         {running && <button className="panic" onClick={() => player.stop()}>Stop (Esc)</button>}
       </header>
 
@@ -117,8 +122,13 @@ export function App() {
             <button>Zurufen</button>
             <HumButton load={load} />
           </form>
-          {asked && !agent.present && <p role="alert">Nobody is at the decks to hear that. Start your coding agent in the project folder and tell it <b>be the DJ</b>, your Zuruf is waiting.</p>}
-          {asked && agent.present && !running && status === 'ready' && <p>{agent.name} is working on “{asked}” …</p>}
+          {called && !agent.present && <p role="alert">Nobody is at the decks to hear that. Start your coding agent in the project folder and tell it <b>be the DJ</b>, your Zuruf is waiting.</p>}
+          {called && agent.present && status !== 'loading' && (
+            <p>
+              {called.heard ? `${agent.name} heard “${called.text}” and is working on it …` : `“${called.text}” is waiting, ${agent.name} reads it with its next move.`}
+              {agent.quiet >= STUCK && <b> It has been thinking for {clock(agent.quiet)}. If it is stuck, stop it and tell it: think less, call next.</b>}
+            </p>
+          )}
           <HumMessage />
           <nav>
             {running ? <button aria-expanded={demos} onClick={() => setDemos(!demos)}>demos</button> : <small>demos</small>}

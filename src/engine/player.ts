@@ -179,7 +179,8 @@ export class Player {
       return { ...about, starts: 'now' }
     }
     if (!soon) return { ...about, starts: 'after the current track' }
-    this.queue.pop()
+    // What was queued for the old style is no longer wanted.
+    this.queue.splice(0, this.queue.length, ...this.queue.slice(0, -1).filter((t) => t.style === track.style))
     this.recent = [...this.recent.slice(-24), track]
     const now = this.position
     const bar = this.conductor.cutTo(track, now)

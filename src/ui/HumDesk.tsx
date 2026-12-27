@@ -85,7 +85,7 @@ function useHum() {
   const [, redraw] = useState('')
   useFrame(() => {
     const { live, take } = hum
-    redraw([live && Math.max(0, Math.ceil((live.bar - hum.heard) * 4)), hum.busy, hum.message, take?.id, hum.version, hum.dj, Boolean(take?.polished), hum.playing, hum.waiting, hum.unanswered, hum.delay, hum.inputs.length, player.running, agent.present].join())
+    redraw([live && Math.max(0, Math.ceil((live.bar - hum.heard) * 4)), hum.busy, hum.message, take?.id, hum.version, hum.dj, Boolean(take?.polished), hum.playing, hum.waiting, hum.unanswered, hum.delay, hum.inputs.length, player.running, agent.present, agent.quiet < 240].join())
   })
 }
 
@@ -170,7 +170,7 @@ export function Tune() {
           {hum.dj} may <input type="range" min={0} max={1} step={0.01} value={leash} onChange={(e) => setLeash(Number(e.target.value))} onPointerUp={pull} onKeyUp={pull} /> {hum.ruleAt(leash).name}
         </label>
       </div>
-      {hum.waiting && <small>{agent.present && !hum.unanswered ? `${hum.dj} is working on it …` : <b>No DJ is listening. Tell your coding agent in the project folder: be the DJ. Your tune is waiting.</b>}</small>}
+      {hum.waiting && <small>{agent.present && !hum.unanswered ? `${hum.dj} is working on it …` : agent.present && agent.quiet < 240 ? `${hum.dj} is still thinking, your tune is waiting …` : <b>No DJ is listening. Tell your coding agent in the project folder: be the DJ. Your tune is waiting.</b>}</small>}
       {open && (
         <div className="row">
           <label>sound <select defaultValue={hum.sound} onChange={(e) => hum.setSound(e.target.value as Lead).catch(failed)}>{VOICES.map((v) => <option key={v}>{v}</option>)}</select></label>
