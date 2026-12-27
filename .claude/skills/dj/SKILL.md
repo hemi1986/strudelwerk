@@ -197,7 +197,7 @@ The human can hum a lead over the running track. The event `HUMMED A TUNE` bring
 
 People must recognise a genre within two bars. For the styles we know, what is not listed does not belong:
 
-- **EBM** (DAF, Nitzer Ebb, Front 242, Spetsnaz): a one-bar bass riff in sixteenths that never leaves its root, moved as a whole for the second half. Short, mono, snapping filter. Straight dry kick, snare on 2 and 4, toms and metal up front, shouted commands (`shout`) instead of a tune. No chords, pads, tunes, risers, snare rolls, sidechain or reverb. Breaks take something away.
+- **EBM** (DAF, Nitzer Ebb, Front 242, Spetsnaz): a one-bar bass riff in sixteenths that never leaves its root, moved as a whole for the second half. Short, mono, snapping filter. Straight dry kick, snare on 2 and 4, toms or metal as a short answer, shouted commands (`shout`) instead of a tune. No chords, pads, tunes, risers, snare rolls, sidechain or reverb. Breaks take something away.
 - **Techno:** rumble and hats, at most one distant dub chord. No tune.
 - **Acid:** the 303 (`f2` to `f3`) is the whole track. The rest is minimal.
 - **Industrial:** broken kick, one hard percussion line, machine noise in the breaks, big hall, `gb` and `b`.

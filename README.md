@@ -2,9 +2,9 @@
 
 An AI agent plays a live DJ set by writing [Strudel](https://strudel.cc) code. You conduct it.
 
-![strudelwerk playing dark disco: the DJ's question and the running code on the left, the effect pad and the bent body of the lead on the right, the dancing DJ at the bottom](docs/strudelwerk.png)
+![strudelwerk playing dark disco: the track and the running code on the left, the effect pad and the bent body of the lead on the right, the DJ dancing on its leash at the bottom](docs/strudelwerk.png)
 
-You ask for any style in your own words, the music never stops, and the code you hear is the code you see. The DJ looks up what makes the style, fetches samples if it needs them, writes one track after another and hands you controls it made up for the moment. You throw effects with the pad, bend the sound of every voice with your hands, shout wishes and decide how long the leash is.
+You ask for any style in your own words, the music never stops, and the code you hear is the code you see. The DJ looks up what makes the style, fetches samples if it needs them, writes one track after another and hands you controls it made up for the moment. You throw effects with the pad, bend the sound of every voice with your hands, shout wishes, hum a tune and decide how long the leash is. A second window fills a projector with pictures of what is playing.
 
 There is no API key involved. The DJ is a coding agent on your machine, such as [Claude Code](https://claude.com/claude-code), that talks to the page through a small local server. Without it, an autopilot plays the demo genres.
 
@@ -35,7 +35,7 @@ In Claude Code the MCP server and the command `/dj` are ready to use. Allow the 
 |---|---|
 | **Zuruf** | A shout to the DJ. Any style, or any wish such as "more pressure, less melody" |
 | **Hum a tune** | Or press space. You get time to find your note, a count of four, then you hum 2, 4 or 8 bars and it becomes the lead, in the key of the track. From silence a small track grows around it. Wear headphones |
-| **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Step through the synths with the arrow keys, click the notes to edit them: drag them, pull their right edge, double click to remove or add one, Cmd+Z to go back. The DJ leaves alone what you set by hand |
+| **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Step through 40 instruments with the arrow keys, click the notes to edit them: drag them, pull their right edge, double click to remove or add one, Cmd+Z to go back. The DJ leaves alone what you set by hand |
 | **Keep that!** | Or press K. Saves the last eight bars as a WAV that loops and as Strudel code, into the folder `moments`. The DJ hears that you loved it |
 | **Demos** | Nine genres that play without a DJ. During a set the music is rebuilt, new kick and bass arrive after four bars |
 | **Next track** | Skips to the next one |
@@ -53,6 +53,8 @@ What the DJ says and asks appears above the code. It builds these controls itsel
 The figure at the bottom dances to the kick it hears, not to a clock. Without a kick it sways with its eyes closed, and for a drop it puts on sunglasses.
 
 ## Visuals for the projector
+
+![The visuals: laser beams behind the running Strudel code, the notes that sound are lit](docs/visuals.jpg)
 
 **Visuals** at the top right opens a second window that shows nothing but pictures. Drag it to the projector and click it for full screen. It has to be the same browser on the same computer, and the app may be covered or in another tab.
 
@@ -123,12 +125,12 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 - **`src/engine/composer.ts`** writes a track, or turns the agent's brief into one. `styles.ts` says what makes a style, `leads.ts` holds the lead sounds, `theory.ts` the notes, chords and tunes.
 - **`src/engine/compile.ts`** checks Strudel code before it may play. It also adds `knob()` and the instruments `.anthem() .stab() .pluck() .pad() .roll() .acid()`.
 - **`src/engine/dsp.ts`** synthesises the kicks, basses and screeches that per-note effects cannot reach.
-- **`src/engine/console.ts`**, **`engineer.ts`** and **`master.ts`** are the mixing desk, automatic levels, pad effects and mastering.
+- **`src/engine/console.ts`**, **`engineer.ts`** and **`master.ts`** are the mixing desk, automatic levels, pad effects and mastering. Behind a kick, percussion and beds are held back, so a track does not get crowded.
 - **`src/engine/shape.ts`** is what your hands do to a voice: part of it happens inside the notes, the rest in the voice's own channel.
 - **`src/engine/tape.ts`** always records the last 45 seconds, `moments.ts` cuts the kept bars out of it.
 - **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `edit.ts` moves them by hand, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves your computer, the DJ only gets notes.
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
-- **`src/visuals/`** is the second window: `feed.ts` answers it from the app, `signal.ts` turns that into movement, `director.ts` chooses the picture, `page.ts` sets the code in lines, `shaders.ts` holds all pictures.
+- **`src/visuals/`** is the second window: `feed.ts` answers it from the app, `signal.ts` turns that into movement, `director.ts` chooses the picture, `page.ts` sets the code in lines, `shaders.ts` holds all pictures and `screen.ts` draws them.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.
 - **`server/`** contains the bridge, the DJ's tools (`tools.mjs`, offered by `mcp.mjs` and `dj.mjs`), the sample cache, the loop search (`scripts/loops.py`) and the folder for kept moments.
 - **`.claude/skills/dj/`** teaches an agent how to play. The tool `guide` hands it to those that do not read skills.
@@ -148,7 +150,6 @@ These scripts need `pnpm dev` and drive a muted Chrome. The newest page gets the
 PORT=5299 pnpm dev
 APP_URL=http://localhost:5299 node scripts/longset.mjs
 ```
-
 
 | Script | Purpose |
 |---|---|
@@ -174,8 +175,10 @@ Early and loud. Planned next: conducting by gravity, with genres as masses and t
 - [Strudel](https://strudel.cc) by Felix Roos, Alex McLean and contributors
 - Drums from [uzu-drumkit](https://github.com/tidalcycles/uzu-drumkit) by Switch Angel, Mot4i and Ludens, and the Tidal drum machine samples
 - Wavetables from [uzu-wavetables](https://github.com/tidalcycles/uzu-wavetables)
+- Synths, keys, strings and winds recorded with [Surge XT](https://surge-synthesizer.github.io), from presets by its authors and community. Who made which one is in `scripts/instruments.py`
+- Guitars from [FreePats](https://freepats.zenvoid.org) (CC0)
 
-Samples are downloaded at runtime and are not part of this repository. Packs that the DJ adds during a set come from GitHub under their own licences.
+These instruments are part of the repository. Drums, wavetables and studio loops are not, they are downloaded to your machine. Packs that the DJ adds during a set come from GitHub under their own licences.
 
 ## License
 
