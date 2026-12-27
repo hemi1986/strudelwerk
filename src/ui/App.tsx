@@ -9,6 +9,7 @@ import { CodeLayer } from './CodeLayer'
 import { Sound } from './Sound'
 import { Dancer } from './Dancer'
 import { HumButton, HumMessage, HumStage, Tune } from './HumDesk'
+import { Kept, KeepButton } from './Keep'
 import { Scope } from './Scope'
 import { useFrame } from './useFrame'
 
@@ -155,9 +156,11 @@ export function App() {
                 ))}
               </ol>
               <button onClick={next}>Next track</button>
+              <KeepButton />
               {player.queue[0] && <small>then: {player.queue[0].title}</small>}
             </div>
           )}
+          <Kept />
           <div className="voice">
             {agent.thought && <p className="thought">{agent.thought}</p>}
             <Surface id="deck" />

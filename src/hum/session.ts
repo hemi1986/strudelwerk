@@ -260,7 +260,8 @@ export class Hum {
     const { take } = this
     if (!take || !this.playing || this.version === 'off') return
     const clip = await player.clip('lead', this.code())
-    if (!this.playing) return
+    // Meanwhile the human may have picked another sound or version.
+    if (!this.playing || clip.code !== this.code()) return
     player.conductor.sing(clip, Math.ceil(player.position + 0.3), first ? take : undefined)
   }
 
@@ -387,12 +388,16 @@ export class Hum {
     this.say('')
     this.tell(this.report())
   }
+  /** The next or the last synth in the list, round and round. */
+  stepSound(by: number) {
+    return this.setSound(VOICES.at((VOICES.indexOf(this.sound) + by) % VOICES.length)!)
+  }
   async setSound(sound: Lead) {
     this.sound = sound
     // Someone who picks a synth wants to hear it.
     if (this.version === 'voice' || this.version === 'off') await this.choose('mine')
     else await this.play()
-    this.say(`now playing as ${sound}`)
+    if (this.sound === sound) this.say(`now playing as ${sound}`)
   }
   /** The human moved it, so they are right, also for the next takes. */
   async setDelay(ms: number) {

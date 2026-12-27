@@ -145,6 +145,7 @@ Learn from it, do not play it twice.
 ## React to the human
 
 - Read `events` first: a Zuruf (shout), genre changes, drops, answers to your offers. Answer a Zuruf with `start: "soon"`.
+- `KEPT the moment` means they saved the last bars because they loved them. Let it run on, do not replace it at once, and bring its idea back later in another form.
 - `hand` shows what they did on the pad, such as "gate on lead: 6s". Pick it up: someone who keeps chopping wants rhythm. Build chopped leads or offer a knob for it.
 - `sound_set_by_human` are the human's own knobs per voice (tone, buzz, wide, length, echo, level; below zero means dark, soft, mono, short, off). They stay on across tracks and work on top of your code. Never work against them: if they gave the lead a lot of buzz, write a lead that likes it (few long notes, no distortion of your own). They act best on voices that hold notes with a filter, so give lead and bass an `.lpf(...)`.
 - `leine` is the leash. Short: do exactly what they ask. Medium: your own ideas within the frame. Long: surprise, break patterns, mix genres.

@@ -85,7 +85,7 @@ function useHum() {
   const [, redraw] = useState('')
   useFrame(() => {
     const { live, take } = hum
-    redraw([live && Math.max(0, Math.ceil((live.bar - hum.heard) * 4)), hum.busy, hum.message, take?.id, hum.version, hum.dj, Boolean(take?.polished), hum.playing, hum.waiting, hum.unanswered, hum.delay, hum.inputs.length, player.running, agent.present, agent.quiet < 240].join())
+    redraw([live && Math.max(0, Math.ceil((live.bar - hum.heard) * 4)), hum.busy, hum.message, take?.id, hum.version, hum.sound, hum.dj, Boolean(take?.polished), hum.playing, hum.waiting, hum.unanswered, hum.delay, hum.inputs.length, player.running, agent.present, agent.quiet < 240].join())
   })
 }
 
@@ -154,6 +154,19 @@ export function Tune() {
   const [leash, setLeash] = useState(hum.leash)
   const canvas = useRef<HTMLCanvasElement>(null)
   useFrame(() => canvas.current && draw(canvas.current))
+  const step = (by: number) => hum.stepSound(by).catch(failed)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
+      if (!by || e.metaKey || e.altKey || e.ctrlKey || !hum.playing || hum.live) return
+      // Sliders and text have their own use for the arrows.
+      if ((e.target as Element).closest('input, textarea, [role=slider], select:not(.tune select)')) return
+      e.preventDefault()
+      step(by)
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [])
   const { take, version } = hum
   if (!take || !hum.playing || hum.live) return null
   const pull = () => hum.setLeash(leash).catch(failed)
@@ -166,7 +179,10 @@ export function Tune() {
             <button key={v} aria-pressed={version === v} className={v === 'dj' && hum.waiting ? 'asked' : ''} onClick={() => hum.choose(v).catch(failed)}>{name || `${hum.dj}'s`}</button>
           ))}
         </span>
-        <label title="Which synth plays your tune">sound <select defaultValue={hum.sound} onChange={(e) => hum.setSound(e.target.value as Lead).catch(failed)}>{VOICES.map((v) => <option key={v}>{v}</option>)}</select></label>
+        <span title="Arrow keys left and right">
+          <button className="step" aria-label="Previous sound" onClick={() => step(-1)}>←</button> <select aria-label="Sound of your tune" value={hum.sound} onChange={(e) => hum.setSound(e.target.value as Lead).catch(failed)}>{VOICES.map((v) => <option key={v}>{v}</option>)}</select>{' '}
+          <button className="step" aria-label="Next sound" onClick={() => step(1)}>→</button>
+        </span>
         <label title="How far the DJ may change your tune">
           {hum.dj} may <input type="range" min={0} max={1} step={0.01} value={leash} onChange={(e) => setLeash(Number(e.target.value))} onPointerUp={pull} onKeyUp={pull} /> {hum.ruleAt(leash).name}
         </label>

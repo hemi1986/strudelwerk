@@ -28,6 +28,7 @@ nav small { color: var(--dim); }
 .hum small b { color: var(--hot); }
 .tune { margin: 2px 0 12px 72px; }
 .tune .row button { padding: 4px 10px; }
+.tune .step { padding: 4px 8px; }
 .tune .notes { padding: 0; border-color: #1c2320; }
 .tune canvas { display: block; width: 100%; height: 56px; }
 .tune.open canvas { height: 170px; }
@@ -46,6 +47,10 @@ nav small { color: var(--dim); }
 .track li.break { height: 5px; }
 .track li.past { background: #55702a; }
 .track li.now { background: var(--acid); }
+.keep { border-color: var(--acid); color: var(--acid); }
+.kept { list-style: none; padding: 0; }
+.kept a { color: var(--acid); margin-left: 8px; }
+.kept small { color: var(--dim); margin-left: 8px; }
 .track small { color: var(--dim); }
 nav .here { background: var(--acid); color: #000; border-color: var(--acid); }
 nav .here small { color: #000; }

@@ -26,7 +26,8 @@ export class Master {
   private worklet: AudioWorkletNode
   private echoTime: DelayNode
   private charge: { hp: BiquadFilterNode }
-  private out: GainNode
+  /** The finished sound, as it goes to the speakers. */
+  readonly out: GainNode
 
   static async create(ctx: AudioContext, outputs: Map<LayerName, AudioNode>) {
     await ctx.audioWorklet.addModule('/dj-fx.js')

@@ -9,6 +9,7 @@ import { blend, PAD_BOOK, type EffectId, type Sector } from './effects'
 import { GENRE_BOOK, HIT } from './genres'
 import { Master } from './master'
 import { cleanShapes, limit, shapeNote, type Shape } from './shape'
+import { Tape } from './tape'
 import { Timeline } from './timeline'
 import { VOICE_OF, type Slot, type Track } from './track'
 import type { Kit } from './kits'
@@ -40,6 +41,9 @@ export class Player {
   readonly log: { bar: number; text: string }[] = []
   conductor!: Conductor
   master!: Master
+  tape!: Tape
+  /** When the last bars began, on the audio clock. */
+  readonly barTimes = new Map<number, number>()
   running = false
   private ctx!: AudioContext
   private outputs = new Map<LayerName, AudioNode>()
@@ -101,6 +105,7 @@ export class Player {
     const outputs = new Map(LAYERS.map((l) => [l, controller.getOrbit(orbitOf(l), [0, 1]).output as AudioNode]))
     this.outputs = outputs
     this.master ??= await Master.create(this.ctx, outputs)
+    this.tape ??= await Tape.create(this.ctx, this.master.out)
     for (const layer of LAYERS) this.master.shape(layer, this.shapes[layer])
 
     this.clips.set(HIT, await compile('fx', HIT, this.clipOptions))
@@ -257,6 +262,7 @@ export class Player {
     this.timeline.clearFrom(0)
     this.log.length = this.notes.length = 0
     this.lastBar = -1
+    this.barTimes.clear()
     this.conductor = new Conductor(
       this.timeline,
       (code) => this.clips.get(code)!,
@@ -427,6 +433,8 @@ export class Player {
     if (bar !== undefined) {
       if (bar <= this.lastBar) return
       this.lastBar = bar
+      this.barTimes.set(bar, time)
+      this.barTimes.delete(bar - 16)
       if (this.conductor.dropBar === bar) {
         this.master.release(time)
         this.amounts = {}
@@ -493,4 +501,4 @@ export class Player {
 }
 
 export const player = new Player()
-if (import.meta.env?.DEV) Object.assign(window, { player })
+if (import.meta.env?.DEV && typeof window !== 'undefined') Object.assign(window, { player })
