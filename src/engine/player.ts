@@ -42,6 +42,7 @@ export class Player {
   master!: Master
   running = false
   private ctx!: AudioContext
+  private outputs = new Map<LayerName, AudioNode>()
   private cyclist: any
   private clips = new Map<string, Clip>()
   private lastBar = -1
@@ -57,6 +58,8 @@ export class Player {
   private handLog = new Map<string, { seconds: number; peak: number }>()
   private handTime = 0
   onBar: (bar: number) => void = () => {}
+  /** Every bar a little before it sounds, with its exact audio time. */
+  onClock: (bar: number, time: number, cps: number) => void = () => {}
   loadedUp = false
   /** Tracks the agent has sent and nobody has heard yet. */
   readonly queue: Track[] = []
@@ -96,6 +99,7 @@ export class Player {
     const controller = getSuperdoughAudioController()
     // Opening every orbit up front also gives sidechains a target before it first plays.
     const outputs = new Map(LAYERS.map((l) => [l, controller.getOrbit(orbitOf(l), [0, 1]).output as AudioNode]))
+    this.outputs = outputs
     this.master ??= await Master.create(this.ctx, outputs)
     for (const layer of LAYERS) this.master.shape(layer, this.shapes[layer])
 
@@ -180,6 +184,19 @@ export class Player {
     const now = this.position
     const bar = this.conductor.cutTo(track, now)
     return { ...about, starts: `bar ${bar}, in ${Math.round(((bar - now) * 240) / this.bpm)} seconds` }
+  }
+
+  /** Where a voice enters the mixer, for sound that does not come from Strudel. */
+  input(layer: LayerName) {
+    return this.outputs.get(layer)!
+  }
+
+  /** One line of code, checked and with its sounds loaded. */
+  async clip(layer: LayerName, code: string): Promise<Clip> {
+    const clip = this.clips.get(code) ?? (await compile(layer, code, this.clipOptions))
+    this.clips.set(code, clip)
+    await this.preload([clip])
+    return clip
   }
 
   /** Skips to the next track. False if there is none yet. */
@@ -273,6 +290,9 @@ export class Player {
   }
   get bpm() {
     return this.running ? this.conductor.bpmAt(this.position) : 0
+  }
+  get context() {
+    return this.ctx
   }
   get time() {
     return this.ctx?.currentTime ?? 0
@@ -412,6 +432,7 @@ export class Player {
         openness.value = 0.5
       }
       this.master.beat(time, cps * 240)
+      this.onClock(bar, time, cps)
       this.conductor.onBar(bar)
       const book = GENRE_BOOK[this.conductor.target]
       const { track } = this.conductor

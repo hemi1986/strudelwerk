@@ -1,5 +1,5 @@
 // Smoke test for the agent path: opens the app, starts a set, then plays through the real
-// MCP server exactly as Claude Code would. Usage: pnpm dev, then this script [screenshot-dir]
+// MCP server exactly as an agent would. Usage: pnpm dev, then this script [screenshot-dir]
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { chromium } from 'playwright-core'

@@ -266,6 +266,82 @@ describe('conductor', () => {
   })
 })
 
+describe('a hummed tune', () => {
+  const tune = async () => compile('lead', 'note("[c5@64]/4").s("sine")')
+
+  it('gets room: groove without a lead, a count of at least two bars, a start on a 4-bar line', () => {
+    for (const genre of GENRES)
+      for (const at of [0.2, 5.9, 21.4, 47.1]) {
+        const { timeline, conductor } = make(genre)
+        run(conductor, 1, Math.floor(at))
+        const { quiet, bar } = conductor.makeRoom(at, 4)!
+        expect(bar % 4).toBe(0)
+        expect(bar - quiet).toBeGreaterThanOrEqual(2)
+        run(conductor, Math.floor(at) + 1, bar + 3)
+        for (let b = quiet; b < bar + 4; b++) {
+          expect(timeline.at('lead', b)).toBeNull()
+          expect(timeline.at('kick', b)).not.toBeNull()
+        }
+      }
+  })
+
+  it('runs on from where it was sung and stays until the track is over, in every style', async () => {
+    const clip = await tune()
+    clips.set(clip.code, clip)
+    for (const genre of GENRES) {
+      const { timeline, conductor } = make(genre)
+      run(conductor, 1, 5)
+      const { bar } = conductor.makeRoom(5.1, 4)!
+      run(conductor, 6, bar + 4)
+      const { track } = conductor
+      conductor.sing(clip, bar + 5, { bar, bars: 4 })
+      expect(timeline.at('lead', bar + 5)!.pattern.queryArc(bar + 8, bar + 9).filter((h) => Number(h.whole!.begin) === bar + 8)).toHaveLength(1)
+      let after = 0
+      for (let b = bar + 5; b < bar + 100; b++) {
+        conductor.onBar(b)
+        if (conductor.track !== track) break
+        const lead = timeline.at('lead', b)
+        if (lead) expect(lead.code).toBe(clip.code)
+        if (lead && b > bar + 24) after++
+      }
+      expect(after).toBeGreaterThan(8)
+    }
+  })
+
+  it('switched off, the track has its own leads back in every later scene', async () => {
+    const clip = await tune()
+    clips.set(clip.code, clip)
+    for (const genre of GENRES) {
+      const { timeline, conductor } = make(genre)
+      run(conductor, 1, 5)
+      const { bar } = conductor.makeRoom(5.1, 4)!
+      run(conductor, 6, bar + 5)
+      const { track } = conductor
+      conductor.sing(clip, bar + 5, { bar, bars: 4 })
+      conductor.letTuneGo(bar + 7, false)
+      let scenes = 0
+      for (let b = bar + 6; b < bar + 90; b++) {
+        conductor.onBar(b)
+        if (conductor.track !== track) break
+        if (b < bar + 7) continue
+        expect(timeline.at('lead', b)?.code).not.toBe(clip.code)
+        // During the hold the groove plays on, after that the form decides.
+        if (conductor.section === 'hum') continue
+        const slot = track.scenes[conductor.sceneIndex].layers.lead
+        expect(timeline.at('lead', b)?.code).toBe(slot && track.parts[slot])
+        scenes++
+      }
+      expect(scenes).toBeGreaterThan(20)
+    }
+  })
+
+  it('waits until a change of style is over', () => {
+    const { conductor } = make('techno')
+    conductor.travelTo('hardstyle', 4)
+    expect(conductor.makeRoom(5, 4)).toBeNull()
+  })
+})
+
 describe('engineer', () => {
   it('cuts what is too loud, lifts what is lost and leaves the rest alone', () => {
     expect(trimFor('perc', -3)).toBe(-12)

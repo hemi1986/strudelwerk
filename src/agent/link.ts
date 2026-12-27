@@ -1,6 +1,7 @@
 import type { Brief } from '../engine/composer'
 import { player } from '../engine/player'
 import { moved } from '../engine/shape'
+import { hum } from '../hum/session'
 import { LAYERS, type LayerName } from '../engine/types'
 import { onUserAction, receive } from './surfaces'
 
@@ -22,9 +23,13 @@ interface PlayRequest {
 
 /** Connects this page to the bridge and answers what the agent asks. */
 class AgentLink {
+  /** What the DJ calls itself. Any agent can be one. */
+  name = hum.dj
   thought = ''
   leash = 0.6
   connected = false
+  /** Waiting for us at this very moment. */
+  private listening = false
   private lastSeen = -Infinity
   private events: string[] = []
   private askedFor: unknown = null
@@ -32,7 +37,7 @@ class AgentLink {
   private wake: (() => void) | null = null
 
   get present() {
-    return performance.now() - this.lastSeen < PRESENT_MS
+    return this.listening || performance.now() - this.lastSeen < PRESENT_MS
   }
 
   connect() {
@@ -43,7 +48,8 @@ class AgentLink {
       setTimeout(() => this.connect(), 1500)
     }
     socket.onmessage = async ({ data }) => {
-      const { id, method, params } = JSON.parse(data)
+      const { id, method, params, name } = JSON.parse(data)
+      if (name) this.name = hum.dj = String(name).slice(0, 24)
       let reply: object
       try {
         reply = { id, result: await this.handle(method, params ?? {}) }
@@ -53,11 +59,15 @@ class AgentLink {
       if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(reply))
     }
     player.onBar = () => this.isDue() && this.wake?.()
+    hum.tell = (event) => this.tell(event)
     onUserAction((name, context) => this.tell(`Answer to your offer: ${name} ${JSON.stringify(context)}`))
   }
 
   /** Something the human did that the agent should react to right away. */
   tell(event: string) {
+    // Nobody may have listened for a while: only the latest word on the same matter counts.
+    const matter = (e: string) => (/hummed/i.test(e) ? 'tune' : e)
+    this.events = this.events.filter((e) => matter(e) !== matter(event))
     this.events.push(event)
     this.wake?.()
   }
@@ -72,8 +82,8 @@ class AgentLink {
     this.lastSeen = performance.now()
     if (method === 'sounds') return { sounds: player.findSounds(String(params.query ?? '')) }
     if (!player.loadedUp) {
-      if (method === 'next') await new Promise((resolve) => setTimeout(resolve, 5000))
-      return { status: 'The page is silent. The human has to type a wish or click a demo first, browsers insist on that.', events: this.events.splice(0) }
+      if (method === 'next') await this.pause(params.seconds)
+      return { status: 'The page is silent. The human has to type a wish or click a demo first, browsers insist on that.', keep: 'Call next again, they may just have reloaded the page.', events: this.events.splice(0) }
     }
     if (method === 'samples') return player.addSamples(params.source as string, params.base as string | undefined)
     if (method === 'loops') return player.addLoops(params)
@@ -85,11 +95,12 @@ class AgentLink {
       return wait ? { ...result, ...(await this.next()) } : result
     }
     if (!player.running && method !== 'next') return { status: 'Loaded but silent. Send a track to start the set.', events: this.events.splice(0) }
+    if (method === 'tune') return hum.receive(params)
     if (method === 'look') {
       this.known.clear()
       return this.state()
     }
-    if (method === 'next') return this.next()
+    if (method === 'next') return this.next(params.seconds)
     if (method === 'ui') {
       const errors = receive(params.messages)
       return errors.length ? { errors } : { ok: true }
@@ -120,18 +131,25 @@ class AgentLink {
     return wait ? { ...result, ...(await this.next()) } : result
   }
 
-  private async next() {
+  /** Until something happens, or long enough. */
+  private async pause(seconds: unknown = 45) {
     if (!this.events.length && !this.isDue()) {
+      this.listening = true
       await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, WAIT_MS)
+        const timer = setTimeout(resolve, Math.min(WAIT_MS, Number(seconds) * 1000 || WAIT_MS))
         this.wake = () => {
           clearTimeout(timer)
           resolve()
         }
       })
       this.wake = null
+      this.listening = false
     }
     this.lastSeen = performance.now()
+  }
+
+  private async next(seconds?: unknown) {
+    await this.pause(seconds)
     if (!player.running) return { status: 'Silent. A track from you starts the set.', events: this.events.splice(0) }
     const due = this.isDue()
     if (due) this.askedFor = player.conductor.track
@@ -153,6 +171,7 @@ class AgentLink {
       events: events,
       hand: player.takeHandLog(),
       sound_set_by_human: moved(player.shapes),
+      hummed: hum.summary,
       bar,
       bpm: Math.round(player.bpm * 10) / 10,
       section: conductor.section,

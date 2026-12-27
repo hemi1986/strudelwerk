@@ -57,7 +57,8 @@ export function djBridge(): Plugin {
               clearTimeout(timer)
               resolve(a)
             })
-            page.send(JSON.stringify({ id, method: req.url?.slice(1), params }))
+            const name = decodeURIComponent(String(req.headers['x-dj-name'] ?? ''))
+            page.send(JSON.stringify({ id, method: req.url?.slice(1), params, name }))
           })
           send(answer.error ? 500 : 200, answer.error ? { error: answer.error } : (answer.result ?? {}))
         } catch (e) {

@@ -2,11 +2,11 @@
 
 An AI agent plays a live DJ set by writing [Strudel](https://strudel.cc) code. You conduct it.
 
-![strudelwerk playing dark disco: the DJ's question and the running code on the left, the effect pad and the bent body of the lead on the right, a dancing Claude at the bottom](docs/strudelwerk.png)
+![strudelwerk playing dark disco: the DJ's question and the running code on the left, the effect pad and the bent body of the lead on the right, the dancing DJ at the bottom](docs/strudelwerk.png)
 
-You ask for any style in your own words, the music never stops, and the code you hear is the code you see. Claude looks up what makes the style, fetches samples if it needs them, writes one track after another and hands you controls it made up for the moment. You throw effects with the pad, bend the sound of every voice with your hands, shout wishes and decide how long the leash is.
+You ask for any style in your own words, the music never stops, and the code you hear is the code you see. The DJ looks up what makes the style, fetches samples if it needs them, writes one track after another and hands you controls it made up for the moment. You throw effects with the pad, bend the sound of every voice with your hands, shout wishes and decide how long the leash is.
 
-There is no API key involved. The DJ is a [Claude Code](https://claude.com/claude-code) session on your machine that talks to the page through a small local MCP server. Without it, an autopilot plays the demo genres.
+There is no API key involved. The DJ is a coding agent on your machine, such as [Claude Code](https://claude.com/claude-code), that talks to the page through a small local server. Without it, an autopilot plays the demo genres.
 
 ## Quick start
 
@@ -19,37 +19,41 @@ pnpm dev
 
 Open http://localhost:5199 and click a demo genre. The first start downloads the drum samples and caches them in `.cache`, later starts work offline.
 
-### Let Claude play
+### Let an agent play
+
+Any coding agent that can run a shell command or speaks MCP can be the DJ.
 
 1. Keep `pnpm dev` running and the page open.
-2. Run `claude` in this folder and approve the `dj` MCP server.
-3. Type `/dj`, then ask for something in the browser: "dub techno in the rain".
+2. Start your agent in this folder and tell it: **"Be the DJ."** It finds everything else in [AGENTS.md](AGENTS.md), sets itself up and says so if you have to do something.
+3. Ask for something in the browser: "dub techno in the rain".
 
-Choose "always allow" for the DJ tools, otherwise a permission prompt interrupts the set. If Claude is late or offline, the autopilot takes over and keeps using its ideas.
+In Claude Code the MCP server and the command `/dj` are ready to use. Allow the DJ tools for good, otherwise a permission prompt interrupts the set. If the DJ is late or offline, the autopilot takes over and keeps using its ideas. The better a model writes code, the better it plays, and only one DJ can play at a time.
 
 ## Conducting
 
 | Control | What it does |
 |---|---|
 | **Zuruf** | A shout to the DJ. Any style, or any wish such as "more pressure, less melody" |
-| **Demos** | Nine genres that play without Claude. During a set the music is rebuilt, new kick and bass arrive after four bars |
+| **Hum a tune** | Or press space. You get time to find your note, a count of four, then you hum 2, 4 or 8 bars and it becomes the lead, in the key of the track. From silence a small track grows around it. Wear headphones |
+| **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Click the notes for sound and timing |
+| **Demos** | Nine genres that play without a DJ. During a set the music is rebuilt, new kick and bass arrive after four bars |
 | **Next track** | Skips to the next one |
 | **Pad** | Drag towards an effect, further out is stronger, let go and it springs back. Each genre has its own set |
 | **Bodies** | Every voice is a living body with its own sound running along the skin. Grab the skin and bend it: buzz saw or soft, open or dark, long or short, wide or mono, loud or off, echo. It stays that way, a double click lets it go |
 | **Rim of the pad** | Hold to charge a drop, let go to fire it on the next four-bar line |
 | **Layer name** | Click `kick`, `lead` and so on, and the pad only grabs those layers |
-| **Leine** | The leash. Short: the DJ obeys. Long: it breaks out |
+| **Leine** | The leash for the set. The DJ dances on it: drag it to make it shorter or longer. Short: the DJ obeys. Long: it breaks out |
 | **Esc** | Silence |
 
 Zuruf and Leine are German for shout and leash. They stay.
 
-What the DJ says and asks appears above the code. It builds these controls itself with [A2UI](https://a2ui.org): offers you can accept or refuse, and knobs that are wired into the running code. The leash, the plan for the next bars and the log are below the code.
+What the DJ says and asks appears above the code. It builds these controls itself with [A2UI](https://a2ui.org): offers you can accept or refuse, and knobs that are wired into the running code. The plan for the next bars and the log are below the code.
 
-The Claude at the bottom dances to the kick it hears, not to a clock. Without a kick it sways with its eyes closed, and for a drop it puts on sunglasses.
+The figure at the bottom dances to the kick it hears, not to a clock. Without a kick it sways with its eyes closed, and for a drop it puts on sunglasses.
 
 ## Demo genres
 
-They play without Claude, one composed track after another. Every track has its own key, tempo, chords, tune, sounds and form.
+They play without a DJ, one composed track after another. Every track has its own key, tempo, chords, tune, sounds and form.
 
 | Genre | Styles |
 |---|---|
@@ -63,7 +67,7 @@ They play without Claude, one composed track after another. Every track has its 
 | Gabber | early rave, terror |
 | Chiptune | platformer, boss fight |
 
-Claude can use these styles too and replace any part of a track with its own, or write in a style that is not listed.
+The DJ can use these styles too and replace any part of a track with its own, or write in a style that is not listed.
 
 ## Instruments
 
@@ -89,7 +93,7 @@ Hard kicks come from your own files in `.cache/hardstyle`. Without any of this t
 ## How it works
 
 ```
-Claude Code ── MCP (stdio) ── server/mcp.mjs
+any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
                                    │ HTTP, localhost only
                               server/bridge.ts (Vite dev server)
                                    │ WebSocket
@@ -103,10 +107,11 @@ Claude Code ── MCP (stdio) ── server/mcp.mjs
 - **`src/engine/dsp.ts`** synthesises the kicks, basses and screeches that per-note effects cannot reach.
 - **`src/engine/console.ts`**, **`engineer.ts`** and **`master.ts`** are the mixing desk, automatic levels, pad effects and mastering.
 - **`src/engine/shape.ts`** is what your hands do to a voice: part of it happens inside the notes, the rest in the voice's own channel.
+- **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves the page, the DJ only gets notes.
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.
-- **`server/`** contains the bridge, the MCP server, the sample cache and the loop search (`scripts/loops.py`).
-- **`.claude/skills/dj/`** teaches Claude how to play.
+- **`server/`** contains the bridge, the DJ's tools (`tools.mjs`, offered by `mcp.mjs` and `dj.mjs`), the sample cache and the loop search (`scripts/loops.py`).
+- **`.claude/skills/dj/`** teaches an agent how to play. The tool `guide` hands it to those that do not read skills.
 
 Code the agent sends runs in your browser. The check in `compile.ts` prevents musical accidents, it is not a sandbox. The bridge only accepts requests from your own machine with a custom header, so other websites cannot reach it.
 
@@ -127,7 +132,7 @@ APP_URL=http://localhost:5299 node scripts/longset.mjs
 
 | Script | Purpose |
 |---|---|
-| `node scripts/guest-dj.mjs` | Plays through the real MCP server, the way Claude does |
+| `node scripts/guest-dj.mjs` | Plays through the real MCP server, the way an agent does |
 | `node scripts/journey.mjs hardstyle ebm` | Logs what a listener gets after a click and a genre change |
 | `node scripts/longset.mjs` | Travels through several genres and watches timing and memory |
 | `node scripts/anystyle.mjs` | A style without a demo: Zuruf, samples from GitHub, whole tracks |
@@ -150,7 +155,7 @@ Early and loud. Planned next: conducting by gravity, with genres as masses and t
 - Drums from [uzu-drumkit](https://github.com/tidalcycles/uzu-drumkit) by Switch Angel, Mot4i and Ludens, and the Tidal drum machine samples
 - Wavetables from [uzu-wavetables](https://github.com/tidalcycles/uzu-wavetables)
 
-Samples are downloaded at runtime and are not part of this repository. Packs that Claude adds during a set come from GitHub under their own licences.
+Samples are downloaded at runtime and are not part of this repository. Packs that the DJ adds during a set come from GitHub under their own licences.
 
 ## License
 

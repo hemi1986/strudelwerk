@@ -1,151 +1,19 @@
-// MCP server for Claude Code: the DJ's hands. Talks to the bridge in the dev server.
+// The DJ's tools as an MCP server over stdio, for any agent that speaks MCP.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import { z } from 'zod'
+import { introduce, TOOLS } from './tools.mjs'
 
-const BASE = process.env.DJ_URL ?? 'http://localhost:5199'
-
-async function call(method, params) {
-  let text
-  let isError = false
-  try {
-    const res = await fetch(`${BASE}/dj/${method}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-dj': '1' },
-      body: JSON.stringify(params ?? {}),
-    })
-    const body = await res.json()
-    isError = !res.ok || Boolean(body.errors)
-    text = JSON.stringify(body, null, 1)
-  } catch (e) {
-    isError = true
-    text = `Bridge not reachable (${e.cause?.code ?? e.message}). Is "pnpm dev" running?`
-  }
-  return { content: [{ type: 'text', text }], isError }
+const server = new McpServer(
+  { name: 'dj', version: '0.2.0' },
+  { instructions: 'Live DJ set in the strudelwerk web app. To be the DJ, call "guide" once and follow it: "look" with your name, then "next" again and again. Only one DJ plays at a time.' },
+)
+for (const { name, description, inputSchema, run } of TOOLS) server.registerTool(name, { description, inputSchema }, run)
+server.registerPrompt('dj', { description: 'Be the DJ' }, () => ({
+  messages: [{ role: 'user', content: { type: 'text', text: 'Be the DJ. Call the tool "guide" first and follow it until I tell you to stop.' } }],
+}))
+// Whoever does not say a name is called what the client calls itself.
+server.server.oninitialized = () => {
+  const client = server.server.getClientVersion()?.name ?? ''
+  introduce(/^claude/i.test(client) ? 'Claude' : client.slice(0, 24))
 }
-
-const layer = z.string().nullable().optional()
-const layers = z.object({ kick: layer, bass: layer, lead: layer, hats: layer, perc: layer, atmos: layer, fx: layer }).strict()
-
-const server = new McpServer({ name: 'dj', version: '0.1.0' })
-
-server.registerTool(
-  'look',
-  { description: 'Current state of the set with the full code of every layer. Call once at the start.', inputSchema: {} },
-  () => call('look'),
-)
-server.registerTool(
-  'next',
-  {
-    description: 'Waits until the DJ is needed again (45 s at most) and returns the state. "=" means the layer is unchanged.',
-    inputSchema: {},
-  },
-  () => call('next'),
-)
-server.registerTool(
-  'play',
-  {
-    description:
-      'Plays new material on the bar, then waits for the next moment. Layers you do not mention carry on, null takes a layer out. If errors come back nothing was played: fix and send again.',
-    inputSchema: {
-      thought: z.string().max(140).describe('One sentence for the audience: what you are up to'),
-      steps: z
-        .array(z.object({ bar: z.number().int().min(0).max(63).default(0), layers }))
-        .max(8)
-        .describe('Dramaturgy: bar counts from the start of your phrase'),
-      start: z.union([z.enum(['phrase', 'soon']), z.number().int()]).default('phrase').describe('phrase = right after what is planned, soon = next 4-bar line'),
-      hold: z.number().int().min(4).max(64).default(16).describe('Length of your phrase in bars'),
-      bpm: z.number().min(90).max(200).optional().describe('Target tempo, glides there'),
-      wait: z.boolean().default(true),
-    },
-  },
-  (args) => call('play', args),
-)
-const PART = z.string().optional()
-const SECTION = z.enum(['intro', 'groove', 'peak', 'break', 'build', 'drop'])
-const SLOT = z.enum(['kick', 'kick2', 'fill', 'bass', 'bass2', 'hook', 'hook2', 'riff', 'soft', 'chords', 'texture', 'clap', 'roll', 'perc', 'hats', 'ride'])
-server.registerTool(
-  'track',
-  {
-    description:
-      'Sends a whole track of 2 to 4 minutes in any style. It is checked, loaded and queued, or put on right away; from silence it starts the set. Our own styles fill every gap themselves, from studio loops if they are installed, so a style alone is enough, and every part you send replaces theirs. Leave key, mode and bpm out to keep the loops: euphoric, raw, reverse, psy (hardstyle), early rave, terror (gabber), hypnotic, peak time (techno), schranz, hard rave (hardtechno), acid house, acid techno (acid), sequencer punk, body music, command control, old school (ebm), rhythmic noise, industrial rock (industrial), synthpop, electroclash (electropop), platformer, boss fight (chiptune). A genre name picks one of its styles. Any other style name is yours: give title, bpm and parts. If errors come back nothing was queued.',
-    inputSchema: {
-      thought: z.string().max(140).optional().describe('One sentence for the audience'),
-      title: z.string().max(40).optional(),
-      style: z.string().max(40).optional(),
-      key: z.string().max(3).optional().describe('Root note, such as f or bb. Your parts have to follow it'),
-      mode: z.string().max(24).optional(),
-      bpm: z.number().min(60).max(200).optional(),
-      parts: z
-        .object({
-          kick: PART.describe('main kick with .duck()'), kick2: PART.describe('kick variation'), fill: PART.describe('kick for the last bar of a phrase'),
-          bass: PART, bass2: PART, hook: PART.describe('the tune, first drop'), hook2: PART.describe('the tune bigger or answered, last drop'),
-          riff: PART.describe('the other lead'), soft: PART.describe('the tune as the break plays it'), chords: PART, texture: PART.describe('noise, drone, field recording'),
-          clap: PART, roll: PART.describe('snare roll for the build'), perc: PART, hats: PART, ride: PART.describe('full top end'),
-        })
-        .strict()
-        .optional(),
-      form: z
-        .array(z.object({ section: SECTION, play: z.array(SLOT).min(1).max(6), end: z.enum(['fill', 'hole']).optional() }))
-        .min(4)
-        .max(40)
-        .optional()
-        .describe('Scenes of 8 bars each. Without it you get a dance form with break, build and two drops'),
-      mix: z.object({ kick: z.number(), bass: z.number(), lead: z.number(), hats: z.number(), perc: z.number(), atmos: z.number() }).partial().optional().describe('Fader offsets in dB, -8 to 6'),
-      hall: z.number().min(0).max(1).optional().describe('Shared reverb, 0 dry, 1 big hall'),
-      start: z.enum(['next', 'soon']).default('next').describe('next = after the current track, soon = on the next 4-bar line'),
-      wait: z.boolean().default(false).describe('Wait for the next moment afterwards'),
-    },
-  },
-  (args) => call('track', args),
-)
-server.registerTool(
-  'samples',
-  {
-    description: 'Loads a sample pack from GitHub while the set runs and returns the new sound names. Check the licence first.',
-    inputSchema: {
-      source: z.union([z.string(), z.record(z.union([z.string(), z.array(z.string())]))]).describe('"github:user/repo" or "github:user/repo/branch" with a strudel.json, or a map of your own: {"rain":["field/rain1.wav"]}'),
-      base: z.string().optional().describe('For a map: "github:user/repo/branch/folder"'),
-    },
-  },
-  (args) => call('samples', args),
-)
-server.registerTool(
-  'loops',
-  {
-    description:
-      'The record box: 3500 studio loops (drums, basses, synths, pads, guitars, pianos), found by words and brought to your key and tempo, so they fit together in ANY style. Returns ready code for every loop plus its strongest note per bar, so you can write your own line on top. Call it first for every track you compose. A new call brings different loops.',
-    inputSchema: {
-      key: z.string().max(3).describe('Root note of your track, such as a or eb'),
-      mode: z.enum(['minor', 'major', 'dorian', 'phrygian', 'mixolydian', 'lydian', 'locrian', 'harmonic minor']).default('minor'),
-      bpm: z.number().min(60).max(200),
-      want: z
-        .array(
-          z.object({
-            as: z.enum(['drums', 'hats', 'snare', 'perc', 'roll', 'bass', 'lead', 'arp', 'stab', 'keys', 'guitar', 'pad', 'vox', 'fx']),
-            words: z.string().max(80).default('').describe('Style, era, mood or instrument: "italo 80s", "dub deep", "straight kick", "no kick", "acid". Moods it knows: techno house disco italo 80s synthwave trance rave ebm industrial metal rock pop chiptune electro funk hiphop breakbeat minimal dark uplifting'),
-            n: z.number().int().min(1).max(3).default(1).describe('How many to choose from'),
-          }),
-        )
-        .min(1)
-        .max(6)
-        .describe('In order of importance: later ones are chosen to fit the earlier ones'),
-    },
-  },
-  (args) => call('loops', args),
-)
-server.registerTool(
-  'sounds',
-  { description: 'Finds loaded sounds by name, with their number of variants. Empty query lists the first 150.', inputSchema: { query: z.string().default('') } },
-  (args) => call('sounds', args),
-)
-server.registerTool(
-  'ui',
-  {
-    description: 'A2UI v1.0 messages for the conductor: surface "pad" (effect pad) and "deck" (your own knobs and offers).',
-    inputSchema: { messages: z.array(z.record(z.unknown())).min(1).max(10) },
-  },
-  (args) => call('ui', args),
-)
-
 await server.connect(new StdioServerTransport())

@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { agent } from '../agent/link'
 import { showGenrePad, Surface } from '../agent/surfaces'
 import { player } from '../engine/player'
-import { GENRE_BOOK } from '../engine/genres'
+import { GENRE_BOOK, HIT } from '../engine/genres'
 import { SCENE } from '../engine/track'
-import { GENRES, LAYERS, type GenreId } from '../engine/types'
+import { GENRES, LAYERS, type GenreId, type LayerName } from '../engine/types'
 import { CodeLayer } from './CodeLayer'
 import { Sound } from './Sound'
 import { Dancer } from './Dancer'
+import { HumButton, HumMessage, HumStage, Tune } from './HumDesk'
 import { Scope } from './Scope'
 import { useFrame } from './useFrame'
 
@@ -16,12 +17,13 @@ export function App() {
   const [progress, setProgress] = useState('')
   const [wish, setWish] = useState('')
   const [asked, setAsked] = useState('')
+  const [demos, setDemos] = useState(false)
   const [, redraw] = useState('')
 
   // Re-render only when something visible changed, not 60 times a second.
   useFrame(() => {
     const { running, conductor, position, focus } = player
-    redraw([running, Math.floor(position * 4), conductor?.target, conductor?.dropBar, focus.size, agent.thought, agent.present, conductor?.track.title, conductor?.sceneIndex, player.queue.length].join())
+    redraw([running, Math.floor(position * 4), conductor?.target, conductor?.dropBar, focus.size, agent.thought, agent.present, agent.name, conductor?.track.title, conductor?.sceneIndex, player.queue.length].join())
   })
 
   const load = async () => {
@@ -80,6 +82,13 @@ export function App() {
   const bar = Math.floor(position)
   const upcoming = running ? timeline.upcoming(bar).filter((e) => e.layer !== 'fx').slice(0, 5) : []
 
+  /** Voices the track never uses only take up room. The others stay, or every hole would make the page jump. */
+  const shown = (l: LayerName) => {
+    if (!track) return false
+    const code = timeline.at(l, bar)?.code
+    return Boolean(code && code !== HIT) || focus.has(l) || l === 'lead' || (l !== 'fx' && track.scenes.some((s) => s.layers[l]))
+  }
+
   return (
     <main>
       <header>
@@ -91,7 +100,7 @@ export function App() {
             {conductor.section}
           </p>
         )}
-        <p className={`who ${agent.present ? 'live' : ''}`}>{agent.present ? 'Claude is playing' : 'Autopilot'}</p>
+        <p className={`who ${agent.present ? 'live' : ''}`}>{agent.present ? `${agent.name} is playing` : 'Autopilot'}</p>
         {running && <button className="panic" onClick={() => player.stop()}>Stop (Esc)</button>}
       </header>
 
@@ -106,12 +115,14 @@ export function App() {
           >
             <input value={wish} onChange={(e) => setWish(e.target.value)} placeholder="Any style, any wish: dub techno in the rain, less melody, faster" aria-label="Zuruf" maxLength={300} />
             <button>Zurufen</button>
+            <HumButton load={load} />
           </form>
-          {asked && !agent.present && <p role="alert">Claude is not here to hear that. Run <b>claude</b> in the project folder and type <b>/dj</b>, your Zuruf is waiting.</p>}
-          {asked && agent.present && !running && status === 'ready' && <p>Claude is working on “{asked}” …</p>}
+          {asked && !agent.present && <p role="alert">Nobody is at the decks to hear that. Start your coding agent in the project folder and tell it <b>be the DJ</b>, your Zuruf is waiting.</p>}
+          {asked && agent.present && !running && status === 'ready' && <p>{agent.name} is working on “{asked}” …</p>}
+          <HumMessage />
           <nav>
-            <small>demos</small>
-            {GENRES.map((g) => (
+            {running ? <button aria-expanded={demos} onClick={() => setDemos(!demos)}>demos</button> : <small>demos</small>}
+            {(!running || demos) && GENRES.map((g) => (
               <button
                 key={g}
                 title={`${GENRE_BOOK[g].bpm} bpm`}
@@ -142,26 +153,22 @@ export function App() {
             <Surface id="deck" />
           </div>
         <div className="code">
-          {LAYERS.map((l) => (
+          {LAYERS.filter(shown).map((l) => (
+            <Fragment key={l}>
             <CodeLayer
-              key={l}
               player={player}
               layer={l}
               code={running ? (timeline.at(l, bar)?.code ?? null) : null}
               focused={focus.has(l)}
             />
+            {l === 'lead' && <Tune />}
+            </Fragment>
           ))}
+          <HumStage />
         </div>
-        <section className="booth" aria-label="What the DJ is up to">
-          <label className="leash">
-            Leine
-            <input
-              type="range" min={0} max={1} step={0.01} defaultValue={agent.leash}
-              onChange={(e) => (agent.leash = Number(e.target.value))}
-              onPointerUp={() => agent.tell('Leine changed')}
-            />
-            <small>short: obeys, long: breaks out</small>
-          </label>
+        {running && <details className="next">
+          <summary>what comes next</summary>
+          <div className="booth">
           <ol className="plan">
             {upcoming.map((e) => (
               <li key={`${e.layer}${e.from}`}>
@@ -174,7 +181,8 @@ export function App() {
               <li key={i + e.text}>[{e.bar + 1}] {e.text}</li>
             ))}
           </ol>
-        </section>
+          </div>
+        </details>}
         </div>
         <aside>
           <Surface id="pad" />

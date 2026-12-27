@@ -1,4 +1,5 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { agent } from '../agent/link'
 import { player } from '../engine/player'
 import { HitFinder } from './beat'
 import { useFrame } from './useFrame'
@@ -8,9 +9,23 @@ const ORANGE = '#d97757'
 const LEGS = [-32, -18, 10, 24]
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
-/** Claude on the dance floor. It hears the sound itself, not the clock: no kick, no jump. */
+/** Where the leash is tied, in px from the left and from the bottom. */
+const POST = { x: 18, y: 58 }
+/** The dancer's middle on the shortest leash. */
+const NEAR = 150
+const reach = () => innerWidth * 0.55
+const farthest = () => NEAR + agent.leash * reach()
+const MOODS = [[0.34, 'obeys'], [0.67, 'has ideas of its own'], [2, 'breaks out']] as const
+const moodOf = (leash: number) => MOODS.find(([upTo]) => leash < upTo)![1]
+
+/** The DJ on the dance floor, on a leash. Drag it to make it shorter or longer. It hears the sound itself, not the clock: no kick, no jump. */
 export function Dancer() {
   const root = useRef<SVGSVGElement>(null)
+  const rope = useRef<SVGPathElement>(null)
+  const held = useRef<number | null>(null)
+  const [leash, show] = useState(agent.leash)
+  const pull = (to: number) => show((agent.leash = Math.max(0, Math.min(1, to))))
+  const done = () => agent.tell('Leine changed')
   const s = useRef({ kick: new HitFinder(), clap: new HitFinder(), hits: 0, hitAt: -9, clapAt: -9, bass: 0, hats: 0, before: 0, note: 0 })
 
   useFrame(() => {
@@ -69,7 +84,14 @@ export function Dancer() {
     if (calm.matches) [x, y, turn, wide, tall] = [0, y * 0.12, 0, 1, 1]
     // Strolls along the front of the stage while it dances, 32 bars there and back.
     const stroll = awake && !calm.matches ? Math.sin((player.position * TAU) / 32) * 0.5 + 0.5 : 0.5
-    svg.style.transform = `translateX(${stroll * (innerWidth * 0.42)}px)`
+    // Held, it hangs where the hand is, which is as far as the leash will go.
+    const middle = held.current !== null ? farthest() : NEAR + stroll * (farthest() - NEAR)
+    svg.style.transform = `translateX(${middle - 70}px)`
+    const neck = { x: middle - 34, y: 50 - y }
+    // What is not needed for the distance hangs down, at most to the floor.
+    const slack = Math.min(farthest() - middle, 110)
+    const low = Math.max(-30, (POST.y + neck.y) / 2 - slack)
+    rope.current?.setAttribute('d', `M${POST.x} ${140 - POST.y}Q${(POST.x + neck.x) / 2} ${140 - low} ${neck.x} ${140 - neck.y}`)
     svg.dataset.hits = String(d.hits)
     svg.dataset.mood = !awake ? 'asleep' : !dancing ? 'dreaming' : wild ? 'wild' : 'dancing'
 
@@ -84,7 +106,34 @@ export function Dancer() {
   })
 
   return (
-    <svg ref={root} className="dancer" viewBox="-70 -118 140 122" role="img" aria-label="Claude, dancing">
+    <>
+    <svg className="rope" aria-hidden="true">
+      <path ref={rope} />
+      <rect x={POST.x - 4} y={140 - POST.y - 6} width={8} height={POST.y + 6} />
+      <text x={POST.x + 14} y={140 - POST.y - 14}>Leine: {agent.name} {moodOf(leash)}</text>
+    </svg>
+    <svg
+      ref={root} className="dancer" viewBox="-70 -118 140 122" tabIndex={0} role="slider" aria-label="Leine. The DJ dances on it, drag it to change its length"
+      aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(leash * 100)} aria-valuetext={moodOf(leash)}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        held.current = e.pointerId
+        pull((e.clientX - NEAR) / reach())
+      }}
+      onPointerMove={(e) => held.current === e.pointerId && pull((e.clientX - NEAR) / reach())}
+      onLostPointerCapture={() => {
+        held.current = null
+        done()
+      }}
+      onKeyDown={(e) => {
+        const by = { ArrowRight: 0.1, ArrowUp: 0.1, ArrowLeft: -0.1, ArrowDown: -0.1 }[e.key]
+        if (!by) return
+        e.preventDefault()
+        pull(agent.leash + by)
+        done()
+      }}
+    >
+      <title>Drag me: a short leash and I obey, a long one and I break out</title>
       <g data-p="shadow"><ellipse cy={0} rx={44} ry={3.5} fill="#000" opacity={0.6} /></g>
       <g data-p="all" fill={ORANGE} shapeRendering="geometricPrecision">
         {LEGS.map((x, i) => <rect key={x} data-p={`leg${i}`} x={x} y={-18} width={8} height={18} />)}
@@ -97,6 +146,7 @@ export function Dancer() {
       </g>
       <text className="zzz" x={40} y={-76}>z z</text>
     </svg>
+    </>
   )
 }
 const TAU = 2 * Math.PI
