@@ -35,7 +35,7 @@ In Claude Code the MCP server and the command `/dj` are ready to use. Allow the 
 |---|---|
 | **Zuruf** | A shout to the DJ. Any style, or any wish such as "more pressure, less melody" |
 | **Hum a tune** | Or press space. You get time to find your note, a count of four, then you hum 2, 4 or 8 bars and it becomes the lead, in the key of the track. From silence a small track grows around it. Wear headphones |
-| **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Click the notes for sound and timing |
+| **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Pick the synth that plays it right there, click the notes for timing |
 | **Demos** | Nine genres that play without a DJ. During a set the music is rebuilt, new kick and bass arrive after four bars |
 | **Next track** | Skips to the next one |
 | **Pad** | Drag towards an effect, further out is stronger, let go and it springs back. Each genre has its own set |

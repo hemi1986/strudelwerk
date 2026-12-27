@@ -28,7 +28,7 @@ const DRUMS_STYLE = 'only drums'
  */
 export const LEASH = [
   { upTo: 0.05, name: 'hands off', keep: 1, tune: 'Do not touch the notes.' },
-  { upTo: 0.34, name: 'only slips', keep: 0.8, tune: 'SHORT leash: repair slips only. Wrong or wobbly notes, a stumble in the rhythm, a last note that does not land. Everything else stays note for note.' },
+  { upTo: 0.34, name: 'only slips', keep: 0.8, tune: 'SHORT leash: repair slips only. Wrong or wobbly notes, a stumble in the rhythm, a last note that does not land. Everything else stays note for note. Leave no note out, that tears holes into their tune.' },
   { upTo: 0.67, name: 'smooth it', keep: 0.55, tune: 'MEDIUM leash: same tune, better told. Tighten the rhythm, let repeats match, give the end a landing. They must recognise it at once.' },
   { upTo: 1, name: 'make it big', keep: 0.25, tune: 'LONG leash: take their idea and write the hook it wants to be. Keep the motif that makes it theirs, the rest is yours.' },
 ] as const
@@ -329,6 +329,7 @@ export class Hum {
     const kept = take.sung.filter((s) => steps.some((p) => Math.abs(p.at - s.at) <= 1 && Math.abs(p.midi - s.midi) <= 2)).length
     const least = Math.ceil(take.sung.length * keep)
     if (kept < least) return { errors: [`Only ${kept} of their ${take.sung.length} notes are still there, this leash wants ${least}. ${this.rule.tune}`] }
+    if (this.rule === LEASH[1] && steps.length < take.sung.length) return { errors: [`They sang ${take.sung.length} notes, you sent ${steps.length}. ${this.rule.tune}`] }
     // A short leash does not mean adding a second tune in the gaps.
     if (steps.length > Math.ceil(take.sung.length * (2 - keep))) return { errors: [`${steps.length} notes are too many for their ${take.sung.length}. ${this.rule.tune}`] }
     take.polished = steps
@@ -388,7 +389,10 @@ export class Hum {
   }
   async setSound(sound: Lead) {
     this.sound = sound
-    await this.play()
+    // Someone who picks a synth wants to hear it.
+    if (this.version === 'voice' || this.version === 'off') await this.choose('mine')
+    else await this.play()
+    this.say(`now playing as ${sound}`)
   }
   /** The human moved it, so they are right, also for the next takes. */
   async setDelay(ms: number) {

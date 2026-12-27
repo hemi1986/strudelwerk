@@ -159,13 +159,14 @@ export function Tune() {
   const pull = () => hum.setLeash(leash).catch(failed)
   return (
     <section className={`hum tune ${open ? 'open' : ''}`} aria-label="Your tune">
-      <button className="notes" aria-expanded={open} title="Sound and timing" onClick={() => setOpen(!open)}><canvas ref={canvas} className={version} /></button>
+      <button className="notes" aria-expanded={open} title="Timing and microphone" onClick={() => setOpen(!open)}><canvas ref={canvas} className={version} /></button>
       <div className="row">
         <span role="group" aria-label="Whose version">
           {VERSIONS.map(([v, name]) => (
             <button key={v} aria-pressed={version === v} className={v === 'dj' && hum.waiting ? 'asked' : ''} onClick={() => hum.choose(v).catch(failed)}>{name || `${hum.dj}'s`}</button>
           ))}
         </span>
+        <label title="Which synth plays your tune">sound <select defaultValue={hum.sound} onChange={(e) => hum.setSound(e.target.value as Lead).catch(failed)}>{VOICES.map((v) => <option key={v}>{v}</option>)}</select></label>
         <label title="How far the DJ may change your tune">
           {hum.dj} may <input type="range" min={0} max={1} step={0.01} value={leash} onChange={(e) => setLeash(Number(e.target.value))} onPointerUp={pull} onKeyUp={pull} /> {hum.ruleAt(leash).name}
         </label>
@@ -173,7 +174,6 @@ export function Tune() {
       {hum.waiting && <small>{agent.present && !hum.unanswered ? `${hum.dj} is working on it …` : agent.present && agent.quiet < 240 ? `${hum.dj} is still thinking, your tune is waiting …` : <b>No DJ is listening. Tell your coding agent in the project folder: be the DJ. Your tune is waiting.</b>}</small>}
       {open && (
         <div className="row">
-          <label>sound <select defaultValue={hum.sound} onChange={(e) => hum.setSound(e.target.value as Lead).catch(failed)}>{VOICES.map((v) => <option key={v}>{v}</option>)}</select></label>
           <label>my delay <input type="range" min={-150} max={300} step={5} key={hum.delay} defaultValue={hum.delay} onPointerUp={(e) => hum.setDelay(Number(e.currentTarget.value)).catch(failed)} onKeyUp={(e) => hum.setDelay(Number(e.currentTarget.value)).catch(failed)} /> {hum.delay} ms</label>
           <Microphone />
         </div>

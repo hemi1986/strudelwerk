@@ -158,7 +158,7 @@ The human can hum a lead over the running track. The event `HUMMED A TUNE` bring
 1. **If the event asks for it, call `tune` first**, before any research or track. Seconds count.
 2. The tune has a leash of its own, apart from `leine`. It is in the event, and the page enforces it. Short: slips only. Medium: the same tune, better told. Long: the hook it wants to be.
 3. Read the raw pitches: a note sung at 57.5 may have been snapped the wrong way, the neighbours and the chord tell what was meant. Small wobbles in the rhythm are accidents, a syncopation that comes back is not.
-4. What makes a hummed line a hook: repeats that really repeat, chord notes on strong beats, one highest note, an ending that lands or leads back to the start, room to breathe. Fewer notes are better than more.
+4. What makes a hummed line a hook: repeats that really repeat, chord notes on strong beats, one highest note, an ending that lands or leads back to the start, room to breathe. Fewer notes are better than more, but only on a medium or long leash: on the short one leave none out.
 5. **Then build on it.** Their tune is the star: leave the lead alone, let bass and chords answer it. If the set started with the hum, send a whole track with their tune as `hook`, a bigger one as `hook2` and a quiet one as `soft`, in the same key and tempo, `start: "next"`.
 6. `hummed` in the state shows which version plays. They can also play their recorded voice or switch the tune off. Accept what they chose; when it is off, leave it out of what you send.
 

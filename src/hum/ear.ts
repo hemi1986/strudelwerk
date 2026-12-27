@@ -46,7 +46,11 @@ function pitch(x: Float32Array, start: number, rate: number): number | null {
     best = lag
     break
   }
-  if (!best) return null
+  if (!best) {
+    // A breathy or creaky voice is never that clear, but it still stands out from noise.
+    for (let lag = LAGS[0]; lag < LAGS[1]; lag++) if (d[lag] < 0.35 && d[lag] < d[lag - 1] && d[lag] <= d[lag + 1] && (!best || d[lag] < d[best])) best = lag
+    if (!best) return null
+  }
   const [a, b, c] = [d[best - 1], d[best], d[best + 1]]
   const bend = a - 2 * b + c
   const lag = best + (bend > 0 ? (a - c) / (2 * bend) : 0)
@@ -84,7 +88,9 @@ export async function listenGently(audio: Float32Array, sampleRate: number, offs
 export function notesOf(raw: Frame[]): Sung[] {
   const levels = raw.map((f) => f.level).sort((a, b) => a - b)
   const loud = levels[Math.floor(levels.length * 0.95)] ?? 0
-  const gate = Math.max(0.002, loud * 0.12)
+  // Quiet notes count too, as long as they stand out from the room.
+  const room = levels[Math.floor(levels.length * 0.1)] ?? 0
+  const gate = Math.max(0.002, Math.min(loud * 0.12, Math.max(room * 3, loud * 0.05)))
   const frames = raw.map((f, i) => {
     const near = raw.slice(Math.max(0, i - 2), i + 3).flatMap((n) => (n.midi === null ? [] : [n.midi]))
     return { ...f, midi: f.midi !== null && f.level > gate ? median(near) : null }
@@ -146,10 +152,12 @@ export function notesOf(raw: Frame[]): Sung[] {
   /** Notes that grew out of the one before, without a pause or a syllable. */
   const joined = new Set<Sung>()
   let slide: number | null = null
-  for (const p of pieces) {
+  for (const [i, p] of pieces.entries()) {
     if (p.fresh) slide = null
-    // The way from one note to the next belongs to the next.
-    if (p.to - p.from < 0.07) {
+    // The way from one note to the next belongs to the next. A short "da" on its own is a note:
+    // the ear needs 45 ms of clear voice for one look, so little of it is left here.
+    const alone = p.fresh && (pieces[i + 1]?.fresh ?? true)
+    if (p.to - p.from < (alone ? 0.015 : 0.07)) {
       slide ??= p.from
       continue
     }
@@ -175,6 +183,15 @@ export function notesOf(raw: Frame[]): Sung[] {
       if (midi === null || dips[k] || Math.abs(t - old) > 0.12 || t <= last.from + 0.03 || miss >= best) continue
       best = miss
       note.from = last.to = t
+    }
+  }
+  // A note lasts as long as the voice does, also where its pitch gets unclear.
+  for (const [i, note] of notes.entries()) {
+    const next = notes[i + 1]?.from ?? Infinity
+    for (const [k, { t, level }] of frames.entries()) {
+      if (t <= note.to) continue
+      if (t >= next || level <= gate || dips[k]) break
+      note.to = t
     }
   }
   return notes
@@ -310,10 +327,14 @@ export function onGrid(notes: Sung[], { bpm, bars, grid, scale }: GridOptions): 
     if (from >= end || at(n.to) < 0) continue
     const step = { at: from, len: Math.max(1, Math.min(end, at(n.to)) - from), midi: snap(n.midi - off) + shift }
     const last = steps.at(-1)
-    if (last?.at === step.at) {
-      // Two notes on one step: the longer one was meant.
-      if (step.len >= last.len) steps[steps.length - 1] = step
-    } else steps.push(step)
+    if (!last || step.at > last.at) steps.push(step)
+    // Two notes on one step: the first moves forward, or the second back, before one gets lost.
+    else if (last.at > (steps.at(-2)?.at ?? -1) + 1 && step.at === last.at) {
+      last.at--
+      last.len = 1
+      steps.push(step)
+    } else if (last.at + 1 < end) steps.push({ ...step, at: last.at + 1, len: Math.max(1, step.at + step.len - last.at - 1) })
+    else if (step.len >= last.len) steps[steps.length - 1] = { ...step, at: last.at }
   }
   steps.forEach((s, i) => {
     const next = steps[i + 1]?.at ?? end
