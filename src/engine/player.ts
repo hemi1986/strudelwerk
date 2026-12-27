@@ -448,6 +448,7 @@ export class Player {
       const mix = track.mix ?? (this.conductor.free ? {} : book.mix)
       const hall = track.hall ?? (this.conductor.free ? 0.5 : book.hall)
       this.master.engineer.mix = mix
+      this.master.engineer.beats = [track.parts.clap, track.parts.roll]
       this.master.console.size(hall, time)
       this.master.engineer.cue((layer) => this.timeline.at(layer, bar)?.code ?? null, time)
       this.onBar(bar)

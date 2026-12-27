@@ -39,3 +39,21 @@ export interface Track {
   mix?: Partial<Record<LayerName, number>>
   hall?: number
 }
+
+/**
+ * Percussion and beds are seasoning. Behind a kick they never play together, and not at all while
+ * a lead sings: the clap keeps the beat. Only the very last drop may have its chords on top.
+ */
+export function season(scenes: Scene[], parts: Track['parts']): Scene[] {
+  const last = scenes.findLastIndex((s) => s.section === 'drop')
+  return scenes.map((scene, i) => {
+    const layers = { ...scene.layers }
+    if (!layers.kick) return scene
+    if (layers.perc === 'perc' && (layers.lead || layers.atmos)) {
+      if (parts.clap) layers.perc = 'clap'
+      else delete layers.perc
+    }
+    if (layers.lead && !(i === last && layers.atmos === 'chords')) delete layers.atmos
+    return { ...scene, layers }
+  })
+}

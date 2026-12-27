@@ -120,6 +120,8 @@ track {style:"italo disco", title:"...", key:"a", bpm:118, parts:{kick:<drums pl
 | perc | perc clap roll |
 | atmos | chords texture |
 
+**`perc` and `atmos` are seasoning.** Too much of them is what makes a track sound overloaded, the human has said so. While kick and lead play, use neither: `clap` keeps the beat. Bring in one of the two, never both, for a scene without a lead, a break or the last drop. Many good tracks need no `perc` part at all, `drums` loops bring their own. Leave their `mix` at 0 or below; behind a kick the desk pushes them back anyway. More only if the human asks for it or the style lives on it (samba, tribal, ambient).
+
 Want riff and hook together? Put both into one part with `stack(..., ...)`. Scenes last 8 bars: 2 minutes are 7 scenes at 118 bpm and 11 at 174.
 
 ## One core
@@ -198,7 +200,7 @@ People must recognise a genre within two bars. For the styles we know, what is n
 - **EBM** (DAF, Nitzer Ebb, Front 242, Spetsnaz): a one-bar bass riff in sixteenths that never leaves its root, moved as a whole for the second half. Short, mono, snapping filter. Straight dry kick, snare on 2 and 4, toms and metal up front, shouted commands (`shout`) instead of a tune. No chords, pads, tunes, risers, snare rolls, sidechain or reverb. Breaks take something away.
 - **Techno:** rumble and hats, at most one distant dub chord. No tune.
 - **Acid:** the 303 (`f2` to `f3`) is the whole track. The rest is minimal.
-- **Industrial:** broken kick, percussion up front, machine noise, big hall, `gb` and `b`.
+- **Industrial:** broken kick, one hard percussion line, machine noise in the breaks, big hall, `gb` and `b`.
 - **Hardstyle:** the kick is the bass. Either a short kick with reverse bass on the offbeat (`hardkick*4` with `.clip(.5)` and `revbass` in one `stack` on the kick layer) or a long raw kick alone (`hardkick:1`, `.clip(.96)`). Never let a long kick and a reverse bass overlap, it turns to mush. A big melody on top, breaks are melody only.
 - **Gabber:** kick and hoover, hardly anything else.
 

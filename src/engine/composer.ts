@@ -5,7 +5,7 @@ import { composeFromKit, type Kit } from './kits'
 import { LEADS, type Lead } from './leads'
 import { hire, STYLE_NAMES, STYLES, keysFor, type Style, type StyleSpec } from './styles'
 import { dice, harmony, keyOf, type Mode, MODES } from './theory'
-import { VOICE_OF, type Slot, type Track } from './track'
+import { season, VOICE_OF, type Slot, type Track } from './track'
 import { GENRES, type GenreId, type Part } from './types'
 
 /** What the agent sends. In one of our own styles everything but the style may be missing. */
@@ -102,6 +102,6 @@ export function compose(seed: number, genre: GenreId, brief: Brief = {}, recent:
   return {
     title: brief.title ?? fresh(spec.words, (t) => t.title, 8), genre, style, key, mode,
     bpm: brief.bpm ?? slow + Math.floor(d.next() * (fast - slow + 1)),
-    chords: h.names, parts, scenes: audible({ scenes: spec.form(d), parts }),
+    chords: h.names, parts, scenes: audible({ scenes: season(spec.form(d), parts), parts }),
   }
 }

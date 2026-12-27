@@ -6,16 +6,20 @@ const CEILING: Record<LayerName, number> = { kick: -10, bass: -13, lead: -13, ha
 const WINDOW = 4
 /** How loud the composer's parts usually are. A new clip starts from here until it has been heard. */
 const USUAL: Record<LayerName, number> = { kick: -10, bass: -14, lead: -16, hats: -26, perc: -17, atmos: -20, fx: -15 }
+/** Seasoning: this much further back while a kick plays, in dB. In a break they carry the room and stay. */
+const BEHIND: Partial<Record<LayerName, number>> = { perc: -4, atmos: -6 }
 const MAX_LIFT = 12
 const MAX_CUT = 20
 const SILENCE = 1e-5
 /** About one second of sound before judging a clip. */
 const ENOUGH = 20
 
-/** Trim in dB that brings a measured level into the layer's window. */
-export function trimFor(layer: LayerName, db: number, offset = 0) {
-  const top = CEILING[layer] + offset
+/** Trim in dB that brings a measured level into the layer's window. Behind the kick, seasoning is pushed back and never lifted. */
+export function trimFor(layer: LayerName, db: number, offset = 0, behind = false) {
+  const back = behind ? BEHIND[layer] : undefined
+  const top = CEILING[layer] + offset + (back ?? 0)
   if (db > top) return Math.max(-MAX_CUT, top - db)
+  if (back !== undefined) return 0
   if (db < top - WINDOW) return Math.min(MAX_LIFT, top - WINDOW - db)
   return 0
 }
@@ -35,6 +39,9 @@ export class Engineer {
   private heard = new Map<string, { power: number; frames: number }>()
   /** Fader offsets of the genre that is playing. */
   mix: Partial<Record<LayerName, number>> = {}
+  /** Claps and rolls: they sit on the percussion layer, but the beat needs them. */
+  beats: (string | undefined)[] = []
+  private kicking = false
   private buffer = new Float32Array(2048)
 
   constructor(private ctx: AudioContext) {
@@ -53,6 +60,7 @@ export class Engineer {
 
   /** Tells which clip each layer plays from this audio time on. */
   cue(codeOf: (layer: LayerName) => string | null, time: number) {
+    this.kicking = Boolean(codeOf('kick'))
     for (const layer of LAYERS) {
       const channel = this.channels.get(layer)!
       const code = codeOf(layer)
@@ -69,8 +77,9 @@ export class Engineer {
   private trimOf(layer: LayerName, code: string | null) {
     const seen = code ? this.heard.get(`${layer} ${code}`) : undefined
     if (!code) return 0
-    if (!seen || seen.frames < ENOUGH) return trimFor(layer, USUAL[layer], this.mix[layer])
-    return trimFor(layer, 10 * Math.log10(seen.power / seen.frames), this.mix[layer])
+    const behind = this.kicking && !this.beats.includes(code)
+    if (!seen || seen.frames < ENOUGH) return trimFor(layer, USUAL[layer], this.mix[layer], behind)
+    return trimFor(layer, 10 * Math.log10(seen.power / seen.frames), this.mix[layer], behind)
   }
 
   private listen() {
