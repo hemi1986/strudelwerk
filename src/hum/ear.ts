@@ -322,18 +322,27 @@ export function onGrid(notes: Sung[], { bpm, bars, grid, scale }: GridOptions): 
   const end = (bars * 16) / grid
   const at = (t: number) => Math.round((t - lag) / unit)
   const steps: Step[] = []
-  for (const n of notes) {
+  /** The first note began before the take, so it has no right to the place it was moved to. */
+  let early = false
+  for (const [i, n] of notes.entries()) {
     const from = Math.max(0, at(n.from))
     if (from >= end || at(n.to) < 0) continue
     const step = { at: from, len: Math.max(1, Math.min(end, at(n.to)) - from), midi: snap(n.midi - off) + shift }
     const last = steps.at(-1)
-    if (!last || step.at > last.at) steps.push(step)
+    if (!last || step.at > last.at) {
+      steps.push(step)
+      if (!last) early = at(n.from) < 0
+    } else if (early && steps.length === 1) {
+      steps[0] = step
+      early = at(n.from) < 0
+    }
     // Two notes on one step: the first moves forward, or the second back, before one gets lost.
+    // But never into a third, that would push the whole run off the beat.
     else if (last.at > (steps.at(-2)?.at ?? -1) + 1 && step.at === last.at) {
       last.at--
       last.len = 1
       steps.push(step)
-    } else if (last.at + 1 < end) steps.push({ ...step, at: last.at + 1, len: Math.max(1, step.at + step.len - last.at - 1) })
+    } else if (last.at + 1 < end && !(notes[i + 1] && at(notes[i + 1].from) <= last.at + 1)) steps.push({ ...step, at: last.at + 1, len: Math.max(1, step.at + step.len - last.at - 1) })
     else if (step.len >= last.len) steps[steps.length - 1] = { ...step, at: last.at }
   }
   steps.forEach((s, i) => {

@@ -66,6 +66,14 @@ it('finds a place for two notes that fall on the same step', () => {
   expect(onGrid(notes, { bpm: 138, bars: 1, grid: 1, scale: null }).steps.map((s) => [s.at, s.len])).toEqual([[0, 3], [3, 1], [4, 4]])
 })
 
+it('keeps a fast run on the beat when something was sung before the start', () => {
+  const at = (step: number) => (step * 60) / 138 / 4
+  const sung = (list: number[][]) => list.map(([from, to, midi]) => ({ from: at(from), to: at(to), midi }))
+  const grid = (list: number[][]) => onGrid(sung(list), { bpm: 138, bars: 1, grid: 1, scale: null }).steps.map((s) => [s.at, s.midi % 12])
+  expect(grid([[-1, 0, 60], [0, 1, 62], [1, 2, 64], [2, 3, 65], [3, 6, 67]])).toEqual([[0, 2], [1, 4], [2, 5], [3, 7]])
+  expect(grid([[0, 1, 60], [1, 1.4, 62], [1.4, 2, 64], [2, 3, 65], [3, 6, 67]])).toEqual([[0, 0], [1, 4], [2, 5], [3, 7]])
+})
+
 it('hears the same note sung twice', () => {
   const same: Tune = [[0, 2, 60], [2, 2, 60], [4, 4, 60], [8, 4, 63], [12, 4, 60]]
   expect(write(same).steps.map((s) => s.at)).toEqual([0, 2, 4, 8, 12])

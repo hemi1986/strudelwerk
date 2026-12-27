@@ -35,7 +35,7 @@ In Claude Code the MCP server and the command `/dj` are ready to use. Allow the 
 |---|---|
 | **Zuruf** | A shout to the DJ. Any style, or any wish such as "more pressure, less melody" |
 | **Hum a tune** | Or press space. You get time to find your note, a count of four, then you hum 2, 4 or 8 bars and it becomes the lead, in the key of the track. From silence a small track grows around it. Wear headphones |
-| **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Step through the synths with the arrow keys, click the notes for timing |
+| **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Step through the synths with the arrow keys, click the notes to edit them: drag them, pull their right edge, double click to remove or add one, Cmd+Z to go back. The DJ leaves alone what you set by hand |
 | **Keep that!** | Or press K. Saves the last eight bars as a WAV that loops and as Strudel code, into the folder `moments`. The DJ hears that you loved it |
 | **Demos** | Nine genres that play without a DJ. During a set the music is rebuilt, new kick and bass arrive after four bars |
 | **Next track** | Skips to the next one |
@@ -109,7 +109,7 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 - **`src/engine/console.ts`**, **`engineer.ts`** and **`master.ts`** are the mixing desk, automatic levels, pad effects and mastering.
 - **`src/engine/shape.ts`** is what your hands do to a voice: part of it happens inside the notes, the rest in the voice's own channel.
 - **`src/engine/tape.ts`** always records the last 45 seconds, `moments.ts` cuts the kept bars out of it.
-- **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves your computer, the DJ only gets notes.
+- **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `edit.ts` moves them by hand, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves your computer, the DJ only gets notes.
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.
 - **`server/`** contains the bridge, the DJ's tools (`tools.mjs`, offered by `mcp.mjs` and `dj.mjs`), the sample cache, the loop search (`scripts/loops.py`) and the folder for kept moments.
