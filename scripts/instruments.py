@@ -28,7 +28,7 @@ ROLES = {
     'stab': (36, 84, 4, 1.2, 0.8, 2),
     'pad': (36, 84, 4, 4.5, 1.0, 2),
 }
-# our name: role, author ('' for the factory set), preset
+# our name: role, author ('' for the factory set), preset, octaves the preset sounds too high
 INSTRUMENTS = {
     'body': ('bass', 'Stefan Singer', 'Body Bass'), 'juno': ('bass', 'Nick Moritz', 'Juno Fire'), 'boog': ('bass', 'Altenberg', 'Boog'),
     'shock': ('bass', 'Nick Moritz', 'Electro Shock'), 'ancient': ('bass', 'Altenberg', 'Ancient FM'), 'fmdirt': ('bass', '', 'Distorted FM'),
@@ -47,6 +47,16 @@ INSTRUMENTS = {
     'viva': ('stab', 'Vincent Zauhar', 'Viva La Trance'), 'millennium': ('stab', 'TNMG', 'Millennium'), 'daft': ('stab', 'Damon Armani', 'Daft Punk'),
     'chonk': ('stab', '', 'Metal Chonk'), 'fmpluck': ('stab', '', 'FM Pluck'), 'orchhit': ('stab', 'Jacky Ligon', 'Orch Hit Short'),
     'choir': ('pad', '', 'PPG Choir'), 'junostrings': ('pad', '', 'Juno-60 Strings'), 'oberheim': ('pad', '', 'Oberheim Dreams'), 'polymoog': ('pad', '', 'Polymoog'), 'prophet': ('pad', '', 'Prophet VS'),
+    # Everything that is not a synth lead: keys, mallets, strings, winds, voices.
+    'epiano': ('stab', 'Cybersoda', 'Vintage EP'), 'dxpiano': ('stab', '', 'DX EP'), 'grandpiano': ('stab', 'John Valentine', 'Grand Piano'),
+    'drawbar': ('lead', 'Giana Brotherz', 'Wanna B3', -1), 'pipeorgan': ('lead', '', 'Church', -1), 'clav': ('stab', 'Luna', 'Clavish'),
+    'harpsichord': ('stab', 'John Valentine', 'Harpsichord'), 'accordion': ('lead', 'Kinsey Dulcet', "Let's Start With An Accordian"),
+    'marimba': ('stab', 'Nick Moritz', 'Marimba', 1), 'kalimba': ('stab', 'Slowboat', 'Kalimba', 1), 'musicbox': ('stab', 'Rare Earth', 'Music Box', 1),
+    'vibes': ('stab', 'Dan Maurer', 'Detuned Vibes'), 'santoor': ('stab', 'Jacky Ligon', 'Santoor'), 'koto': ('stab', '', 'East'),
+    'violin': ('lead', '', 'Violini Solo'), 'ney': ('lead', 'Argitoth', 'Arabian Flute'), 'clarinet': ('lead', 'Giana Brotherz', 'Clarinet'),
+    'tenorsax': ('lead', 'Dan Maurer', 'Tenor Sax', -1), 'trumpet': ('lead', 'Malfunction', 'Clean Trumpet'), 'bagpipes': ('lead', 'Malfunction', 'Bagpipes'),
+    'munchkin': ('lead', 'Zoozither', 'Munchkin 1'), 'robot': ('lead', 'Damon Armani', 'RoboTalker', -2),
+    'laserharp': ('lead', 'John Valentine', 'Laser Harp', -1), 'crockett': ('stab', 'John Valentine', "Crockett's Plucked Lead"),
 }
 # Kicks: sounds on the note they were tuned to. note played, drive, author, preset
 KICKS = {
@@ -88,6 +98,30 @@ def loudness(audio):
     n = RATE // 10
     return max(np.sqrt((audio[:, i:i + n] ** 2).mean()) for i in range(0, audio.shape[1] - n, n // 2))
 
+def drift(audio, note):
+    """How far off the note it sounds, in semitones. 0 if that cannot be told for sure."""
+    part = audio.mean(0)[int(0.2 * RATE):int(0.2 * RATE) + 16384]
+    size = len(part)
+    same = np.fft.irfft(abs(np.fft.rfft(part - part.mean(), 4 * size)) ** 2)[:size] / np.arange(size, 0, -1)
+    period = RATE / (440 * 2 ** ((note - 69) / 12))
+    low = int(period * 0.97)
+    k = low + int(np.argmax(same[low:int(period * 1.03) + 2]))
+    if same[k] < 0.95 * same[0] or not same[k - 1] < same[k] > same[k + 1]:
+        return 0
+    a, b, c = same[k - 1:k + 2]
+    return 12 * np.log2(period / (k + (a - c) / (2 * (a - 2 * b + c))))
+
+def tuned(takes):
+    """Pulls a preset that is out of tune as a whole into tune. Its own wavering stays."""
+    off = np.median([drift(audio, note) for note, audio in takes.items()])
+    if abs(off) < 0.03:
+        return takes
+    print(f'  was {off * 100:+.0f} cents off')
+    def stretch(audio):
+        n = audio.shape[1]
+        return np.fft.irfft(np.fft.rfft(audio), round(n * 2 ** (off / 12) / 2) * 2) * 2 ** (off / 12)
+    return {note: stretch(audio) for note, audio in takes.items()}
+
 def kick(surge, name):
     label, note, drive, author, preset = KICKS[name]
     surge.load(glob.glob(f'{PRESETS}/patches_3rdparty/{author}/**/{glob.escape(preset)}.fxp', recursive=True)[0])
@@ -112,11 +146,12 @@ def main():
         if name in KICKS:
             index[name] = kick(surge, name)
             continue
-        role, author, preset = INSTRUMENTS[name]
+        role, author, preset, *high = INSTRUMENTS[name]
+        lift = 12 * sum(high)
         where = f'patches_3rdparty/{author}' if author else 'patches_factory'
         surge.load(glob.glob(f'{PRESETS}/{where}/**/{glob.escape(preset)}.fxp', recursive=True)[0])
-        low, high, step, hold, tail, channels = ROLES[role]
-        takes = {note: surge.play(note, hold, tail) for note in range(low, high + 1, step)}
+        low, top, step, hold, tail, channels = ROLES[role]
+        takes = tuned({note: surge.play(note - lift, hold, tail) for note in range(low, top + 1, step)})
         # Every note at the same loudness, as far as its peaks allow: no jumps inside a tune.
         os.makedirs(f'{OUT}/{name}', exist_ok=True)
         files = {}

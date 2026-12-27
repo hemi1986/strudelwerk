@@ -249,6 +249,10 @@ Pick a variant with `name:1`. Basses and kicks follow `note(...)`, without a not
 |---|---|
 | Bass | body juno boog shock ancient fmdirt grit steel hate drill moog indie lately xox badacid staccato cabinet |
 | Lead | jp8k saws96 swarm mentasm alpha (hoovers) screamsaw tropics warehouse dirtycore syncs harsher wreck retro classic pwm vocal shredder welding |
+| Keys | epiano dxpiano grandpiano clav harpsichord, drawbar (house and rock organ), pipeorgan, accordion |
+| Struck, plucked | marimba kalimba musicbox vibes santoor koto |
+| Bowed, blown | violin ney (oriental flute) clarinet tenorsax trumpet bagpipes |
+| Voices, neon | munchkin robot laserharp crockett (80s pluck) |
 | Stab, pluck | ravekeys syncpluck manmachine jupiter jump brass80 anjuna viva millennium daft chonk fmpluck orchhit |
 | Pad | choir junostrings oberheim polymoog prophet |
 | Kick | trancekick (f1), roomkick (g1), classickick (bb1), analogkick (f1), vinylkick (e1). Always with a note near the one in brackets: `note("g1*4").s("trancekick").clip(1)` |
@@ -276,7 +280,7 @@ A metal riff mixes the last two on one layer: `stack(note("e2*3 ~ e2*3 ~").s("ch
 | Lead | supersawed widesaw virus ravelead ravesaw hooverlead jupiterlead dxlead czlead masslead shrill syncpro indulead1 to indulead3 |
 | Stab, keys, bed | ravepiano housepiano m1organ polystab brokebot stringmachine voxpad propad jaypad |
 
-The shapes `.anthem`, `.stab`, `.pluck`, `.pad` and `.roll` take one of these in single quotes: `.stab('brass80', 1800)`. Give every track a different band.
+The shapes `.anthem`, `.stab`, `.pluck`, `.pad` and `.roll` take one of these in single quotes: `.stab('brass80', 1800)`. Give every track a different band, and let the lead leave the synths now and then: a santoor in psy, a sax in synthpop, a piano in hard rave, bagpipes in hardstyle. One such stranger per track, playing the tune.
 
 Plus `supersaw sawtooth square triangle sine white pink brown`.
 

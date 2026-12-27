@@ -87,7 +87,7 @@ The DJ can use these styles too and replace any part of a track with its own, or
 
 ## Instruments
 
-The synths are recordings of 53 presets of [Surge XT](https://surge-synthesizer.github.io), an open synthesizer, in `public/instruments`, plus five of its kicks. They ship with the repo. What you record with Surge XT is yours, [factory presets included](https://surge-synthesizer.github.io/faq). To add more:
+The synths are recordings of 77 presets of [Surge XT](https://surge-synthesizer.github.io), an open synthesizer, in `public/instruments`, from leads and basses to pianos, organs, mallets, strings and winds, plus five of its kicks. They ship with the repo. What you record with Surge XT is yours, [factory presets included](https://surge-synthesizer.github.io/faq). To add more:
 
 1. Unpack `surge-xt-macos-1.3.4-pluginsonly.zip` from the [releases](https://github.com/surge-synthesizer/releases-xt/releases) to `.cache/surge/zip`.
 2. Clone the tag `release_xt_1.3.4` of [surge](https://github.com/surge-synthesizer/surge) to `.cache/surge/src` for the presets.
