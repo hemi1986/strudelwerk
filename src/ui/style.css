@@ -9,7 +9,8 @@ h1 { font-size: 15px; color: var(--acid); }
 button { font: inherit; color: inherit; background: none; border: 1px solid #2a332f; padding: 8px 14px; cursor: pointer; }
 button:hover { border-color: var(--ink); }
 button:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
-.panic { margin-left: auto; border-color: var(--hot); color: var(--hot); }
+.screen { margin-left: auto; }
+.panic { border-color: var(--hot); color: var(--hot); }
 nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 nav button { padding: 8px 10px; }
 nav small { color: var(--dim); }

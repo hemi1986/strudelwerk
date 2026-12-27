@@ -52,6 +52,21 @@ What the DJ says and asks appears above the code. It builds these controls itsel
 
 The figure at the bottom dances to the kick it hears, not to a clock. Without a kick it sways with its eyes closed, and for a drop it puts on sunglasses.
 
+## Visuals for the projector
+
+**Visuals** at the top right opens a second window that shows nothing but pictures. Drag it to the projector and click it for full screen. It has to be the same browser on the same computer, and the app may be covered or in another tab.
+
+Ten pictures follow the music: a tunnel, a mandala, the voices as liquid bodies, mountains made of the spectrum, a cathedral, the wave, walls of the code that is playing, a crowd of dancers, smoke and lasers. A new part of the track brings a new picture, every track has its own colours, a build closes the curtain and the drop tears it open.
+
+| Key | What it does |
+|---|---|
+| **Arrow keys**, **1** to **0** | Choose a picture. It stays |
+| **C** | The running code over any picture, on and off. Notes light up in it while they sound. Otherwise it comes and goes by itself |
+| **Space** | The visuals choose again |
+| **Click** or **F** | Full screen on and off |
+
+The kick moves the pictures instead of flashing them, but they are still fast and bright. If your system asks for reduced motion, they stay calmer.
+
 ## Demo genres
 
 They play without a DJ, one composed track after another. Every track has its own key, tempo, chords, tune, sounds and form.
@@ -113,6 +128,7 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 - **`src/engine/tape.ts`** always records the last 45 seconds, `moments.ts` cuts the kept bars out of it.
 - **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `edit.ts` moves them by hand, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves your computer, the DJ only gets notes.
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
+- **`src/visuals/`** is the second window: `feed.ts` answers it from the app, `signal.ts` turns that into movement, `director.ts` chooses the picture, `page.ts` sets the code in lines, `shaders.ts` holds all pictures.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.
 - **`server/`** contains the bridge, the DJ's tools (`tools.mjs`, offered by `mcp.mjs` and `dj.mjs`), the sample cache, the loop search (`scripts/loops.py`) and the folder for kept moments.
 - **`.claude/skills/dj/`** teaches an agent how to play. The tool `guide` hands it to those that do not read skills.
@@ -151,7 +167,7 @@ APP_URL=http://localhost:5299 node scripts/longset.mjs
 
 ## Status
 
-Early and loud. Planned next: conducting by gravity, with genres as masses and the set as a comet between them, and a second window with visuals for the projector.
+Early and loud. Planned next: conducting by gravity, with genres as masses and the set as a comet between them.
 
 ## Credits
 

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><circle cx='4.5' cy='4.5' r='4' fill='%23ff4d2e'/></svg>" />
+    <title>strudelwerk visuals</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      p { position: fixed; left: 50%; bottom: 5vh; transform: translateX(-50%); width: max-content; max-width: 90vw; margin: 0; padding: 10px 16px; background: #000c; color: #fff; font: 15px/1.5 ui-monospace, 'SF Mono', Menlo, monospace; text-align: center; pointer-events: none; transition: opacity .5s; }
+      p:empty, .quiet p { opacity: 0; }
+      .quiet { cursor: none; }
+    </style>
+  </head>
+  <body class="quiet">
+    <canvas></canvas>
+    <p role="status"></p>
+    <script type="module" src="/src/visuals/main.ts"></script>
+  </body>
+</html>

@@ -5,4 +5,4 @@ import { kitShelf } from './server/kits'
 import { momentShelf } from './server/moments'
 import { sampleCache } from './server/samples'
 
-export default defineConfig({ plugins: [react(), djBridge(), sampleCache(), kitShelf(), momentShelf()], server: { port: Number(process.env.PORT ?? 5199), strictPort: true } })
+export default defineConfig({ plugins: [react(), djBridge(), sampleCache(), kitShelf(), momentShelf()], build: { rolldownOptions: { input: ['index.html', 'visuals.html'] } }, server: { port: Number(process.env.PORT ?? 5199), strictPort: true } })

@@ -13,6 +13,8 @@ import { Kept, KeepButton } from './Keep'
 import { Scope } from './Scope'
 import { useFrame } from './useFrame'
 
+/** Kept from the start: Strudel puts its own `open` into the global scope with the first code it reads. */
+const openWindow = window.open.bind(window)
 /** Below this, silence is just the pause between two calls. */
 const THINKING = 15
 /** From here on it may be stuck, and only the human can tell. */
@@ -107,6 +109,8 @@ export function App() {
           </p>
         )}
         <p className={`who ${agent.present ? 'live' : ''}`}>{!agent.present ? 'Autopilot' : agent.quiet < THINKING ? `${agent.name} is playing` : `${agent.name} is thinking ${clock(agent.quiet)}`}</p>
+        {/* No opener: a window of its own process, so heavy pictures cannot disturb the music. */}
+        <button className="screen" title="Opens a window for the projector. Click it for full screen" onClick={() => openWindow('/visuals.html', '_blank', 'popup,noopener,width=1280,height=720')}>Visuals</button>
         {running && <button className="panic" onClick={() => player.stop()}>Stop (Esc)</button>}
       </header>
 
