@@ -10,7 +10,9 @@ import {
 import { openMic, type Mic } from './mic'
 
 export const LENGTHS = [2, 4, 8] as const
-export const VOICES: Lead[] = ['jupiter', 'swarm', 'pluck', 'anjuna', 'softsaw', 'wall', 'singer', 'bell', 'shout', 'hoover', 'whistle', 'retro']
+export const VOICES: Lead[] = ['jupiter', 'swarm', 'pluck', 'anjuna', 'softsaw', 'wall', 'singer', 'bell', 'shout', 'hoover', 'whistle', 'retro', 'guitar', 'power', 'twang', 'nylon',
+  'epiano', 'dxpiano', 'piano', 'organ', 'church', 'clav', 'harpsi', 'musette', 'marimba', 'kalimba', 'musicbox', 'vibes', 'santoor', 'koto',
+  'violin', 'ney', 'clarinet', 'sax', 'trumpet', 'bagpipes', 'munchkin', 'robot', 'laserharp', 'crockett']
 /** The microphone runs this much longer than the take, for late voices and slow cables. */
 const TAIL = 0.35
 const PRE = 0.15
@@ -28,7 +30,7 @@ const DRUMS_STYLE = 'only drums'
  */
 export const LEASH = [
   { upTo: 0.05, name: 'hands off', keep: 1, tune: 'Do not touch the notes.' },
-  { upTo: 0.34, name: 'only slips', keep: 0.8, tune: 'SHORT leash: repair slips only. Wrong or wobbly notes, a stumble in the rhythm, a last note that does not land. Everything else stays note for note.' },
+  { upTo: 0.34, name: 'only slips', keep: 0.8, tune: 'SHORT leash: repair slips only. Wrong or wobbly notes, a stumble in the rhythm, a last note that does not land. Everything else stays note for note. Leave no note out, that tears holes into their tune.' },
   { upTo: 0.67, name: 'smooth it', keep: 0.55, tune: 'MEDIUM leash: same tune, better told. Tighten the rhythm, let repeats match, give the end a landing. They must recognise it at once.' },
   { upTo: 1, name: 'make it big', keep: 0.25, tune: 'LONG leash: take their idea and write the hook it wants to be. Keep the motif that makes it theirs, the rest is yours.' },
 ] as const
@@ -51,6 +53,9 @@ interface Take {
   /** From the pitch in the frames to the notes on the grid, for drawing. */
   lift: number
   polished: Step[] | null
+  /** The human set notes by hand, so the DJ leaves them alone. */
+  edited: boolean
+  past: { sung: Step[]; version: Version; edited: boolean }[]
 }
 
 export class Hum {
@@ -80,6 +85,7 @@ export class Hum {
   private asked: number | null = null
   private askedAt = 0
   private count = 0
+  private later: ReturnType<typeof setTimeout> | undefined
   private barTimes = new Map<number, number>()
   private cancelled = false
 
@@ -224,7 +230,7 @@ export class Hum {
     this.store(remember(timing, before))
     const audio = new AudioBuffer({ length: recorded.length, numberOfChannels: 1, sampleRate: player.context.sampleRate })
     audio.copyToChannel(recorded.map((v) => (v * 0.6) / peak), 0)
-    this.take = { ...about, id: ++this.count, frames, audio, scale: { key: 'a', mode: 'minor' }, notes: [], sung: [], lift: 0, polished: null }
+    this.take = { ...about, id: ++this.count, frames, audio, scale: { key: 'a', mode: 'minor' }, notes: [], sung: [], lift: 0, polished: null, edited: false, past: [] }
     this.version = 'mine'
     this.chosen = false
     this.track = player.conductor.track
@@ -260,7 +266,8 @@ export class Hum {
     const { take } = this
     if (!take || !this.playing || this.version === 'off') return
     const clip = await player.clip('lead', this.code())
-    if (!this.playing) return
+    // Meanwhile the human may have picked another sound or version.
+    if (!this.playing || clip.code !== this.code()) return
     player.conductor.sing(clip, Math.ceil(player.position + 0.3), first ? take : undefined)
   }
 
@@ -300,6 +307,9 @@ export class Hum {
 
   private report() {
     const { id, bars, scale, notes, sung, bare, bpm } = this.take!
+    // Whoever asks again wants an answer, also about notes set by hand.
+    clearTimeout(this.later)
+    this.take!.edited = false
     this.asked = this.polish ? id : null
     this.askedAt = performance.now()
     const { roots } = harmonise(sung, bars, scale)
@@ -326,9 +336,11 @@ export class Hum {
     }
     const { keep } = this.rule
     if (!this.polish) return { errors: ['The human has said hands off'] }
+    if (take.edited) return { errors: [`The human has set the notes by hand, leave them as they are: ${toCode(take.sung, take.bars)}`] }
     const kept = take.sung.filter((s) => steps.some((p) => Math.abs(p.at - s.at) <= 1 && Math.abs(p.midi - s.midi) <= 2)).length
     const least = Math.ceil(take.sung.length * keep)
     if (kept < least) return { errors: [`Only ${kept} of their ${take.sung.length} notes are still there, this leash wants ${least}. ${this.rule.tune}`] }
+    if (this.rule === LEASH[1] && steps.length < take.sung.length) return { errors: [`They sang ${take.sung.length} notes, you sent ${steps.length}. ${this.rule.tune}`] }
     // A short leash does not mean adding a second tune in the gaps.
     if (steps.length > Math.ceil(take.sung.length * (2 - keep))) return { errors: [`${steps.length} notes are too many for their ${take.sung.length}. ${this.rule.tune}`] }
     take.polished = steps
@@ -348,7 +360,7 @@ export class Hum {
   get summary() {
     const { take } = this
     if (!take) return undefined
-    return { take: take.id, notes: toCode(this.steps, take.bars), key: `${take.scale.key} ${take.scale.mode}`, version: { voice: 'their recorded voice', mine: 'as hummed', dj: 'yours', off: 'switched off, do not use it' }[this.version], playing: this.playing }
+    return { take: take.id, notes: toCode(this.steps, take.bars), key: `${take.scale.key} ${take.scale.mode}`, version: { voice: 'their recorded voice', mine: take.edited ? 'edited by hand, leave it as it is' : 'as hummed', dj: 'yours', off: 'switched off, do not use it' }[this.version], playing: this.playing }
   }
 
   // --- controls ---
@@ -386,15 +398,56 @@ export class Hum {
     this.say('')
     this.tell(this.report())
   }
+  /** Notes set by hand become the human's own version, whoever wrote them before. */
+  async edit(steps: Step[]) {
+    const { take } = this
+    if (!take) return
+    if (!steps.length) return this.say('One note has to stay. "off" silences the tune.', true)
+    take.past = [...take.past.slice(-99), { sung: take.sung, version: this.version, edited: take.edited }]
+    take.sung = steps
+    take.edited = true
+    await this.changed('mine', 'changed by hand')
+  }
+  async undo() {
+    const last = this.take?.past.pop()
+    if (!last) return
+    this.take!.sung = last.sung
+    this.take!.edited = last.edited
+    await this.changed(last.version, 'one step back')
+  }
+  private async changed(version: Version, text: string) {
+    const wasOff = this.version === 'off'
+    this.asked = null
+    if (version === 'off' && !wasOff) return this.choose('off')
+    this.version = version
+    this.chosen = true
+    this.say(text)
+    // Only once the hand rests, or every note would wake the DJ.
+    clearTimeout(this.later)
+    this.later = setTimeout(() => {
+      const { take } = this
+      if (take?.edited && this.playing) this.tell(`The human EDITED their hummed tune by hand, take ${take.id}: ${toCode(take.sung, take.bars)}. Leave these notes exactly as they are and build on them. Do not call "tune" for this.`)
+    }, 4000)
+    await this.play()
+  }
+
+  /** The next or the last synth in the list, round and round. */
+  stepSound(by: number) {
+    return this.setSound(VOICES.at((VOICES.indexOf(this.sound) + by) % VOICES.length)!)
+  }
   async setSound(sound: Lead) {
     this.sound = sound
-    await this.play()
+    // Someone who picks a synth wants to hear it.
+    if (this.version === 'voice' || this.version === 'off') await this.choose('mine')
+    else await this.play()
+    if (this.sound === sound) this.say(`now playing as ${sound}`)
   }
   /** The human moved it, so they are right, also for the next takes. */
   async setDelay(ms: number) {
     this.delay = ms
     this.store(taught(ms))
     if (!this.take || !this.playing) return
+    if (this.take.past.length) return this.say('Kept for the next take. Notes you moved by hand stay where they are.')
     this.write()
     await this.play()
     // The version the DJ made belongs to the old notes.

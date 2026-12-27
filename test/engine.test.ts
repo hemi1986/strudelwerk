@@ -349,4 +349,23 @@ describe('engineer', () => {
     expect(trimFor('perc', -24)).toBe(5)
     expect(trimFor('perc', -60)).toBe(12)
   })
+
+  it('keeps percussion and beds behind the kick and never lifts them there', () => {
+    expect(trimFor('atmos', -18, 0, true)).toBe(-6)
+    expect(trimFor('perc', -15, 0, true)).toBe(-4)
+    expect(trimFor('atmos', -50, 0, true)).toBe(0)
+    expect(trimFor('lead', -60, 0, true)).toBe(12)
+  })
+
+  it('composes no track that is buried in percussion and beds', () => {
+    for (const style of STYLE_NAMES) for (let seed = 0; seed < 8; seed++) {
+      const { scenes, title } = compose(seed, STYLES[style].genre, { style })
+      const last = scenes.findLastIndex((s) => s.section === 'drop')
+      scenes.forEach(({ layers }, i) => {
+        if (!layers.kick) return
+        expect(layers.perc === 'perc' && Boolean(layers.lead || layers.atmos), `${title} ${i}`).toBe(false)
+        expect(Boolean(layers.lead && layers.atmos) && i !== last, `${title} ${i}`).toBe(false)
+      })
+    }
+  })
 })

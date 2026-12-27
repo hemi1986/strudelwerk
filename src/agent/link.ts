@@ -1,6 +1,7 @@
 import type { Brief } from '../engine/composer'
 import { player } from '../engine/player'
 import { moved } from '../engine/shape'
+import { moments } from '../engine/moments'
 import { hum } from '../hum/session'
 import { LAYERS, type LayerName } from '../engine/types'
 import { onUserAction, receive } from './surfaces'
@@ -74,6 +75,7 @@ class AgentLink {
     }
     player.onBar = () => this.isDue() && this.wake?.()
     hum.tell = (event) => this.tell(event)
+    moments.tell = (event) => this.tell(event)
     onUserAction((name, context) => this.tell(`Answer to your offer: ${name} ${JSON.stringify(context)}`))
   }
 

@@ -35,7 +35,8 @@ In Claude Code the MCP server and the command `/dj` are ready to use. Allow the 
 |---|---|
 | **Zuruf** | A shout to the DJ. Any style, or any wish such as "more pressure, less melody" |
 | **Hum a tune** | Or press space. You get time to find your note, a count of four, then you hum 2, 4 or 8 bars and it becomes the lead, in the key of the track. From silence a small track grows around it. Wear headphones |
-| **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Click the notes for sound and timing |
+| **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Step through the synths with the arrow keys, click the notes to edit them: drag them, pull their right edge, double click to remove or add one, Cmd+Z to go back. The DJ leaves alone what you set by hand |
+| **Keep that!** | Or press K. Saves the last eight bars as a WAV that loops and as Strudel code, into the folder `moments`. The DJ hears that you loved it |
 | **Demos** | Nine genres that play without a DJ. During a set the music is rebuilt, new kick and bass arrive after four bars |
 | **Next track** | Skips to the next one |
 | **Pad** | Drag towards an effect, further out is stronger, let go and it springs back. Each genre has its own set |
@@ -50,6 +51,21 @@ Zuruf and Leine are German for shout and leash. They stay.
 What the DJ says and asks appears above the code. It builds these controls itself with [A2UI](https://a2ui.org): offers you can accept or refuse, and knobs that are wired into the running code. The plan for the next bars and the log are below the code.
 
 The figure at the bottom dances to the kick it hears, not to a clock. Without a kick it sways with its eyes closed, and for a drop it puts on sunglasses.
+
+## Visuals for the projector
+
+**Visuals** at the top right opens a second window that shows nothing but pictures. Drag it to the projector and click it for full screen. It has to be the same browser on the same computer, and the app may be covered or in another tab.
+
+Ten pictures follow the music: a tunnel, a mandala, the voices as liquid bodies, mountains made of the spectrum, a cathedral, the wave, walls of the code that is playing, a crowd of dancers, smoke and lasers. A new part of the track brings a new picture, every track has its own colours, a build closes the curtain and the drop tears it open.
+
+| Key | What it does |
+|---|---|
+| **Arrow keys**, **1** to **0** | Choose a picture. It stays |
+| **C** | The running code over any picture, on and off. Notes light up in it while they sound. Otherwise it comes and goes by itself |
+| **Space** | The visuals choose again |
+| **Click** or **F** | Full screen on and off |
+
+The kick moves the pictures instead of flashing them, but they are still fast and bright. If your system asks for reduced motion, they stay calmer.
 
 ## Demo genres
 
@@ -71,11 +87,13 @@ The DJ can use these styles too and replace any part of a track with its own, or
 
 ## Instruments
 
-The synths are recordings of 53 presets of [Surge XT](https://surge-synthesizer.github.io), an open synthesizer, in `public/instruments`, plus five of its kicks. They ship with the repo. What you record with Surge XT is yours, [factory presets included](https://surge-synthesizer.github.io/faq). To add more:
+The synths are recordings of 77 presets of [Surge XT](https://surge-synthesizer.github.io), an open synthesizer, in `public/instruments`, from leads and basses to pianos, organs, mallets, strings and winds, plus five of its kicks. They ship with the repo. What you record with Surge XT is yours, [factory presets included](https://surge-synthesizer.github.io/faq). To add more:
 
 1. Unpack `surge-xt-macos-1.3.4-pluginsonly.zip` from the [releases](https://github.com/surge-synthesizer/releases-xt/releases) to `.cache/surge/zip`.
 2. Clone the tag `release_xt_1.3.4` of [surge](https://github.com/surge-synthesizer/surge) to `.cache/surge/src` for the presets.
 3. Add a line to `scripts/instruments.py` and run `uv run scripts/instruments.py <name>`.
+
+The five guitars (clean, nylon, lead, power chords, palm mutes) are made from recordings by [FreePats](https://freepats.zenvoid.org), dedicated to the public domain (CC0), and ship with the repo too. Amplifier and speaker are a few lines in `scripts/guitars.py`. To change them, unpack the small bridge set of the [clean electric](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html), the direct electric from the same page and the [nylon guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html), each as SFZ with FLAC, to `.cache/guitars/clean`, `direct` and `nylon`, then run `uv run scripts/guitars.py`.
 
 ### Studio loops
 
@@ -107,10 +125,12 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 - **`src/engine/dsp.ts`** synthesises the kicks, basses and screeches that per-note effects cannot reach.
 - **`src/engine/console.ts`**, **`engineer.ts`** and **`master.ts`** are the mixing desk, automatic levels, pad effects and mastering.
 - **`src/engine/shape.ts`** is what your hands do to a voice: part of it happens inside the notes, the rest in the voice's own channel.
-- **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves the page, the DJ only gets notes.
+- **`src/engine/tape.ts`** always records the last 45 seconds, `moments.ts` cuts the kept bars out of it.
+- **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `edit.ts` moves them by hand, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves your computer, the DJ only gets notes.
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
+- **`src/visuals/`** is the second window: `feed.ts` answers it from the app, `signal.ts` turns that into movement, `director.ts` chooses the picture, `page.ts` sets the code in lines, `shaders.ts` holds all pictures.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.
-- **`server/`** contains the bridge, the DJ's tools (`tools.mjs`, offered by `mcp.mjs` and `dj.mjs`), the sample cache and the loop search (`scripts/loops.py`).
+- **`server/`** contains the bridge, the DJ's tools (`tools.mjs`, offered by `mcp.mjs` and `dj.mjs`), the sample cache, the loop search (`scripts/loops.py`) and the folder for kept moments.
 - **`.claude/skills/dj/`** teaches an agent how to play. The tool `guide` hands it to those that do not read skills.
 
 Code the agent sends runs in your browser. The check in `compile.ts` prevents musical accidents, it is not a sandbox. The bridge only accepts requests from your own machine with a custom header, so other websites cannot reach it.
@@ -147,7 +167,7 @@ APP_URL=http://localhost:5299 node scripts/longset.mjs
 
 ## Status
 
-Early and loud. Planned next: conducting by gravity, with genres as masses and the set as a comet between them, and a second window with visuals for the projector.
+Early and loud. Planned next: conducting by gravity, with genres as masses and the set as a comet between them.
 
 ## Credits
 

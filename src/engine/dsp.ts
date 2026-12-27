@@ -512,7 +512,7 @@ export const RECIPES = Object.fromEntries(
   ]),
 )
 
-export function toWav(channels: Float32Array[]): ArrayBuffer {
+export function toWav(channels: Float32Array[], rate = RATE): ArrayBuffer {
   const count = channels.length
   const bytes = channels[0].length * count * 2
   const buffer = new ArrayBuffer(44 + bytes)
@@ -520,7 +520,7 @@ export function toWav(channels: Float32Array[]): ArrayBuffer {
   const text = (at: number, s: string) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)))
   text(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); text(8, 'WAVEfmt ')
   v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, count, true)
-  v.setUint32(24, RATE, true); v.setUint32(28, RATE * count * 2, true)
+  v.setUint32(24, rate, true); v.setUint32(28, rate * count * 2, true)
   v.setUint16(32, count * 2, true); v.setUint16(34, 16, true)
   text(36, 'data'); v.setUint32(40, bytes, true)
   channels.forEach((data, c) => data.forEach((s, i) => v.setInt16(44 + (i * count + c) * 2, clip(s) * 32767, true)))

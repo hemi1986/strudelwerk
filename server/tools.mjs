@@ -109,8 +109,8 @@ tool(
         .object({
           kick: PART.describe('main kick with .duck()'), kick2: PART.describe('kick variation'), fill: PART.describe('kick for the last bar of a phrase'),
           bass: PART, bass2: PART, hook: PART.describe('the tune, first drop'), hook2: PART.describe('the tune bigger or answered, last drop'),
-          riff: PART.describe('the other lead'), soft: PART.describe('the tune as the break plays it'), chords: PART, texture: PART.describe('noise, drone, field recording'),
-          clap: PART, roll: PART.describe('snare roll for the build'), perc: PART, hats: PART, ride: PART.describe('full top end'),
+          riff: PART.describe('the other lead'), soft: PART.describe('the tune as the break plays it'), chords: PART.describe('bed for breaks, not under kick and lead'), texture: PART.describe('noise, drone, field recording. Sparingly'),
+          clap: PART, roll: PART.describe('snare roll for the build'), perc: PART.describe('Sparingly, often not needed'), hats: PART, ride: PART.describe('full top end'),
         })
         .strict()
         .optional(),

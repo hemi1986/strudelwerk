@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { findDelay, findScale, fromCode, harmonise, listen, moveInto, notesOf, onGrid, remember, taught, timingOf, toCode } from '../src/hum/ear'
 
 const RATE = 48000
-type Tune = [at: number, len: number, midi: number][]
+type Tune = [at: number, len: number, midi: number, loud?: number][]
 
 /** A clumsy human: out of tune, late, with vibrato, slides, breath noise and overtones. */
 function hum(tune: Tune, { bpm = 138, off = 0.3, late = 0.03, legato = false, vibrato = 0.3, seconds = 4 } = {}) {
@@ -11,7 +11,7 @@ function hum(tune: Tune, { bpm = 138, off = 0.3, late = 0.03, legato = false, vi
   let phase = 0, last = tune[0][2]
   let seed = 1
   const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1
-  for (const [i, [at, len, midi]] of tune.entries()) {
+  for (const [i, [at, len, midi, loud = 1]] of tune.entries()) {
     const from = at * step + late + (i % 3 - 1) * 0.012
     const to = (at + len) * step + late - (legato ? 0 : 0.035)
     for (let n = Math.floor(from * RATE); n < Math.min(to * RATE, out.length); n++) {
@@ -19,7 +19,7 @@ function hum(tune: Tune, { bpm = 138, off = 0.3, late = 0.03, legato = false, vi
       const glide = (legato ? last - midi : -1.5) * Math.exp(-t / 0.02)
       phase += (2 * Math.PI * 440 * 2 ** ((midi + off + glide + vibrato * Math.sin(2 * Math.PI * 5.5 * t) - 69) / 12)) / RATE
       const env = Math.min(1, t / 0.02) * Math.min(1, (to - from - t) / 0.02)
-      out[n] = 0.1 * (legato ? 1 : env) * (Math.sin(phase) + 0.6 * Math.sin(2 * phase) + 0.3 * Math.sin(3 * phase))
+      out[n] = 0.1 * loud * (legato ? 1 : env) * (Math.sin(phase) + 0.6 * Math.sin(2 * phase) + 0.3 * Math.sin(3 * phase))
     }
     last = midi
   }
@@ -49,6 +49,29 @@ it.each([
 ])('finds the tune in %s', (_, options) => {
   const { steps } = write(RIFF, options)
   expect(steps.map((s) => [s.at, s.midi - steps[0].midi])).toEqual(shape(RIFF))
+})
+
+it('swallows neither short nor quiet notes', () => {
+  const fast: Tune = [[0, 1, 57], [1, 1, 60], [2, 1, 59], [3, 1, 57], [4, 2, 52], [6, 1, 57], [7, 1, 60], [8, 4, 64], [12, 1, 62], [13, 1, 60], [14, 2, 57], [16, 8, 55]]
+  const quiet = RIFF.map(([at, len, midi], i): Tune[number] => [at, len, midi, i % 2 ? 0.1 : 1])
+  for (const tune of [fast, quiet]) {
+    const { steps } = write(tune)
+    expect(steps.map((s) => [s.at, s.midi - steps[0].midi])).toEqual(shape(tune))
+  }
+})
+
+it('finds a place for two notes that fall on the same step', () => {
+  const at = (step: number) => (step * 60) / 138 / 4
+  const notes = [[0, 4, 60], [3.8, 4.2, 62], [4.2, 8, 64]].map(([from, to, midi]) => ({ from: at(from), to: at(to), midi }))
+  expect(onGrid(notes, { bpm: 138, bars: 1, grid: 1, scale: null }).steps.map((s) => [s.at, s.len])).toEqual([[0, 3], [3, 1], [4, 4]])
+})
+
+it('keeps a fast run on the beat when something was sung before the start', () => {
+  const at = (step: number) => (step * 60) / 138 / 4
+  const sung = (list: number[][]) => list.map(([from, to, midi]) => ({ from: at(from), to: at(to), midi }))
+  const grid = (list: number[][]) => onGrid(sung(list), { bpm: 138, bars: 1, grid: 1, scale: null }).steps.map((s) => [s.at, s.midi % 12])
+  expect(grid([[-1, 0, 60], [0, 1, 62], [1, 2, 64], [2, 3, 65], [3, 6, 67]])).toEqual([[0, 2], [1, 4], [2, 5], [3, 7]])
+  expect(grid([[0, 1, 60], [1, 1.4, 62], [1.4, 2, 64], [2, 3, 65], [3, 6, 67]])).toEqual([[0, 0], [1, 4], [2, 5], [3, 7]])
 })
 
 it('hears the same note sung twice', () => {

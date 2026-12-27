@@ -18,10 +18,10 @@ const alert = await page.locator('[role=alert]').allTextContents()
 if (alert.length) console.log('alert', alert)
 await page.evaluate(async () => {
   const ctx = player.master.analyser.context
-  const code = `registerProcessor('tape', class extends AudioWorkletProcessor {
+  const code = `registerProcessor('recorder', class extends AudioWorkletProcessor {
     process([i]) { if (i[0]) this.port.postMessage([i[0].slice(), (i[1] ?? i[0]).slice()]); return true } })`
   await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })))
-  const tape = new AudioWorkletNode(ctx, 'tape', { channelCount: 2, channelCountMode: 'explicit' })
+  const tape = new AudioWorkletNode(ctx, 'recorder', { channelCount: 2, channelCountMode: 'explicit' })
   player.master.analyser.connect(tape)
   let chunks = null
   tape.port.onmessage = (e) => chunks?.push(e.data)

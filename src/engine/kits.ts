@@ -5,7 +5,7 @@ import type { Brief } from './composer'
 import { GENRE_BOOK } from './genres'
 import { STYLES, type Style } from './styles'
 import { type Dice, dice, KEYS } from './theory'
-import type { Slot, Track } from './track'
+import { season, type Slot, type Track } from './track'
 import type { GenreId } from './types'
 
 export interface Kit {
@@ -116,8 +116,7 @@ export function composeFromKit(seed: number, genre: GenreId, kits: Kit[], brief:
   const parts = { ...score(d, kit, drummer), ...brief.parts }
   const used = recent.filter((t) => t.genre === genre).slice(-8).map((t) => t.title)
   const words = spec.words.filter((w) => !used.includes(w))
-  const scenes = spec
-    .form(d)
+  const scenes = season(spec.form(d), parts)
     .map((s) => ({ ...s, layers: Object.fromEntries(Object.entries(s.layers).filter(([, slot]) => parts[slot])) }))
     .filter((s) => Object.keys(s.layers).length)
   // Studio loops bring their own rooms, a little of ours is enough to glue them together.

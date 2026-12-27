@@ -1,4 +1,21 @@
 {
+ "accordion": {
+  "a2": "accordion/a2.ogg",
+  "c3": "accordion/c3.ogg",
+  "eb3": "accordion/eb3.ogg",
+  "gb3": "accordion/gb3.ogg",
+  "a3": "accordion/a3.ogg",
+  "c4": "accordion/c4.ogg",
+  "eb4": "accordion/eb4.ogg",
+  "gb4": "accordion/gb4.ogg",
+  "a4": "accordion/a4.ogg",
+  "c5": "accordion/c5.ogg",
+  "eb5": "accordion/eb5.ogg",
+  "gb5": "accordion/gb5.ogg",
+  "a5": "accordion/a5.ogg",
+  "c6": "accordion/c6.ogg",
+  "eb6": "accordion/eb6.ogg"
+ },
  "alpha": {
   "a2": "alpha/a2.ogg",
   "c3": "alpha/c3.ogg",
@@ -59,6 +76,23 @@
   "c3": "badacid/c3.ogg",
   "eb3": "badacid/eb3.ogg",
   "gb3": "badacid/gb3.ogg"
+ },
+ "bagpipes": {
+  "a2": "bagpipes/a2.ogg",
+  "c3": "bagpipes/c3.ogg",
+  "eb3": "bagpipes/eb3.ogg",
+  "gb3": "bagpipes/gb3.ogg",
+  "a3": "bagpipes/a3.ogg",
+  "c4": "bagpipes/c4.ogg",
+  "eb4": "bagpipes/eb4.ogg",
+  "gb4": "bagpipes/gb4.ogg",
+  "a4": "bagpipes/a4.ogg",
+  "c5": "bagpipes/c5.ogg",
+  "eb5": "bagpipes/eb5.ogg",
+  "gb5": "bagpipes/gb5.ogg",
+  "a5": "bagpipes/a5.ogg",
+  "c6": "bagpipes/c6.ogg",
+  "eb6": "bagpipes/eb6.ogg"
  },
  "body": {
   "c1": "body/c1.ogg",
@@ -144,6 +178,34 @@
   "ab5": "chonk/ab5.ogg",
   "c6": "chonk/c6.ogg"
  },
+ "chug": {
+  "c2": "chug/c2.ogg",
+  "eb2": "chug/eb2.ogg",
+  "gb2": "chug/gb2.ogg",
+  "a2": "chug/a2.ogg",
+  "c3": "chug/c3.ogg",
+  "eb3": "chug/eb3.ogg",
+  "gb3": "chug/gb3.ogg",
+  "a3": "chug/a3.ogg",
+  "c4": "chug/c4.ogg"
+ },
+ "clarinet": {
+  "a2": "clarinet/a2.ogg",
+  "c3": "clarinet/c3.ogg",
+  "eb3": "clarinet/eb3.ogg",
+  "gb3": "clarinet/gb3.ogg",
+  "a3": "clarinet/a3.ogg",
+  "c4": "clarinet/c4.ogg",
+  "eb4": "clarinet/eb4.ogg",
+  "gb4": "clarinet/gb4.ogg",
+  "a4": "clarinet/a4.ogg",
+  "c5": "clarinet/c5.ogg",
+  "eb5": "clarinet/eb5.ogg",
+  "gb5": "clarinet/gb5.ogg",
+  "a5": "clarinet/a5.ogg",
+  "c6": "clarinet/c6.ogg",
+  "eb6": "clarinet/eb6.ogg"
+ },
  "classic": {
   "a2": "classic/a2.ogg",
   "c3": "classic/c3.ogg",
@@ -163,6 +225,51 @@
  },
  "classickick": {
   "bb1": "classickick/bb1.ogg"
+ },
+ "clav": {
+  "c2": "clav/c2.ogg",
+  "e2": "clav/e2.ogg",
+  "ab2": "clav/ab2.ogg",
+  "c3": "clav/c3.ogg",
+  "e3": "clav/e3.ogg",
+  "ab3": "clav/ab3.ogg",
+  "c4": "clav/c4.ogg",
+  "e4": "clav/e4.ogg",
+  "ab4": "clav/ab4.ogg",
+  "c5": "clav/c5.ogg",
+  "e5": "clav/e5.ogg",
+  "ab5": "clav/ab5.ogg",
+  "c6": "clav/c6.ogg"
+ },
+ "cleanguitar": {
+  "c2": "cleanguitar/c2.ogg",
+  "e2": "cleanguitar/e2.ogg",
+  "ab2": "cleanguitar/ab2.ogg",
+  "c3": "cleanguitar/c3.ogg",
+  "e3": "cleanguitar/e3.ogg",
+  "ab3": "cleanguitar/ab3.ogg",
+  "c4": "cleanguitar/c4.ogg",
+  "e4": "cleanguitar/e4.ogg",
+  "ab4": "cleanguitar/ab4.ogg",
+  "c5": "cleanguitar/c5.ogg",
+  "e5": "cleanguitar/e5.ogg",
+  "ab5": "cleanguitar/ab5.ogg",
+  "c6": "cleanguitar/c6.ogg"
+ },
+ "crockett": {
+  "c2": "crockett/c2.ogg",
+  "e2": "crockett/e2.ogg",
+  "ab2": "crockett/ab2.ogg",
+  "c3": "crockett/c3.ogg",
+  "e3": "crockett/e3.ogg",
+  "ab3": "crockett/ab3.ogg",
+  "c4": "crockett/c4.ogg",
+  "e4": "crockett/e4.ogg",
+  "ab4": "crockett/ab4.ogg",
+  "c5": "crockett/c5.ogg",
+  "e5": "crockett/e5.ogg",
+  "ab5": "crockett/ab5.ogg",
+  "c6": "crockett/c6.ogg"
  },
  "daft": {
   "c2": "daft/c2.ogg",
@@ -196,6 +303,23 @@
   "c6": "dirtycore/c6.ogg",
   "eb6": "dirtycore/eb6.ogg"
  },
+ "drawbar": {
+  "a2": "drawbar/a2.ogg",
+  "c3": "drawbar/c3.ogg",
+  "eb3": "drawbar/eb3.ogg",
+  "gb3": "drawbar/gb3.ogg",
+  "a3": "drawbar/a3.ogg",
+  "c4": "drawbar/c4.ogg",
+  "eb4": "drawbar/eb4.ogg",
+  "gb4": "drawbar/gb4.ogg",
+  "a4": "drawbar/a4.ogg",
+  "c5": "drawbar/c5.ogg",
+  "eb5": "drawbar/eb5.ogg",
+  "gb5": "drawbar/gb5.ogg",
+  "a5": "drawbar/a5.ogg",
+  "c6": "drawbar/c6.ogg",
+  "eb6": "drawbar/eb6.ogg"
+ },
  "drill": {
   "c1": "drill/c1.ogg",
   "eb1": "drill/eb1.ogg",
@@ -208,6 +332,36 @@
   "c3": "drill/c3.ogg",
   "eb3": "drill/eb3.ogg",
   "gb3": "drill/gb3.ogg"
+ },
+ "dxpiano": {
+  "c2": "dxpiano/c2.ogg",
+  "e2": "dxpiano/e2.ogg",
+  "ab2": "dxpiano/ab2.ogg",
+  "c3": "dxpiano/c3.ogg",
+  "e3": "dxpiano/e3.ogg",
+  "ab3": "dxpiano/ab3.ogg",
+  "c4": "dxpiano/c4.ogg",
+  "e4": "dxpiano/e4.ogg",
+  "ab4": "dxpiano/ab4.ogg",
+  "c5": "dxpiano/c5.ogg",
+  "e5": "dxpiano/e5.ogg",
+  "ab5": "dxpiano/ab5.ogg",
+  "c6": "dxpiano/c6.ogg"
+ },
+ "epiano": {
+  "c2": "epiano/c2.ogg",
+  "e2": "epiano/e2.ogg",
+  "ab2": "epiano/ab2.ogg",
+  "c3": "epiano/c3.ogg",
+  "e3": "epiano/e3.ogg",
+  "ab3": "epiano/ab3.ogg",
+  "c4": "epiano/c4.ogg",
+  "e4": "epiano/e4.ogg",
+  "ab4": "epiano/ab4.ogg",
+  "c5": "epiano/c5.ogg",
+  "e5": "epiano/e5.ogg",
+  "ab5": "epiano/ab5.ogg",
+  "c6": "epiano/c6.ogg"
  },
  "fmdirt": {
   "c1": "fmdirt/c1.ogg",
@@ -237,6 +391,21 @@
   "ab5": "fmpluck/ab5.ogg",
   "c6": "fmpluck/c6.ogg"
  },
+ "grandpiano": {
+  "c2": "grandpiano/c2.ogg",
+  "e2": "grandpiano/e2.ogg",
+  "ab2": "grandpiano/ab2.ogg",
+  "c3": "grandpiano/c3.ogg",
+  "e3": "grandpiano/e3.ogg",
+  "ab3": "grandpiano/ab3.ogg",
+  "c4": "grandpiano/c4.ogg",
+  "e4": "grandpiano/e4.ogg",
+  "ab4": "grandpiano/ab4.ogg",
+  "c5": "grandpiano/c5.ogg",
+  "e5": "grandpiano/e5.ogg",
+  "ab5": "grandpiano/ab5.ogg",
+  "c6": "grandpiano/c6.ogg"
+ },
  "grit": {
   "c1": "grit/c1.ogg",
   "eb1": "grit/eb1.ogg",
@@ -249,6 +418,21 @@
   "c3": "grit/c3.ogg",
   "eb3": "grit/eb3.ogg",
   "gb3": "grit/gb3.ogg"
+ },
+ "harpsichord": {
+  "c2": "harpsichord/c2.ogg",
+  "e2": "harpsichord/e2.ogg",
+  "ab2": "harpsichord/ab2.ogg",
+  "c3": "harpsichord/c3.ogg",
+  "e3": "harpsichord/e3.ogg",
+  "ab3": "harpsichord/ab3.ogg",
+  "c4": "harpsichord/c4.ogg",
+  "e4": "harpsichord/e4.ogg",
+  "ab4": "harpsichord/ab4.ogg",
+  "c5": "harpsichord/c5.ogg",
+  "e5": "harpsichord/e5.ogg",
+  "ab5": "harpsichord/ab5.ogg",
+  "c6": "harpsichord/c6.ogg"
  },
  "harsher": {
   "a2": "harsher/a2.ogg",
@@ -368,6 +552,53 @@
   "ab5": "jupiter/ab5.ogg",
   "c6": "jupiter/c6.ogg"
  },
+ "kalimba": {
+  "c2": "kalimba/c2.ogg",
+  "e2": "kalimba/e2.ogg",
+  "ab2": "kalimba/ab2.ogg",
+  "c3": "kalimba/c3.ogg",
+  "e3": "kalimba/e3.ogg",
+  "ab3": "kalimba/ab3.ogg",
+  "c4": "kalimba/c4.ogg",
+  "e4": "kalimba/e4.ogg",
+  "ab4": "kalimba/ab4.ogg",
+  "c5": "kalimba/c5.ogg",
+  "e5": "kalimba/e5.ogg",
+  "ab5": "kalimba/ab5.ogg",
+  "c6": "kalimba/c6.ogg"
+ },
+ "koto": {
+  "c2": "koto/c2.ogg",
+  "e2": "koto/e2.ogg",
+  "ab2": "koto/ab2.ogg",
+  "c3": "koto/c3.ogg",
+  "e3": "koto/e3.ogg",
+  "ab3": "koto/ab3.ogg",
+  "c4": "koto/c4.ogg",
+  "e4": "koto/e4.ogg",
+  "ab4": "koto/ab4.ogg",
+  "c5": "koto/c5.ogg",
+  "e5": "koto/e5.ogg",
+  "ab5": "koto/ab5.ogg",
+  "c6": "koto/c6.ogg"
+ },
+ "laserharp": {
+  "a2": "laserharp/a2.ogg",
+  "c3": "laserharp/c3.ogg",
+  "eb3": "laserharp/eb3.ogg",
+  "gb3": "laserharp/gb3.ogg",
+  "a3": "laserharp/a3.ogg",
+  "c4": "laserharp/c4.ogg",
+  "eb4": "laserharp/eb4.ogg",
+  "gb4": "laserharp/gb4.ogg",
+  "a4": "laserharp/a4.ogg",
+  "c5": "laserharp/c5.ogg",
+  "eb5": "laserharp/eb5.ogg",
+  "gb5": "laserharp/gb5.ogg",
+  "a5": "laserharp/a5.ogg",
+  "c6": "laserharp/c6.ogg",
+  "eb6": "laserharp/eb6.ogg"
+ },
  "lately": {
   "c1": "lately/c1.ogg",
   "eb1": "lately/eb1.ogg",
@@ -380,6 +611,25 @@
   "c3": "lately/c3.ogg",
   "eb3": "lately/eb3.ogg",
   "gb3": "lately/gb3.ogg"
+ },
+ "leadguitar": {
+  "e2": "leadguitar/e2.ogg",
+  "g2": "leadguitar/g2.ogg",
+  "bb2": "leadguitar/bb2.ogg",
+  "db3": "leadguitar/db3.ogg",
+  "e3": "leadguitar/e3.ogg",
+  "g3": "leadguitar/g3.ogg",
+  "bb3": "leadguitar/bb3.ogg",
+  "db4": "leadguitar/db4.ogg",
+  "e4": "leadguitar/e4.ogg",
+  "g4": "leadguitar/g4.ogg",
+  "bb4": "leadguitar/bb4.ogg",
+  "db5": "leadguitar/db5.ogg",
+  "e5": "leadguitar/e5.ogg",
+  "g5": "leadguitar/g5.ogg",
+  "bb5": "leadguitar/bb5.ogg",
+  "db6": "leadguitar/db6.ogg",
+  "e6": "leadguitar/e6.ogg"
  },
  "manmachine": {
   "c2": "manmachine/c2.ogg",
@@ -395,6 +645,21 @@
   "e5": "manmachine/e5.ogg",
   "ab5": "manmachine/ab5.ogg",
   "c6": "manmachine/c6.ogg"
+ },
+ "marimba": {
+  "c2": "marimba/c2.ogg",
+  "e2": "marimba/e2.ogg",
+  "ab2": "marimba/ab2.ogg",
+  "c3": "marimba/c3.ogg",
+  "e3": "marimba/e3.ogg",
+  "ab3": "marimba/ab3.ogg",
+  "c4": "marimba/c4.ogg",
+  "e4": "marimba/e4.ogg",
+  "ab4": "marimba/ab4.ogg",
+  "c5": "marimba/c5.ogg",
+  "e5": "marimba/e5.ogg",
+  "ab5": "marimba/ab5.ogg",
+  "c6": "marimba/c6.ogg"
  },
  "mentasm": {
   "a2": "mentasm/a2.ogg",
@@ -441,6 +706,70 @@
   "eb3": "moog/eb3.ogg",
   "gb3": "moog/gb3.ogg"
  },
+ "munchkin": {
+  "a2": "munchkin/a2.ogg",
+  "c3": "munchkin/c3.ogg",
+  "eb3": "munchkin/eb3.ogg",
+  "gb3": "munchkin/gb3.ogg",
+  "a3": "munchkin/a3.ogg",
+  "c4": "munchkin/c4.ogg",
+  "eb4": "munchkin/eb4.ogg",
+  "gb4": "munchkin/gb4.ogg",
+  "a4": "munchkin/a4.ogg",
+  "c5": "munchkin/c5.ogg",
+  "eb5": "munchkin/eb5.ogg",
+  "gb5": "munchkin/gb5.ogg",
+  "a5": "munchkin/a5.ogg",
+  "c6": "munchkin/c6.ogg",
+  "eb6": "munchkin/eb6.ogg"
+ },
+ "musicbox": {
+  "c2": "musicbox/c2.ogg",
+  "e2": "musicbox/e2.ogg",
+  "ab2": "musicbox/ab2.ogg",
+  "c3": "musicbox/c3.ogg",
+  "e3": "musicbox/e3.ogg",
+  "ab3": "musicbox/ab3.ogg",
+  "c4": "musicbox/c4.ogg",
+  "e4": "musicbox/e4.ogg",
+  "ab4": "musicbox/ab4.ogg",
+  "c5": "musicbox/c5.ogg",
+  "e5": "musicbox/e5.ogg",
+  "ab5": "musicbox/ab5.ogg",
+  "c6": "musicbox/c6.ogg"
+ },
+ "ney": {
+  "a2": "ney/a2.ogg",
+  "c3": "ney/c3.ogg",
+  "eb3": "ney/eb3.ogg",
+  "gb3": "ney/gb3.ogg",
+  "a3": "ney/a3.ogg",
+  "c4": "ney/c4.ogg",
+  "eb4": "ney/eb4.ogg",
+  "gb4": "ney/gb4.ogg",
+  "a4": "ney/a4.ogg",
+  "c5": "ney/c5.ogg",
+  "eb5": "ney/eb5.ogg",
+  "gb5": "ney/gb5.ogg",
+  "a5": "ney/a5.ogg",
+  "c6": "ney/c6.ogg",
+  "eb6": "ney/eb6.ogg"
+ },
+ "nylonguitar": {
+  "c2": "nylonguitar/c2.ogg",
+  "e2": "nylonguitar/e2.ogg",
+  "ab2": "nylonguitar/ab2.ogg",
+  "c3": "nylonguitar/c3.ogg",
+  "e3": "nylonguitar/e3.ogg",
+  "ab3": "nylonguitar/ab3.ogg",
+  "c4": "nylonguitar/c4.ogg",
+  "e4": "nylonguitar/e4.ogg",
+  "ab4": "nylonguitar/ab4.ogg",
+  "c5": "nylonguitar/c5.ogg",
+  "e5": "nylonguitar/e5.ogg",
+  "ab5": "nylonguitar/ab5.ogg",
+  "c6": "nylonguitar/c6.ogg"
+ },
  "oberheim": {
   "c2": "oberheim/c2.ogg",
   "e2": "oberheim/e2.ogg",
@@ -471,6 +800,23 @@
   "ab5": "orchhit/ab5.ogg",
   "c6": "orchhit/c6.ogg"
  },
+ "pipeorgan": {
+  "a2": "pipeorgan/a2.ogg",
+  "c3": "pipeorgan/c3.ogg",
+  "eb3": "pipeorgan/eb3.ogg",
+  "gb3": "pipeorgan/gb3.ogg",
+  "a3": "pipeorgan/a3.ogg",
+  "c4": "pipeorgan/c4.ogg",
+  "eb4": "pipeorgan/eb4.ogg",
+  "gb4": "pipeorgan/gb4.ogg",
+  "a4": "pipeorgan/a4.ogg",
+  "c5": "pipeorgan/c5.ogg",
+  "eb5": "pipeorgan/eb5.ogg",
+  "gb5": "pipeorgan/gb5.ogg",
+  "a5": "pipeorgan/a5.ogg",
+  "c6": "pipeorgan/c6.ogg",
+  "eb6": "pipeorgan/eb6.ogg"
+ },
  "polymoog": {
   "c2": "polymoog/c2.ogg",
   "e2": "polymoog/e2.ogg",
@@ -485,6 +831,20 @@
   "e5": "polymoog/e5.ogg",
   "ab5": "polymoog/ab5.ogg",
   "c6": "polymoog/c6.ogg"
+ },
+ "powerchord": {
+  "c2": "powerchord/c2.ogg",
+  "eb2": "powerchord/eb2.ogg",
+  "gb2": "powerchord/gb2.ogg",
+  "a2": "powerchord/a2.ogg",
+  "c3": "powerchord/c3.ogg",
+  "eb3": "powerchord/eb3.ogg",
+  "gb3": "powerchord/gb3.ogg",
+  "a3": "powerchord/a3.ogg",
+  "c4": "powerchord/c4.ogg",
+  "eb4": "powerchord/eb4.ogg",
+  "gb4": "powerchord/gb4.ogg",
+  "a4": "powerchord/a4.ogg"
  },
  "prophet": {
   "c2": "prophet/c2.ogg",
@@ -550,8 +910,40 @@
   "c6": "retro/c6.ogg",
   "eb6": "retro/eb6.ogg"
  },
+ "robot": {
+  "a2": "robot/a2.ogg",
+  "c3": "robot/c3.ogg",
+  "eb3": "robot/eb3.ogg",
+  "gb3": "robot/gb3.ogg",
+  "a3": "robot/a3.ogg",
+  "c4": "robot/c4.ogg",
+  "eb4": "robot/eb4.ogg",
+  "gb4": "robot/gb4.ogg",
+  "a4": "robot/a4.ogg",
+  "c5": "robot/c5.ogg",
+  "eb5": "robot/eb5.ogg",
+  "gb5": "robot/gb5.ogg",
+  "a5": "robot/a5.ogg",
+  "c6": "robot/c6.ogg",
+  "eb6": "robot/eb6.ogg"
+ },
  "roomkick": {
   "g1": "roomkick/g1.ogg"
+ },
+ "santoor": {
+  "c2": "santoor/c2.ogg",
+  "e2": "santoor/e2.ogg",
+  "ab2": "santoor/ab2.ogg",
+  "c3": "santoor/c3.ogg",
+  "e3": "santoor/e3.ogg",
+  "ab3": "santoor/ab3.ogg",
+  "c4": "santoor/c4.ogg",
+  "e4": "santoor/e4.ogg",
+  "ab4": "santoor/ab4.ogg",
+  "c5": "santoor/c5.ogg",
+  "e5": "santoor/e5.ogg",
+  "ab5": "santoor/ab5.ogg",
+  "c6": "santoor/c6.ogg"
  },
  "saws96": {
   "a2": "saws96/a2.ogg",
@@ -692,6 +1084,23 @@
   "c6": "syncs/c6.ogg",
   "eb6": "syncs/eb6.ogg"
  },
+ "tenorsax": {
+  "a2": "tenorsax/a2.ogg",
+  "c3": "tenorsax/c3.ogg",
+  "eb3": "tenorsax/eb3.ogg",
+  "gb3": "tenorsax/gb3.ogg",
+  "a3": "tenorsax/a3.ogg",
+  "c4": "tenorsax/c4.ogg",
+  "eb4": "tenorsax/eb4.ogg",
+  "gb4": "tenorsax/gb4.ogg",
+  "a4": "tenorsax/a4.ogg",
+  "c5": "tenorsax/c5.ogg",
+  "eb5": "tenorsax/eb5.ogg",
+  "gb5": "tenorsax/gb5.ogg",
+  "a5": "tenorsax/a5.ogg",
+  "c6": "tenorsax/c6.ogg",
+  "eb6": "tenorsax/eb6.ogg"
+ },
  "trancekick": {
   "f1": "trancekick/f1.ogg"
  },
@@ -712,8 +1121,57 @@
   "c6": "tropics/c6.ogg",
   "eb6": "tropics/eb6.ogg"
  },
+ "trumpet": {
+  "a2": "trumpet/a2.ogg",
+  "c3": "trumpet/c3.ogg",
+  "eb3": "trumpet/eb3.ogg",
+  "gb3": "trumpet/gb3.ogg",
+  "a3": "trumpet/a3.ogg",
+  "c4": "trumpet/c4.ogg",
+  "eb4": "trumpet/eb4.ogg",
+  "gb4": "trumpet/gb4.ogg",
+  "a4": "trumpet/a4.ogg",
+  "c5": "trumpet/c5.ogg",
+  "eb5": "trumpet/eb5.ogg",
+  "gb5": "trumpet/gb5.ogg",
+  "a5": "trumpet/a5.ogg",
+  "c6": "trumpet/c6.ogg",
+  "eb6": "trumpet/eb6.ogg"
+ },
+ "vibes": {
+  "c2": "vibes/c2.ogg",
+  "e2": "vibes/e2.ogg",
+  "ab2": "vibes/ab2.ogg",
+  "c3": "vibes/c3.ogg",
+  "e3": "vibes/e3.ogg",
+  "ab3": "vibes/ab3.ogg",
+  "c4": "vibes/c4.ogg",
+  "e4": "vibes/e4.ogg",
+  "ab4": "vibes/ab4.ogg",
+  "c5": "vibes/c5.ogg",
+  "e5": "vibes/e5.ogg",
+  "ab5": "vibes/ab5.ogg",
+  "c6": "vibes/c6.ogg"
+ },
  "vinylkick": {
   "e1": "vinylkick/e1.ogg"
+ },
+ "violin": {
+  "a2": "violin/a2.ogg",
+  "c3": "violin/c3.ogg",
+  "eb3": "violin/eb3.ogg",
+  "gb3": "violin/gb3.ogg",
+  "a3": "violin/a3.ogg",
+  "c4": "violin/c4.ogg",
+  "eb4": "violin/eb4.ogg",
+  "gb4": "violin/gb4.ogg",
+  "a4": "violin/a4.ogg",
+  "c5": "violin/c5.ogg",
+  "eb5": "violin/eb5.ogg",
+  "gb5": "violin/gb5.ogg",
+  "a5": "violin/a5.ogg",
+  "c6": "violin/c6.ogg",
+  "eb6": "violin/eb6.ogg"
  },
  "viva": {
   "c2": "viva/c2.ogg",

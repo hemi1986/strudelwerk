@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { agent } from '../agent/link'
 import { player } from '../engine/player'
-import { HitFinder } from './beat'
+import { DrumEar, HitFinder, newestHit } from './beat'
 import { useFrame } from './useFrame'
 
 const MOVES = ['bounce', 'lean', 'bang', 'spin'] as const
@@ -26,7 +26,7 @@ export function Dancer() {
   const [leash, show] = useState(agent.leash)
   const pull = (to: number) => show((agent.leash = Math.max(0, Math.min(1, to))))
   const done = () => agent.tell('Leine changed')
-  const s = useRef({ kick: new HitFinder(), clap: new HitFinder(), hits: 0, hitAt: -9, clapAt: -9, bass: 0, hats: 0, before: 0, note: 0 })
+  const s = useRef({ kick: new DrumEar(), clap: new HitFinder(), hits: 0, hitAt: -9, clapAt: -9, bass: 0, hats: 0, before: 0 })
 
   useFrame(() => {
     const svg = root.current
@@ -40,14 +40,7 @@ export function Dancer() {
     const section = awake ? player.conductor.section : ''
     const beat = awake ? 60 / player.bpm : 0.5
     if (awake) {
-      const level = player.master.thump('kick')
-      const heard = d.kick.hear(level, now)
-      // Single kicks say exactly when they hit. Inside a loop only listening helps.
-      const singles = player.notes.filter((n) => n.layer === 'kick' && !n.slice && n.from <= player.time && player.time - n.from < 0.5)
-      const newest = Math.max(0, ...singles.map((n) => n.from))
-      const struck = newest > d.note + 0.03 && level > 0.01
-      if (struck || newest < d.note - 0.03) d.note = newest || d.note
-      if (singles.length ? struck : heard) {
+      if (d.kick.hear(player.master.thump('kick'), newestHit(player.notes, 'kick', player.time), now)) {
         d.hits++
         d.hitAt = now
       }
