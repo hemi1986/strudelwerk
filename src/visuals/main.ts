@@ -1,6 +1,7 @@
-import { Director, paletteOf, PICTURES } from './director'
+import { Director, paletteOf, PICTURES, VOYAGE } from './director'
 import { Screen } from './screen'
 import { CHANNEL, Senses, type Frame } from './signal'
+import { Voyage } from './voyage'
 
 const canvas = document.querySelector('canvas')!
 const hint = document.querySelector('p')!
@@ -26,7 +27,7 @@ function ask(now: number) {
 }
 
 let shown = -Infinity
-const KEYS = 'Click for full screen. Arrow keys change the picture, C shows the code, space lets it choose again.'
+const KEYS = 'Click for full screen. Arrow keys change the picture, P shows the planets, C shows the code, space lets it choose again.'
 function say(now: number) {
   const missing = now - app.heard > 3000 && now > 3000
   const moved = now - shown < 3000
@@ -46,7 +47,8 @@ function run() {
   const screen = new Screen(canvas)
   const senses = new Senses(calm)
   const director = new Director()
-  if (import.meta.env.DEV) Object.assign(window, { visuals: { app, senses, director, screen } })
+  const voyage = new Voyage()
+  if (import.meta.env.DEV) Object.assign(window, { visuals: { app, senses, director, screen, voyage } })
 
   addEventListener('pointermove', () => (shown = performance.now()))
   addEventListener('click', () => fullScreen().catch(console.warn))
@@ -55,6 +57,7 @@ function run() {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
     if (step) director.choose(director.picture + step) && screen.change()
     else if (/^\d$/.test(e.key)) director.choose((Number(e.key) + PICTURES.length - 1) % PICTURES.length) && screen.change()
+    else if (e.key === 'p') director.choose(VOYAGE) && screen.change()
     else if (e.key === ' ') director.letGo()
     else if (e.key === 'c') director.toggleWords()
     else if (e.key === 'f') fullScreen().catch(console.warn)
@@ -73,8 +76,9 @@ function run() {
     ask(now)
     const frame = now - app.heard < 1500 ? app.frame : null
     senses.feel(frame, now / 1000, Math.min(passed, 0.1))
+    voyage.follow(frame, senses, Math.min(passed, 0.1))
     if (director.follow(frame)) screen.change()
-    screen.draw(frame, senses, { picture: director.picture, mirror: director.mirror, words: director.words, palette: paletteOf(frame?.running ? frame.title : '') }, now / 1000, passed)
+    screen.draw(frame, senses, voyage, { picture: director.picture, mirror: director.mirror, words: director.words, palette: paletteOf(frame?.running ? frame.title : '') }, now / 1000, passed)
     say(now)
     requestAnimationFrame(tick)
   })

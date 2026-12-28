@@ -12,9 +12,11 @@ export const PICTURES = [
   { name: 'crowd', calm: false, wild: true, mirrors: [0] },
   { name: 'smoke', calm: true, wild: false, mirrors: [0, 1, 2, 3] },
   { name: 'lasers', calm: false, wild: true, mirrors: [0, 0, 2] },
+  { name: 'planets', calm: true, wild: true, mirrors: [0] },
 ] as const
 
 const IDLE = PICTURES.findIndex((p) => p.name === 'smoke')
+export const VOYAGE = PICTURES.findIndex((p) => p.name === 'planets')
 
 /** Decides what is on the screen: a new picture with every new part of the track, and before one gets boring. */
 export class Director {
@@ -30,6 +32,7 @@ export class Director {
   private section = ''
   private title = ''
   private since = 0
+  private planet = -1
   private seen: number[] = []
 
   constructor(private random = Math.random) {}
@@ -38,6 +41,7 @@ export class Director {
   follow(frame: Frame | null): boolean {
     if (!frame?.running) {
       this.section = this.title = ''
+      this.planet = -1
       if (!this.wordsHeld) this.words = false
       return !this.held && this.show(IDLE, 0)
     }
@@ -50,10 +54,14 @@ export class Director {
     if (!due) return false
     this.section = section
     this.title = title
+    const travels = this.planet >= 0 && frame.place.planet !== this.planet
+    this.planet = frame.place.planet
     this.since = Math.floor(position)
     // Every other time, so that the pictures also have the stage to themselves.
     if (!this.wordsHeld) this.words = !this.words
     if (this.held) return false
+    // Another genre: that flight is worth seeing.
+    if (travels) return this.show(VOYAGE, 0)
     const calm = section === 'break' || section === 'intro' || section === 'outro'
     const fits = PICTURES.flatMap((p, i) => (calm ? p.calm : wild ? p.wild : true) && !this.seen.includes(i) && i !== this.picture ? [i] : [])
     const picture = this.pick(fits)

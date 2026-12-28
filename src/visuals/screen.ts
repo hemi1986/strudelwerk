@@ -3,6 +3,7 @@ import { PICTURES } from './director'
 import { CORNERS, LENS, SHADERS } from './shaders'
 import { fit, type Row } from './page'
 import { BANDS, WAVE, type Frame, type Senses, type Voiced } from './signal'
+import type { Voyage } from './voyage'
 
 const ROWS = 256
 const PAGE = 1024
@@ -16,8 +17,8 @@ interface Program {
   use: () => void
   set: (name: string, ...v: number[]) => void
   whole: (name: string, v: number) => void
-  block: (v: number[]) => void
-  palette: (v: number[]) => void
+  fours: (name: string, v: number[]) => void
+  matrix: (name: string, v: number[]) => void
 }
 
 /** Draws everything with WebGL. A picture always sees the one before it, that is where the trails come from. */
@@ -84,8 +85,8 @@ export class Screen {
       use: () => gl.useProgram(program),
       set: (name, ...v) => (v.length === 1 ? gl.uniform1f(at(name), v[0]) : gl.uniform2f(at(name), v[0], v[1])),
       whole: (name, v) => gl.uniform1i(at(name), v),
-      block: (v) => gl.uniform4fv(at('block'), v),
-      palette: (v) => gl.uniformMatrix3fv(at('palette'), false, v),
+      fours: (name, v) => gl.uniform4fv(at(name), v),
+      matrix: (name, v) => gl.uniformMatrix3fv(at(name), false, v),
     }
   }
 
@@ -220,7 +221,7 @@ export class Screen {
     this.pace = { time: 0, frames: 0 }
   }
 
-  draw(frame: Frame | null, senses: Senses, look: { picture: number; mirror: number; words: boolean; palette: number[][] }, time: number, passed: number) {
+  draw(frame: Frame | null, senses: Senses, voyage: Voyage, look: { picture: number; mirror: number; words: boolean; palette: number[][] }, time: number, passed: number) {
     const { gl, canvas } = this
     if (gl.isContextLost()) return
     this.watch(look.picture, passed)
@@ -262,9 +263,15 @@ export class Screen {
     program.set('melt', this.melt)
     program.set('row', (this.row + 0.5) / ROWS)
     program.set('words', this.words)
-    program.block(this.block)
+    program.fours('block', this.block)
     program.whole('mirror', look.mirror)
-    program.palette(this.palette)
+    program.matrix('palette', this.palette)
+    if (PICTURES[look.picture].name === 'planets') {
+      program.fours('eye', [...voyage.eye, voyage.speed])
+      program.fours('path', voyage.tail())
+      program.matrix('camera', voyage.camera.flat())
+      program.whole('here', voyage.here.planet)
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     gl.activeTexture(gl.TEXTURE0)

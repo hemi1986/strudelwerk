@@ -1,12 +1,14 @@
 import { expect, test } from 'vitest'
 import { DrumEar, newestHit } from '../src/ui/beat'
-import { Director, PICTURES } from '../src/visuals/director'
+import { GENRES } from '../src/engine/types'
+import { Director, PICTURES, VOYAGE } from '../src/visuals/director'
 import { fit, layOut } from '../src/visuals/page'
 import { SHADERS } from '../src/visuals/shaders'
 import { Senses, type Frame } from '../src/visuals/signal'
+import { placeOf, PLANETS, Voyage } from '../src/visuals/voyage'
 
 const frame = (over: Partial<Frame> = {}): Frame => ({
-  page: 'a', running: true, position: 0, bpm: 130, section: 'groove', title: 'One', code: [], charge: 0,
+  page: 'a', running: true, position: 0, bpm: 130, section: 'groove', title: 'One', place: { planet: 0, second: 0 }, next: null, left: 64, code: [], charge: 0,
   levels: { kick: 0, bass: 0, lead: 0, hats: 0, perc: 0, atmos: 0 }, hits: { kick: 0, perc: 0 }, spectrum: new Uint8Array(128), wave: new Uint8Array(512), ...over,
 })
 
@@ -110,4 +112,50 @@ test('the code comes and goes by itself until the human decides', () => {
   director.letGo()
   director.follow(frame({ position: 80 }))
   expect(director.words).toBe(false)
+})
+
+const planet = (name: string) => PLANETS.findIndex((p) => p.name === name)
+
+test('every style finds its planet', () => {
+  for (const genre of GENRES) expect(placeOf({ genre, style: 'whatever', bpm: 130 }).planet).toBe(planet(genre))
+  const styled = (style: string, bpm = 130) => placeOf({ genre: null, style, bpm })
+  expect(styled('hard techno')).toEqual({ planet: planet('hardtechno'), second: planet('hardtechno') })
+  expect(styled('Acid House')).toEqual({ planet: planet('house'), second: planet('acid') })
+  expect(styled('hard dance shuffle').planet).toBe(planet('hardstyle'))
+  expect(styled('drum & bass').planet).toBe(planet('jungle'))
+  expect(styled('klezmer', 81).planet).toBe(planet('ambient'))
+})
+
+test('another genre brings the planets on, unless a picture is held', () => {
+  const director = new Director()
+  director.follow(frame())
+  director.follow(frame({ title: 'Two', position: 8, place: { planet: 3, second: 3 } }))
+  expect(director.picture).toBe(VOYAGE)
+  director.choose(0)
+  director.follow(frame({ title: 'Three', position: 16 }))
+  expect(director.picture).toBe(0)
+})
+
+test('the comet flies to every other planet without jumps and never through one', () => {
+  const voyage = new Voyage()
+  let flow = 0
+  const fly = (over: Partial<Frame>, seconds: number) => {
+    for (let i = 0; i < seconds * 60; i++) {
+      const before = voyage.at
+      voyage.follow(frame(over), { flow: (flow += 0.8 / 60) }, 1 / 60)
+      if (flow > 0.1) expect(Math.hypot(...voyage.at.map((v, k) => v - before[k]))).toBeLessThan(0.5)
+      for (const { at, radius } of PLANETS)
+        for (const who of [voyage.at, voyage.eye]) expect(Math.hypot(...who.map((v, k) => v - at[k]))).toBeGreaterThan(radius * 1.05)
+      expect(voyage.tail().every(Number.isFinite)).toBe(true)
+    }
+  }
+  const distance = (i: number) => Math.hypot(...voyage.at.map((v, k) => v - PLANETS[i].at[k]))
+  fly({}, 1)
+  for (const i of [5, 15, 2, 8, 0]) {
+    fly({ place: { planet: i, second: i } }, 16)
+    expect(distance(i)).toBeLessThan(PLANETS[i].radius * 2.3)
+  }
+  const before = distance(9)
+  fly({ next: { planet: 9, second: 9 }, left: 8 }, 12)
+  expect(distance(9)).toBeLessThan(before)
 })
