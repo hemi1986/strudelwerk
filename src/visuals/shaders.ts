@@ -1,6 +1,8 @@
 // The pictures, one fragment shader each. They only see the uniforms in COMMON.
 // Loud moments move and bend things. They hardly get brighter: a dark room full of people is no place for strobes.
 
+import { MAP } from './voyage'
+
 export const CORNERS = `#version 300 es
 void main() { gl_Position = vec4(vec2(gl_VertexID % 2, gl_VertexID / 2) * 4. - 1., 0, 1); }`
 
@@ -330,8 +332,125 @@ vec3 draw(vec2 p) {
   return c + ink(r * .3) * smoothstep(.07, 0., ring) * .3 * kick * haze;
 }`)
 
+const planets = picture(`
+${MAP}
+/** Where the camera is and how fast the comet flies. */
+uniform vec4 eye;
+/** The comet and its tail: place on the screen, distance, age. */
+uniform vec4 path[TAIL];
+uniform mat3 camera;
+uniform int here;
+vec4 trail() { return vec4(.002 + .03 * eye.w, .0, .3 + .5 * eye.w, .0); }
+vec3 sky(vec3 ray) {
+  vec3 a = abs(ray);
+  vec2 q = a.x > a.y && a.x > a.z ? ray.yz / ray.x : a.y > a.z ? ray.xz / ray.y : ray.xy / ray.z;
+  float face = a.x > a.y && a.x > a.z ? 1. : a.y > a.z ? 2. : 3.;
+  vec3 c = vec3(0);
+  for (int i = 0; i < 2; i++) {
+    vec2 g = q * (22. + 26. * float(i)) + face * 31., id = floor(g), f = fract(g) - .5;
+    float h = hash(id + 7.);
+    vec2 off = (vec2(hash(id + 3.), hash(id + 5.)) - .5) * .7;
+    float blink = .6 + 1.2 * hats * step(.5, hash(id + floor(time * 8.)));
+    c += mix(vec3(1), ink(h * 9.), .5) * step(.72, h) * smoothstep(.09, .0, length(f - off)) * (h - .6) * 2.2 * blink;
+  }
+  float cloud = fbm(ray.xy * 2.2 + ray.z * 1.3 + 4.);
+  c += ink(.66 + cloud * .3) * cloud * cloud * cloud * (.16 + .2 * atmos);
+  return c;
+}
+/** The ground of planet i, straight out from its middle at n. */
+vec3 ground(int i, vec3 n, float mine) {
+  float around = atan(n.z, n.x) / TAU + .5;
+  float loud = pitch(abs(n.y) * .9, 0.) * mine;
+  vec2 flat_ = vec2(n.x + n.z * 1.7, n.y * 1.5 - n.z * .4);
+  int kind = int(KIND[i].x);
+  if (kind == 0) {
+    float v = fbm(vec2(flat_.x * .7, n.y * 7. + float(i)) + .5 * noise(flat_ * 3.));
+    return mix(DARK[i], BRIGHT[i], smoothstep(.25, .7, v + .25 * sin(n.y * 13.))) * (.8 + 1.4 * loud);
+  }
+  if (kind == 1) {
+    float v = fbm(flat_ * 3. + float(i) * 4.), pits = smoothstep(.62, .75, noise(flat_ * 5. + 9.));
+    vec3 c = mix(DARK[i], BRIGHT[i], v * v * 1.6) * (1. - .7 * pits);
+    return c + ink(n.y * .4) * smoothstep(.05, .0, abs(fract(n.y * 6.) - .5)) * loud * 1.8;
+  }
+  if (kind == 2) {
+    float v = fbm(flat_ * 2.6 + float(i) * 3.), crack = pow(1. - abs(2. * v - 1.), 9.);
+    return DARK[i] * (.4 + v) + BRIGHT[i] * crack * (.9 + mine * (2. * bass + 1.5 * kick));
+  }
+  vec2 cells = kind == 3 ? vec2(28, 11) : vec2(44, 20);
+  vec2 g = vec2(around, asin(clamp(n.y, -1., 1.)) / PI + .5) * cells, id = floor(g), f = abs(fract(g) - .5);
+  float h = hash(id + float(i)), gap = smoothstep(.5, .4, max(f.x, f.y));
+  if (kind == 3) return mix(DARK[i], BRIGHT[i], step(.5, h)) * gap * (.35 + step(.8, h) + 2. * loud * step(.3, h));
+  if (kind == 4) {
+    float glint = pow(hash(id + floor(time * 3. + h * 5.)), 10.);
+    return gap * (mix(DARK[i], BRIGHT[i], h) * .6 + BRIGHT[i] * glint * (1.5 + 3. * hats * mine));
+  }
+  vec2 w = flat_ * 1.6 + 1.4 * vec2(fbm(flat_ * 1.4 + time * .06), fbm(flat_ * 1.4 - time * .05 + 5.));
+  float v = fract(fbm(w) * 4. + time * .05);
+  return mix(DARK[i], BRIGHT[i], smoothstep(.0, .5, v) * smoothstep(1., .6, v)) * (.8 + 1.5 * loud);
+}
+vec3 draw(vec2 p) {
+  vec3 ray = normalize(camera * vec3(p, LENS_LENGTH));
+  vec3 c = sky(ray), sun = normalize(vec3(.55, .6, -.5));
+  float near = 1e5, edge = 0., pixel = 2.4 / size.y;
+  int hit = -1;
+  for (int i = 0; i < PLANETS; i++) {
+    vec3 o = PLACE[i].xyz - eye.xyz;
+    float mine = i == here ? 1. : 0., r = PLACE[i].w * (1. + .07 * kick * mine), b = dot(o, ray);
+    if (b < 0.) continue;
+    float off = sqrt(max(dot(o, o) - b * b, 0.));
+    c += mix(BRIGHT[i], ink(.1), .3 * mine) * exp(-max(off - r, 0.) / r * 5.) * smoothstep(0., r * 2., b) * (.16 + mine * (.12 + .4 * bass));
+    // Every kick sends a wave into space.
+    c += ink(.3) * mine * kick * kick * smoothstep(.07, 0., abs(off / r - 1. - (1. - kick) * 1.7)) * .5;
+    if (off < r) {
+      float t = b - sqrt(r * r - off * off);
+      if (t < near) { near = t; hit = i; edge = smoothstep(r, r - pixel * b, off); }
+    }
+  }
+  if (hit >= 0) {
+    float mine = hit == here ? 1. : 0.;
+    vec3 n = normalize(eye.xyz + ray * near - PLACE[hit].xyz), m = n;
+    m.xz *= turn(time * .07 + float(hit)); m.xy *= turn(.35);
+    float light = max(dot(n, sun), 0.) * 1.1 + .07 + .12 * mine, rim = pow(1. - max(-dot(n, ray), 0.), 3.);
+    vec3 own = ground(hit, m, mine);
+    // Lava, pixels and the planet that plays shine by themselves.
+    own *= light + (int(KIND[hit].x) == 2 || int(KIND[hit].x) == 3 ? .45 : 0.) + .25 * mine * energy;
+    c = mix(c, own + BRIGHT[hit] * rim * (.35 + .5 * mine * lead), edge);
+  }
+  for (int i = 0; i < PLANETS; i++) {
+    if (KIND[i].y < .5) continue;
+    vec3 o = PLACE[i].xyz - eye.xyz, up = normalize(vec3(.35 * sin(float(i)), 1, .4));
+    float t = dot(o, up) / dot(ray, up);
+    if (t < 0. || t > near) continue;
+    float far = length(ray * t - o) / PLACE[i].w;
+    float band = smoothstep(1.4, 1.45, far) * smoothstep(2.05, 1.95, far);
+    if (band <= 0.) continue;
+    float x = (far - 1.4) / .65, loud = i == here ? pitch(x, 0.) : .25;
+    float grain = .35 + .65 * noise(vec2(far * 38., float(i)));
+    c = mix(c, mix(BRIGHT[i], DARK[i], x * .6) * grain * (.35 + 1.5 * loud), band * grain * .8);
+  }
+  // The tail is only as bright as its brightest piece, so its joints do not show.
+  float glow = 0., old = 0.;
+  for (int i = 0; i < TAIL - 1; i++) {
+    vec4 a = path[i], b = path[i + 1];
+    if (b.w > 1.) break;
+    vec2 along = b.xy - a.xy;
+    float h = clamp(dot(p - a.xy, along) / max(dot(along, along), 1e-7), 0., 1.);
+    vec4 q = mix(a, b, h);
+    if (q.z > near) continue;
+    float wide = (.05 + .16 * q.w + .12 * abs(sound(q.w * .9 + .05)) * lead) * (1. - q.w * .5);
+    float g = exp(-length(p - q.xy) * q.z / LENS_LENGTH / wide) * pow(1. - q.w, 1.6);
+    if (g > glow) { glow = g; old = q.w; }
+  }
+  c += mix(vec3(1), ink(old * .6 + time * .02), smoothstep(0., .25, old)) * glow * (.9 + .7 * energy);
+  if (path[0].w < 1. && path[0].z < near) {
+    float d = length(p - path[0].xy) * path[0].z / LENS_LENGTH;
+    c += vec3(1) * smoothstep(.13 + .05 * kick, .05, d) * 1.5 + ink(.05) * (.025 + .03 * kick + .06 * drop) / (d * d + .03) * .8;
+  }
+  return c;
+}`)
+
 /** In the order of PICTURES. */
-export const SHADERS = [tunnel, mandala, bodies, ridges, cathedral, scope, code, crowd, smoke, lasers]
+export const SHADERS = [tunnel, mandala, bodies, ridges, cathedral, scope, code, crowd, smoke, lasers, planets]
 
 /** Glow, lens errors with the kick, film. */
 export const LENS = `#version 300 es

@@ -1,8 +1,10 @@
 import { player } from '../engine/player'
 import { HIT } from '../engine/genres'
+import type { Track } from '../engine/track'
 import { LAYERS } from '../engine/types'
 import { newestHit } from '../ui/beat'
 import { BANDS, CHANNEL, VOICES, WAVE, type Frame } from './signal'
+import { placeOf, type Place } from './voyage'
 
 const page = Math.random().toString(36)
 const bins = new Uint8Array(1024)
@@ -15,13 +17,14 @@ function loudAt(bin: number) {
 }
 
 /** The conductor plans a moment ahead. The picture must not change before the music does. */
-let part = { section: '', title: '' }
+let part = { section: '', title: '', place: { planet: 0, second: 0 } as Place }
 let coming: { section: string; title: string; from: number } | null = null
-function partAt(position: number, section: string, title: string) {
+function partAt(position: number, section: string, track: Track) {
+  const { title } = track
   if (section === part.section && title === part.title) coming = null
   else if (coming?.section !== section || coming.title !== title) coming = { section, title, from: Math.round(position) }
   // A long wait means that the set started over.
-  if (coming && (position >= coming.from || coming.from - position > 1)) part = { section, title }
+  if (coming && (position >= coming.from || coming.from - position > 1)) part = { section, title, place: placeOf(track) }
   return part
 }
 
@@ -40,7 +43,9 @@ function look(): Partial<Frame> {
     running: true,
     position,
     bpm: player.bpm,
-    ...partAt(position, conductor.section, conductor.track.title),
+    ...partAt(position, conductor.section, conductor.track),
+    next: player.queue[0] ? placeOf(player.queue[0]) : null,
+    left: conductor.left,
     code: LAYERS.flatMap((layer) => {
       const code = timeline.at(layer, bar)?.code
       if (!code || code === HIT) return []

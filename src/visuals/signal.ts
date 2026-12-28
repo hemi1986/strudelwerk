@@ -1,5 +1,6 @@
 import type { LayerName, Voice } from '../engine/types'
 import { DrumEar } from '../ui/beat'
+import type { Place } from './voyage'
 
 /** The screen asks here, every open app answers. */
 export const CHANNEL = 'strudelwerk-visuals'
@@ -24,6 +25,11 @@ export interface Frame {
   bpm: number
   section: string
   title: string
+  /** The planet of the genre that plays, and of the track after this one if the DJ has sent it. */
+  place: Place
+  next: Place | null
+  /** Bars until this track ends. */
+  left: number
   /** The code that is playing. */
   code: Voiced[]
   /** The hand winding up a drop, 0 to 1. */
