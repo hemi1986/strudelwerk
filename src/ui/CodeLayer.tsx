@@ -7,12 +7,10 @@ interface Props {
   player: Player
   layer: LayerName
   code: string | null
-  /** The pad only grabs focused layers. */
-  focused: boolean
 }
 
 /** One layer's running code. Characters light up while the notes they produced sound. */
-export const CodeLayer = memo(function CodeLayer({ player, layer, code, focused }: Props) {
+export const CodeLayer = memo(function CodeLayer({ player, layer, code }: Props) {
   const pre = useRef<HTMLPreElement>(null)
   const lit = useRef(new Set<number>())
 
@@ -32,9 +30,7 @@ export const CodeLayer = memo(function CodeLayer({ player, layer, code, focused 
 
   return (
     <section className={`layer ${code ? '' : 'mute'}`} data-layer={layer}>
-      <button aria-pressed={focused} title="Pad only grabs this layer" onClick={() => player.toggleFocus(layer)} disabled={!player.master}>
-        {layer}
-      </button>
+      <b>{layer}</b>
       <pre ref={pre} key={code}>
         {code ? [...code].map((c, i) => <span key={i}>{c}</span>) : '// –'}
       </pre>

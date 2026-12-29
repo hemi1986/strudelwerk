@@ -31,7 +31,7 @@ export function App() {
   // Re-render only when something visible changed, not 60 times a second.
   useFrame(() => {
     const { running, conductor, position, focus } = player
-    redraw([running, Math.floor(position * 4), conductor?.target, conductor?.dropBar, focus.size, agent.thought, agent.present, agent.name, clock(agent.quiet), agent.wish?.text, agent.wish?.heard, conductor?.track.title, conductor?.sceneIndex, player.queue.length].join())
+    redraw([running, Math.floor(position * 4), conductor?.target, conductor?.dropBar, [...focus].join('+'), agent.thought, agent.present, agent.name, clock(agent.quiet), agent.wish?.text, agent.wish?.heard, conductor?.track.title, conductor?.sceneIndex, player.queue.length].join())
   })
 
   const load = async () => {
@@ -83,7 +83,7 @@ export function App() {
     return () => removeEventListener('keydown', onKey)
   }, [])
 
-  const { running, conductor, timeline, focus } = player
+  const { running, conductor, timeline } = player
   const track = running ? conductor.track : null
   const position = player.position
   const { wish: called } = agent
@@ -94,7 +94,7 @@ export function App() {
   const shown = (l: LayerName) => {
     if (!track) return false
     const code = timeline.at(l, bar)?.code
-    return Boolean(code && code !== HIT) || focus.has(l) || l === 'lead' || (l !== 'fx' && track.scenes.some((s) => s.layers[l]))
+    return Boolean(code && code !== HIT) || l === 'lead' || (l !== 'fx' && track.scenes.some((s) => s.layers[l]))
   }
 
   return (
@@ -176,7 +176,6 @@ export function App() {
               player={player}
               layer={l}
               code={running ? (timeline.at(l, bar)?.code ?? null) : null}
-              focused={focus.has(l)}
             />
             {l === 'lead' && <Tune />}
             </Fragment>

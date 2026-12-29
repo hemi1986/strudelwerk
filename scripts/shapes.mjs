@@ -54,6 +54,7 @@ await turn('level off', { level: -1 })
 await turn('level up', { level: 1 })
 // By hand: pull the skin out at the top, push it in at the side, then double click.
 await turn('at rest', {})
+await page.evaluate(() => player.focus.has('lead') || player.toggleFocus('lead'))
 const body = page.getByRole('group', { name: 'Body of lead' })
 await body.scrollIntoViewIfNeeded()
 const box = await body.boundingBox()

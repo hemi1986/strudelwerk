@@ -13,6 +13,7 @@ export function Pad({ sectors }: { sectors: Sector[] }) {
   const hand = useRef<[number, number]>([0, 0])
   const wasPending = useRef(false)
   const [, tick] = useState(0)
+  const [, follow] = useState('')
 
   useEffect(() => {
     player.sectors = sectors
@@ -24,6 +25,7 @@ export function Pad({ sectors }: { sectors: Sector[] }) {
     const pending = player.conductor?.dropBar != null
     if (origin.current || pending || wasPending.current) tick((n) => n + 1)
     wasPending.current = pending
+    follow([...player.focus].join())
   })
 
   const move = (e: PointerEvent) => {

@@ -171,4 +171,10 @@ export function moved(shapes: Record<LayerName, Shape>) {
   return out
 }
 
+/** What a group of voices looks like as one: the middle of them all. */
+export function average(shapes: Shape[]): Shape {
+  const keys = Object.keys(NEUTRAL) as (keyof Shape)[]
+  return Object.fromEntries(keys.map((key) => [key, shapes.reduce((sum, s) => sum + s[key], 0) / shapes.length])) as unknown as Shape
+}
+
 export const limit = (key: keyof Shape, v: number) => clamp(v, key === 'echo' ? 0 : -1, 1)

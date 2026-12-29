@@ -59,8 +59,7 @@ nav .there { border-color: var(--acid); color: var(--acid); animation: blink .8s
 @keyframes blink { 50% { border-color: transparent; } }
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 28px; }
 .layer { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid #151a18; }
-.layer button { justify-self: start; align-self: start; border: 0; padding: 0 4px; margin-left: -4px; color: var(--acid); }
-.layer button[aria-pressed=true] { background: var(--hot); color: #000; }
+.layer b { font-weight: inherit; color: var(--acid); }
 .layer.mute { opacity: .35; }
 .layer pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; color: #8fa099; animation: arrive 1.2s; }
 .layer .on { background: var(--acid); color: #000; }
@@ -83,7 +82,7 @@ a2ui-react-pad, a2ui-react-board { display: block; }
 .pad.loaded .hint, .pad.armed .hint { color: var(--hot); }
 .sound { display: grid; gap: 4px; }
 .sound .hint { min-height: 0; }
-.voices { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.voices { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .voices button { display: grid; justify-items: center; padding: 4px 0; border-color: transparent; color: var(--dim); }
 .voices svg { width: 40px; height: 40px; }
 .voices path { fill: var(--acid); stroke: var(--dim); stroke-width: 5; }
