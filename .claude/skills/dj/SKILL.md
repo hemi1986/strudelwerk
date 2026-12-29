@@ -37,6 +37,13 @@ node server/dj.mjs track '{"style":"hypnotic","thought":"One loop, no way out.",
 | Wish sounds like | `style` |
 |---|---|
 | techno, minimal, dark | hypnotic, peak time |
+| melodic, dreamy techno | melodic techno |
+| house, warm, deep | deep house |
+| house for a party, groovy, funky bass | tech house |
+| African drums, percussion | afro house |
+| happy house, piano, 90s | piano house |
+| trance, big feelings | uplifting trance |
+| trance, slower and calmer | progressive trance |
 | fast and hard techno | schranz, hard rave |
 | acid | acid house, acid techno |
 | hardstyle, big melodies | euphoric, raw, reverse |
@@ -44,19 +51,31 @@ node server/dj.mjs track '{"style":"hypnotic","thought":"One loop, no way out.",
 | hardcore, gabber, rave | early rave, terror |
 | EBM, body music, new wave | body music, sequencer punk, command control, old school |
 | industrial | rhythmic noise, industrial rock |
-| 80s, pop, disco, electro | synthpop, electroclash |
+| 80s, pop, electro | synthpop, electroclash |
+| synthwave, retro, night drive | synthwave |
+| disco | nu disco, italo disco |
+| funk, soul | funk |
+| drum and bass | liquid (soft), neurofunk (hard) |
+| jungle, breakbeats | jungle |
+| garage, 2-step | uk garage |
+| dubstep, wobble | dubstep |
+| dub, deep and foggy | dub techno |
+| reggae, roots | roots dub |
+| hip hop, rap | boom bap |
+| lo-fi, chill, relaxed | lo-fi |
+| trip hop, slow and dark | trip hop |
 | games, 8 bit | platformer, boss fight |
 
-**Nothing in the table fits** (dub, house, trance, funk)? Two calls. Ask the record box, with a tempo that suits the style and words from the wish:
+**Nothing in the table fits** (metal, salsa, ambient)? Two calls. Ask the record box, with a tempo that suits the style and words from the wish:
 
 ```
-node server/dj.mjs loops '{"key":"a","bpm":122,"want":[{"as":"drums","words":"house straight kick"},{"as":"bass","words":"house"},{"as":"pad","words":"house"},{"as":"stab","words":"house"}]}'
+node server/dj.mjs loops '{"key":"a","bpm":130,"want":[{"as":"drums","words":"metal rock"},{"as":"bass","words":"metal"},{"as":"pad","words":"dark"},{"as":"stab","words":"metal guitar"}]}'
 ```
 
 Then copy the `play` code of each find unchanged into `parts`: drums to `kick`, bass to `bass`, pad to `chords`, stab to `hook`. Same key and bpm, a `title` of your own. The code is full of quotes, so write the arguments to the file `.cache/dj.json` and send that:
 
 ```
-{"style":"deep house","title":"Night Bus","key":"a","bpm":122,"start":"soon","thought":"Last stop: the floor.","parts":{"kick":"...","bass":"...","chords":"...","hook":"..."}}
+{"style":"metal","title":"Night Bus","key":"a","bpm":130,"start":"soon","thought":"Last stop: the pit.","parts":{"kick":"...","bass":"...","chords":"...","hook":"..."}}
 node server/dj.mjs track @.cache/dj.json
 ```
 
@@ -83,7 +102,7 @@ The next track differs from the last three in at least four of: key, tempo, tune
 
 A tune: one or two bars of idea, repeated over moving chords, with a turn at the end of 8 bars. Strong beats on chord notes, steps in between. Hold notes with `@3`: `note("<[f4@3 ab4@3 c5@2 bb4@3 ab4@3 g4@2] [...]>")`.
 
-**Our own styles** come with a composer: euphoric, raw, reverse, psy (hardstyle), early rave, terror (gabber), hypnotic, peak time (techno), schranz, hard rave (hardtechno), acid house, acid techno, sequencer punk, body music, command control, old school (ebm), rhythmic noise, industrial rock, synthpop, electroclash (electropop), platformer, boss fight (chiptune). `track` with only a `style` gives a finished track; a genre name picks one of its styles. If studio loops are installed (`sounds` finds `ebm1_bass`), these tracks are made of them and sound like records. `look` shows their key and tempo. Asking for another `key`, `mode` or `bpm` switches to synthesisers, so leave them out unless you replace the tonal parts too. Best results: your own track from the record box, below. For a neighbouring style (italo disco, big room), start from the closest one only if it really is close.
+**Our own styles** come with a composer: euphoric, raw, reverse, psy (hardstyle), early rave, terror (gabber), hypnotic, peak time, melodic techno (techno), schranz, hard rave (hardtechno), acid house, acid techno, sequencer punk, body music, command control, old school (ebm), rhythmic noise, industrial rock, synthpop, electroclash, synthwave (electropop), platformer, boss fight (chiptune), deep house, tech house, afro house, piano house (house), uplifting trance, progressive trance (trance), liquid, jungle, neurofunk (drum and bass), uk garage, dubstep (uk bass), dub techno, roots dub (dub), nu disco, italo disco, funk (disco), boom bap, lo-fi, trip hop (hiphop). `track` with only a `style` gives a finished track; a genre name picks one of its styles. If studio loops are installed (`sounds` finds `ebm1_bass`), these tracks are made of them and sound like records. `look` shows their key and tempo. Asking for another `key`, `mode` or `bpm` switches to synthesisers, so leave them out unless you replace the tonal parts too. Best results: your own track from the record box, below. House, trance, drum and bass, UK bass, dub, disco and hip hop have no studio loops yet, they play on recorded instruments. For a neighbouring style (big room, amapiano), start from the closest one only if it really is close.
 
 ## The record box: how a track of yours sounds like a record
 
@@ -203,6 +222,13 @@ People must recognise a genre within two bars. For the styles we know, what is n
 - **Industrial:** broken kick, one hard percussion line, machine noise in the breaks, big hall, `gb` and `b`.
 - **Hardstyle:** the kick is the bass. Either a short kick with reverse bass on the offbeat (`hardkick*4` with `.clip(.5)` and `revbass` in one `stack` on the kick layer) or a long raw kick alone (`hardkick:1`, `.clip(.96)`). Never let a long kick and a reverse bass overlap, it turns to mush. A big melody on top, breaks are melody only.
 - **Gabber:** kick and hoover, hardly anything else.
+- **House:** four on the floor, open hat between the kicks, sixteenths that lean back (`.swingBy(.15, 8)`), seventh chords off the beat. In tech house the bass is the tune, in afro house the drums.
+- **Trance:** the bass rolls between the kicks, everything breathes through one gate, a long break, one big tune.
+- **Drum and bass:** kick on one and on the "and" of three, snare on two and four, a long sub. Jungle: `s("brk").splice(16, "<[0 1 2 3 4 5 6 7] ...>")`, slices 2, 6, 10 and 14 are the snare.
+- **UK garage:** the same skeleton at 132 with much swing (`.swingBy(.32, 8)`). **Dubstep:** 140, half time, one snare on three, a sine below a wobble (`.lpsync("<2 4 3 6>").lpdepth(2)`).
+- **Dub:** the bass is the song, chords are short and drown in echo. Roots: skank on two and four, one drop on three.
+- **Disco and funk:** octaves or syncopated bass, sixteenths on a clean guitar or a clav, strings or horns.
+- **Hip hop:** 80 to 94 bpm, lazy drums, one chopped phrase that never stops, few notes on top.
 
 ## Instruments
 

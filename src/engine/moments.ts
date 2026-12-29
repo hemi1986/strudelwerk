@@ -1,5 +1,6 @@
 // "Keep that!": the last bars as a recording and as code.
 import { toWav } from './dsp'
+import { noteVerdict } from '../agent/pairs'
 import { player } from './player'
 import { LAYERS, type LayerName } from './types'
 
@@ -60,6 +61,7 @@ export class Moments {
       ))).every(Boolean)
       this.list = [{ name, title: track.title, audio: URL.createObjectURL(files.wav), code: URL.createObjectURL(files.strudel), saved }, ...this.list]
       for (const old of this.list.splice(SHOWN)) for (const url of [old.audio, old.code]) URL.revokeObjectURL(url)
+      noteVerdict(track.title, 'kept')
       this.tell(`The human KEPT the moment around bar ${bar + 1} of "${track.title}" (${conductor.section}). They love it: remember what made it.`)
     } catch (e) {
       this.message = `That did not work: ${e instanceof Error ? e.message : e}`

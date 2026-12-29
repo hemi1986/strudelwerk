@@ -3,8 +3,8 @@
 // all. No chords, no pads, no tune, no risers, no sidechain, hardly any room.
 import type { StyleSpec } from './styles'
 import type { Dice, Harmony } from './theory'
-import { VOICE_OF, type Scene, type Slot, type Track } from './track'
-import type { Part } from './types'
+import { scene } from './bricks'
+import type { Scene, Track } from './track'
 
 /** One bar of sixteenths in semitones above the root. Written by hand: dice do not groove. */
 const ROLLING = [
@@ -64,9 +64,6 @@ const VOICES = {
 }
 const SWEEPS = ['sine.range(900, 3500).slow(16)', 'tri.range(700, 5000).slow(32)', '1800', 'saw.range(800, 4500).slow(32)']
 
-const scene = (section: Part, play: string, end?: Scene['end']): Scene => ({
-  section, end, layers: Object.fromEntries((play.split(' ') as Slot[]).map((slot) => [VOICE_OF[slot], slot])),
-})
 /** The sequencer runs, the drummer comes in. Breaks take something away, nothing ever builds up. */
 const bodyForm = (d: Dice): Scene[] => [
   ...d.pick([

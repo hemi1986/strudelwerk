@@ -114,7 +114,8 @@ export class Conductor {
     this.target = genre
     const { track } = this
     // Long enough that the tempo never lurches, but half a minute is all an answer may take.
-    const length = Math.max(8, Math.min(16, nextMultiple(Math.abs(track.bpm - bpm) / 2, 4)))
+    const far = Math.abs(track.bpm - bpm)
+    const length = Math.max(8, Math.min(16, nextMultiple(far / 2, 4)), nextMultiple(far / 5.8, 4))
     const end = start + length
 
     this.replan(start)

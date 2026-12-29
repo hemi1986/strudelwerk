@@ -1,7 +1,7 @@
 export const LAYERS = ['kick', 'bass', 'lead', 'hats', 'perc', 'atmos', 'fx'] as const
 export type LayerName = (typeof LAYERS)[number]
 
-export const GENRES = ['electropop', 'ebm', 'techno', 'acid', 'industrial', 'hardtechno', 'hardstyle', 'gabber', 'chiptune'] as const
+export const GENRES = ['electropop', 'ebm', 'techno', 'acid', 'industrial', 'hardtechno', 'hardstyle', 'gabber', 'chiptune', 'house', 'trance', 'drum and bass', 'uk bass', 'dub', 'disco', 'hiphop'] as const
 export type GenreId = (typeof GENRES)[number]
 
 export type Voice = Exclude<LayerName, 'fx'>

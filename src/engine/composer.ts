@@ -14,16 +14,23 @@ export interface Brief extends Partial<Pick<Track, 'title' | 'style' | 'key' | '
 }
 
 const isStyle = (name?: string): name is Style => STYLE_NAMES.includes(name as Style)
+/** What else people and small models call our styles. */
+const ALSO: Record<string, Style | GenreId> = {
+  'drum & bass': 'drum and bass', 'drum n bass': 'drum and bass', "drum'n'bass": 'drum and bass', dnb: 'drum and bass', 'liquid drum and bass': 'liquid', neuro: 'neurofunk',
+  garage: 'uk garage', '2-step': 'uk garage', '2 step': 'uk garage', 'two step': 'uk garage', 'hip hop': 'hiphop', 'hip-hop': 'hiphop', 'lofi': 'lo-fi', 'lo-fi hip hop': 'lo-fi', 'lofi hip hop': 'lo-fi', 'trip-hop': 'trip hop',
+  'uplifting': 'uplifting trance', 'progressive': 'progressive trance', psytrance: 'psy', reggae: 'roots dub', italo: 'italo disco', 'nu-disco': 'nu disco', rave: 'early rave', hardcore: 'gabber', 'hard techno': 'hardtechno', techhouse: 'tech house',
+}
 const isGenre = (name?: string): name is GenreId => GENRES.includes(name as GenreId)
 export const stylesOf = (genre: GenreId) => STYLE_NAMES.filter((s) => STYLES[s].genre === genre)
 
 /** Turns the agent's brief into a track, or throws with everything that is missing. */
 export function arrange(seed: number, brief: Brief, recent: Track[] = [], kits: Kit[] = []): Track {
   const { form, mix, hall } = brief
-  const style = brief.style?.toLowerCase()
+  const said = brief.style?.toLowerCase().trim() ?? ''
+  const style = Object.hasOwn(ALSO, said) ? ALSO[said] : said
   let track: Track
   if (isStyle(style)) track = write(seed, STYLES[style].genre, { ...brief, style }, recent, kits)
-  else if (isGenre(style)) track = write(seed, style, brief, recent, kits)
+  else if (isGenre(style)) track = write(seed, style, { ...brief, style }, recent, kits)
   else {
     const parts = brief.parts ?? {}
     if (!brief.style || !brief.title || !brief.bpm) throw new Error(`A free style needs style, title and bpm. Styles that need nothing: ${STYLE_NAMES.join(', ')}`)

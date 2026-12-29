@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import * as core from '@strudel/core'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, knobs, orbitOf } from '../src/engine/compile'
@@ -148,14 +149,26 @@ describe('composer', () => {
     expect(arrange(3, { style: 'chiptune' }).genre).toBe('chiptune')
     expect(keyOf('H')).toBeUndefined()
   })
+  it('understands what people call a style', () => {
+    for (const [said, genre, style] of [['DnB', 'drum and bass'], ['2-step', 'uk bass', 'uk garage'], ['Hip-Hop', 'hiphop'], ['reggae', 'dub', 'roots dub'], ['Deep House', 'house', 'deep house']]) {
+      const t = arrange(3, { style: said })
+      expect(t.genre).toBe(genre)
+      if (style) expect(t.style).toBe(style)
+    }
+  })
+  it('tells the DJ about every style, in the tool and in the simple guide', () => {
+    const [tools, guide] = ['server/tools.mjs', '.claude/skills/dj/SKILL.md'].map((f) => readFileSync(f, 'utf8'))
+    const simple = guide.match(/## The simple way[\s\S]*?(?=\n## )/)![0]
+    for (const s of STYLE_NAMES) for (const text of [tools, simple]) expect(text).toContain(s)
+  })
   it('lets a free style be exactly what was sent', () => {
     const parts = { kick: 's("bd*4")', bass: 'note("a1*4").s("sine")', hats: 's("hh*8")' }
-    const t = arrange(3, { style: 'dub techno', title: 'Rain', bpm: 118, parts, form: [{ section: 'groove', play: ['kick', 'hats'] }] })
+    const t = arrange(3, { style: 'ska punk', title: 'Rain', bpm: 118, parts, form: [{ section: 'groove', play: ['kick', 'hats'] }] })
     expect(t.genre).toBeNull()
     expect(t.parts).toEqual(parts)
     expect(t.scenes).toEqual([{ section: 'groove', layers: { kick: 'kick', hats: 'hats' } }])
-    expect(() => arrange(3, { style: 'dub techno', title: 'Rain', bpm: 118 })).toThrow('three parts')
-    expect(() => arrange(3, { style: 'dub techno', title: 'Rain', bpm: 118, parts, form: [{ section: 'drop', play: ['hook'] }] })).toThrow('hook')
+    expect(() => arrange(3, { style: 'ska punk', title: 'Rain', bpm: 118 })).toThrow('three parts')
+    expect(() => arrange(3, { style: 'ska punk', title: 'Rain', bpm: 118, parts, form: [{ section: 'drop', play: ['hook'] }] })).toThrow('hook')
   })
 })
 

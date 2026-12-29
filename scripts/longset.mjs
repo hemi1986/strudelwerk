@@ -12,7 +12,7 @@ page.on('console', (m) => {
 page.on('pageerror', (e) => note(e.message))
 page.on('response', (r) => r.status() >= 400 && note(`${r.status()} ${r.url()}`))
 await page.goto(process.env.APP_URL ?? 'http://localhost:5199')
-for (const genre of ['ebm', 'techno', 'acid', 'hardstyle', 'hardtechno', 'gabber', 'industrial', 'electropop', 'chiptune']) {
+for (const genre of ['ebm', 'techno', 'acid', 'hardstyle', 'hardtechno', 'gabber', 'industrial', 'electropop', 'chiptune', 'house', 'trance', 'drum and bass', 'uk bass', 'dub', 'disco', 'hiphop']) {
   // The demos fold away once music plays.
   const folded = page.getByRole('button', { name: 'demos', expanded: false })
   if (await folded.count()) await folded.click()

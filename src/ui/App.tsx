@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { agent } from '../agent/link'
+import { noteVerdict } from '../agent/pairs'
 import { showGenrePad, Surface } from '../agent/surfaces'
 import { player } from '../engine/player'
 import { GENRE_BOOK, HIT } from '../engine/genres'
@@ -60,6 +61,7 @@ export function App() {
   }
 
   const next = () => {
+    if (player.conductor.track) noteVerdict(player.conductor.track.title, 'skipped')
     if (!player.skip()) agent.tell('The human wants the next track now. Send one with start: "soon"')
   }
 

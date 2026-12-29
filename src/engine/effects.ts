@@ -33,6 +33,13 @@ export const PAD_BOOK: Record<GenreId, Sector[]> = {
   chiptune: sectors(['crush', '4 bit'], ['gate', 'Chop'], ['echo', 'Cave'], ['hall', 'Castle'], ['tape', 'Game over'], ['loop', 'Freeze'], ['swirl', 'Warp'], ['thin', 'No bass']),
   ebm: sectors(['thin', 'No bass'], ['swirl', 'Chrome'], ['echo', 'Slapback'], ['hall', 'Basement'], ['muffle', 'Fog'], ['loop', 'March'], ['gate', 'Chop'], ['crush', 'Body']),
   industrial: sectors(['crush', 'Scrap'], ['scream', 'Buzz saw'], ['echo', 'Echo'], ['hall', 'Factory'], ['tape', 'Power cut'], ['loop', 'Press'], ['gate', 'Punch'], ['muffle', 'Behind wall']),
+  house: sectors(['open', 'Open up'], ['swirl', 'Phaser'], ['echo', 'Echo'], ['hall', 'Ballroom'], ['muffle', 'Next door'], ['loop', 'Loop'], ['gate', 'Chop'], ['thin', 'No bass']),
+  trance: sectors(['open', 'Open up'], ['gate', 'Trance gate'], ['echo', 'Echo'], ['hall', 'Sky'], ['muffle', 'Underwater'], ['loop', 'Stutter'], ['swirl', 'Swirl'], ['thin', 'No bass']),
+  'drum and bass': sectors(['open', 'Open up'], ['loop', 'Chop break'], ['echo', 'Echo'], ['hall', 'Tunnel'], ['tape', 'Rewind'], ['crush', 'Overload'], ['muffle', 'Fog'], ['thin', 'No bass']),
+  'uk bass': sectors(['scream', 'Growl'], ['gate', 'Wobble'], ['echo', 'Echo'], ['hall', 'Car park'], ['tape', 'Rewind'], ['loop', 'Stutter'], ['muffle', 'Next door'], ['thin', 'No bass']),
+  dub: sectors(['echo', 'Echo'], ['swirl', 'Phaser'], ['thin', 'No bass'], ['hall', 'Spring'], ['tape', 'Tape Stop'], ['loop', 'Loop'], ['muffle', 'Underwater'], ['gate', 'Chop']),
+  disco: sectors(['open', 'Open up'], ['swirl', 'Phaser'], ['echo', 'Echo'], ['hall', 'Ballroom'], ['muffle', 'Filter'], ['loop', 'Loop'], ['gate', 'Chop'], ['thin', 'No bass']),
+  hiphop: sectors(['muffle', 'Next door'], ['swirl', 'Phaser'], ['echo', 'Echo'], ['hall', 'Staircase'], ['tape', 'Rewind'], ['loop', 'Scratch'], ['crush', 'Sampler'], ['thin', 'No bass']),
 }
 
 /** Position of the handle to effect amounts: the two nearest sectors share it. */
