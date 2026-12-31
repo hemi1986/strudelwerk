@@ -85,6 +85,8 @@ PORT=5299 pnpm stream    # on another port
 TWITCH=name pnpm stream  # with the name of your channel
 ```
 
+In PowerShell on Windows it is `$env:TWITCH="name"; pnpm stream`.
+
 The chat, below the demos or under **more**, lets an audience choose where the set goes. Every track is one round with four genres to choose from: three neighbours of the one that plays and one from far away. A viewer types the number, `!dub` or a style such as `!jungle`. Everybody has one vote and the last one counts. The winner is the next track. If nobody votes, chance decides.
 
 The DJ hears who won and writes the track. It gets a good minute for that, so the round closes earlier when a DJ plays. If it is late or there is none, the autopilot plays a track of that genre. The DJ is told the name of the genre and nothing else that a viewer wrote.
