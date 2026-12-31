@@ -8,7 +8,7 @@ import { Senses, type Frame } from '../src/visuals/signal'
 import { placeOf, PLANETS, Voyage } from '../src/visuals/voyage'
 
 const frame = (over: Partial<Frame> = {}): Frame => ({
-  page: 'a', running: true, position: 0, bpm: 130, section: 'groove', title: 'One', place: { planet: 0, second: 0 }, next: null, left: 64, code: [], charge: 0,
+  page: 'a', running: true, position: 0, bpm: 130, section: 'groove', title: 'One', place: { planet: 0, second: 0 }, next: null, vote: null, left: 64, code: [], charge: 0,
   levels: { kick: 0, bass: 0, lead: 0, hats: 0, perc: 0, atmos: 0 }, hits: { kick: 0, perc: 0 }, spectrum: new Uint8Array(128), wave: new Uint8Array(512), ...over,
 })
 
@@ -158,4 +158,43 @@ test('the comet flies to every other planet without jumps and never through one'
   const before = distance(9)
   fly({ next: { planet: 9, second: 9 }, left: 8 }, 12)
   expect(distance(9)).toBeLessThan(before)
+})
+
+test('a vote shows the map with everything one can vote for, and the comet leans to the votes', () => {
+  const vote = (votes: number[], winner: number | null = null) => ({ choices: [5, 15, 2, 11].map((planet, i) => ({ name: PLANETS[planet].name, planet, votes: votes[i] })), seconds: 20, winner, hot: true })
+  const voyage = new Voyage()
+  let flow = 0
+  const fly = (over: Partial<Frame>, seconds: number) => {
+    for (let i = 0; i < seconds * 60; i++) {
+      const before = voyage.at
+      voyage.follow(frame(over), { flow: (flow += 0.8 / 60) }, 1 / 60)
+      if (flow > 0.1) expect(Math.hypot(...voyage.at.map((v, k) => v - before[k]))).toBeLessThan(0.6)
+    }
+  }
+  const distance = (i: number) => Math.hypot(...voyage.at.map((v, k) => v - PLANETS[i].at[k]))
+  fly({}, 1)
+  fly({ vote: vote([0, 0, 0, 0]) }, 12)
+  for (const i of [0, 5, 15, 2, 11]) {
+    const [x, y, z] = voyage.see(PLANETS[i].at)
+    expect(z).toBeGreaterThan(1)
+    expect(Math.abs(x)).toBeLessThan(1.6)
+    expect(Math.abs(y)).toBeLessThan(0.85)
+  }
+  const before = distance(2)
+  fly({ vote: vote([0, 0, 9, 0]) }, 12)
+  expect(distance(2)).toBeLessThan(before * 0.8)
+  fly({ vote: vote([0, 0, 9, 0], 2) }, 5)
+  fly({ place: { planet: 2, second: 2 } }, 16)
+  expect(distance(2)).toBeLessThan(PLANETS[2].radius * 2.3)
+})
+
+test('the map comes when a vote gets hot and goes again', () => {
+  const director = new Director(() => 0)
+  const vote = { choices: [], seconds: 9, winner: null, hot: true }
+  director.follow(frame())
+  expect(director.follow(frame({ position: 3, vote }))).toBe(true)
+  expect(director.picture).toBe(VOYAGE)
+  expect(director.words).toBe(false)
+  director.follow(frame({ position: 5, vote: { ...vote, hot: false } }))
+  expect(director.picture).not.toBe(VOYAGE)
 })

@@ -1,5 +1,6 @@
 import type { LayerName, Voice } from '../engine/types'
 import { DrumEar } from '../ui/beat'
+import type { Vote } from '../chat/session'
 import type { Place } from './voyage'
 
 /** The screen asks here, every open app answers. */
@@ -28,6 +29,8 @@ export interface Frame {
   /** The planet of the genre that plays, and of the track after this one if the DJ has sent it. */
   place: Place
   next: Place | null
+  /** Where a chat may choose, the round that is open. */
+  vote: Vote | null
   /** Bars until this track ends. */
   left: number
   /** The code that is playing. */

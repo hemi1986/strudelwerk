@@ -2,6 +2,7 @@ import type { Brief } from '../engine/composer'
 import { player } from '../engine/player'
 import { moved } from '../engine/shape'
 import { moments } from '../engine/moments'
+import { chat } from '../chat/session'
 import { hum } from '../hum/session'
 import { noises } from '../noise/session'
 import { LAYERS, type LayerName } from '../engine/types'
@@ -110,7 +111,8 @@ class AgentLink {
   }
 
   private isDue() {
-    if (!player.running) return false
+    // Where a chat votes, the winner is the next track.
+    if (!player.running || chat.on) return false
     const { track, left } = player.conductor
     return !player.queue.length && left <= TRACK_NOTICE && this.askedFor !== track
   }

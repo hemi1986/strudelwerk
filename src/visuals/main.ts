@@ -1,4 +1,5 @@
 import { Director, paletteOf, PICTURES, VOYAGE } from './director'
+import { Poll } from './poll'
 import { Screen } from './screen'
 import { CHANNEL, Senses, type Frame } from './signal'
 import { Voyage } from './voyage'
@@ -48,6 +49,8 @@ function run() {
   const senses = new Senses(calm)
   const director = new Director()
   const voyage = new Voyage()
+  const part = (name: string) => document.querySelector<HTMLElement>(name)!
+  const poll = new Poll(part('#vote'), part('#vote h1'), part('#vote time'), part('#vote ol'), part('#names'))
   if (import.meta.env.DEV) Object.assign(window, { visuals: { app, senses, director, screen, voyage } })
 
   addEventListener('pointermove', () => (shown = performance.now()))
@@ -79,6 +82,9 @@ function run() {
     voyage.follow(frame, senses, Math.min(passed, 0.1))
     if (director.follow(frame)) screen.change()
     screen.draw(frame, senses, voyage, { picture: director.picture, mirror: director.mirror, words: director.words, palette: paletteOf(frame?.running ? frame.title : '') }, now / 1000, passed)
+    // The same squeeze as in the frame of the shaders.
+    const squeeze = 1 - senses.kick * 0.07 - senses.drop * 0.25 + senses.tension * 0.35
+    poll.show(frame?.vote ?? null, frame?.vote?.hot && director.picture === VOYAGE ? voyage : null, squeeze)
     say(now)
     requestAnimationFrame(tick)
   })

@@ -8,6 +8,8 @@ import { noises } from '../noise/session'
 import { GENRE_BOOK, HIT } from '../engine/genres'
 import { SCENE } from '../engine/track'
 import { GENRES, LAYERS, type GenreId, type LayerName } from '../engine/types'
+import { chat } from '../chat/session'
+import { ChatButton, ChatDesk } from './ChatDesk'
 import { CodeLayer } from './CodeLayer'
 import { Sound } from './Sound'
 import { Dancer } from './Dancer'
@@ -66,6 +68,8 @@ export function App() {
 
   const next = () => {
     if (player.conductor.track) noteVerdict(player.conductor.track.title, 'skipped')
+    // With a vote open, the button counts early.
+    if (chat.vote && chat.vote.winner === null) return void chat.close(true)
     if (!player.skip()) agent.tell('The human wants the next track now. Send one with start: "soon"')
   }
 
@@ -147,6 +151,7 @@ export function App() {
             <div>
               {visuals}
               {demos}
+              <ChatButton />
               <Kept />
             </div>
           </details>
@@ -177,6 +182,7 @@ export function App() {
           <HumMessage />
           <NoiseMessage />
           {!running && demos}
+          {!running && <div><ChatButton /></div>}
           {status === 'loading' && <p>loading {progress} …</p>}
           {status === 'error' && <p role="alert">Loading failed: {progress}. Try again.</p>}
           {track && (
@@ -192,6 +198,7 @@ export function App() {
               {player.queue[0] && <small>then: {player.queue[0].title}</small>}
             </div>
           )}
+          <ChatDesk />
           <KeepTrouble />
           <div className="voice">
             {agent.thought && <p className="thought">{agent.thought}</p>}

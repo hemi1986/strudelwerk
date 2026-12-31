@@ -75,6 +75,14 @@ The planets are the genres, and the set is a comet among them. It circles the pl
 
 The kick moves the pictures instead of flashing them, but they are still fast and bright. If your system asks for reduced motion, they stay calmer.
 
+## A chat that votes
+
+**Let a chat vote**, below the demos or under **more**, lets an audience choose where the set goes. Every track is one round with four genres to choose from: three neighbours of the one that plays and one from far away. A viewer types the number, `!dub` or a style such as `!jungle`. Everybody has one vote and the last one counts. The round closes 18 bars before the track ends, and the winner is the next track. If nobody votes, chance decides.
+
+The votes are at the bottom of the visuals. When a round begins and before it closes, the planets come on with the names of the choices, and the comet leans to where the votes are.
+
+For now the chat is invented, so that you can try it. You can vote along in the line below the track, and **Next track** counts early. What a viewer writes is only ever compared with the four choices, it never reaches the DJ. During a vote the DJ is not asked for tracks, the autopilot plays them.
+
 ## Demo genres
 
 They play without a DJ, one composed track after another. Every track has its own key, tempo, chords, tune, sounds and form.
@@ -147,6 +155,7 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 - **`src/engine/tape.ts`** always records the last 45 seconds, `moments.ts` cuts the kept bars out of it.
 - **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `edit.ts` moves them by hand, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves your computer, the DJ only gets notes.
 - **`src/noise/`** does the same for noises: `ear.ts` cuts one out of the recording, finds its pitch and its job, `session.ts` lets it play next to the code of its layer. `shelf.ts` keeps the noises in the browser's own storage, so they survive a reload and go nowhere else.
+- **`src/chat/`** is the vote: `ballot.ts` reads and counts votes, `session.ts` runs a round per track, `crowd.ts` is the invented chat.
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
 - **`src/visuals/`** is the second window: `feed.ts` answers it from the app, `signal.ts` turns that into movement, `director.ts` chooses the picture, `page.ts` sets the code in lines, `voyage.ts` knows the planets and flies the comet, `shaders.ts` holds all pictures and `screen.ts` draws them.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.

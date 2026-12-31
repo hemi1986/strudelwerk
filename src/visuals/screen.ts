@@ -270,6 +270,7 @@ export class Screen {
       program.fours('eye', [...voyage.eye, voyage.speed])
       program.fours('path', voyage.tail())
       program.matrix('camera', voyage.camera.flat())
+      program.set('big', voyage.big)
       program.whole('here', voyage.here.planet)
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3)

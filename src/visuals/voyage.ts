@@ -1,4 +1,5 @@
 import type { Track } from '../engine/track'
+import type { Vote } from '../chat/session'
 import type { Frame, Senses } from './signal'
 
 type Vec = [number, number, number]
@@ -105,7 +106,10 @@ export class Voyage {
   private flown = 1
   private started = false
   private pull = 0
-  private next: Place | null = null
+  /** What pulls at the comet. */
+  private towards: Vec = [0, 0, 0]
+  /** The camera stands far back and shows where the vote can lead. */
+  private map = false
   private path: { at: Vec; age: number }[] = []
 
   constructor() {
@@ -130,6 +134,8 @@ export class Voyage {
       // The first track of a set is where it begins, not where it travels to.
       this.left = this.started ? add(this.at, this.orbit(angle), -1) : [0, 0, 0]
       this.flown = this.started ? 0 : 1
+      // Whatever pulled is part of the way already flown.
+      this.pull = 0
       if (!this.started) {
         this.at = this.look = this.orbit(angle)
         this.eye = add(this.at, [0, 2, -8])
@@ -141,18 +147,53 @@ export class Voyage {
     this.speed = Math.sin(Math.PI * ease(this.flown)) * Math.min(1, Math.hypot(...this.left) / 12)
 
     // Near its end the track already leans to where the next one will be.
-    if (live?.next) this.next = live.next
-    const pulling = live?.next && live.left <= 16 && live.next.planet !== this.here.planet
-    this.pull += ((pulling ? 0.3 : 0) - this.pull) * (1 - Math.exp(-0.25 * passed))
+    // In a vote it leans to where the votes are.
+    const goal = live?.vote ? this.voted(live.vote) : live?.next && live.left <= 16 && live.next.planet !== this.here.planet ? PLANETS[live.next.planet].at : null
+    if (goal) this.towards = this.pull < 0.01 ? goal : mix(this.towards, goal, 1 - Math.exp(-1.2 * passed))
+    this.pull += ((goal ? (live?.vote ? 0.45 : 0.3) : 0) - this.pull) * (1 - Math.exp(-0.25 * passed))
 
     let at = add(this.orbit(angle), this.left, 1 - ease(this.flown))
-    if (this.next) at = mix(at, PLANETS[this.next.planet].at, this.pull)
+    at = mix(at, this.towards, this.pull)
     at = around(at, 1.6)
     const moved = add(at, this.at, -1)
     if (Math.hypot(...moved) > 1e-5) this.heading = unit(mix(this.heading, unit(moved), 1 - Math.exp(-2 * passed)))
     this.at = at
     this.remember(passed)
-    this.film(passed)
+    this.map = Boolean(live?.vote?.hot)
+    if (live?.vote?.hot) this.survey(live.vote, passed)
+    else this.film(passed)
+  }
+
+  /** The middle of all votes, or the winner. */
+  private voted({ choices, winner }: Vote): Vec | null {
+    if (winner !== null) return PLANETS[winner].at
+    const all = choices.reduce((sum, c) => sum + c.votes, 0)
+    return all ? choices.reduce<Vec>((sum, c) => add(sum, PLANETS[c.planet].at, c.votes / all), [0, 0, 0]) : null
+  }
+
+  /** From the front and far enough away that the comet and everything it can fly to are in the picture. */
+  private survey({ choices }: Vote, passed: number) {
+    const all = [this.at, PLANETS[this.here.planet].at, ...choices.map((c) => PLANETS[c.planet].at)]
+    const middle = [0, 1, 2].map((i) => (Math.min(...all.map((p) => p[i])) + Math.max(...all.map((p) => p[i]))) / 2) as Vec
+    const far = Math.max(24, ...all.map((p) => Math.max(Math.abs(p[0] - middle[0]) / 1.3, Math.abs(p[1] - middle[1]) / 0.55) * LENS_LENGTH + Math.abs(p[2] - middle[2])))
+    // A little low, the bar with the votes covers the bottom.
+    const low = add(middle, [0, -0.13 * far, 0])
+    this.eye = around(mix(this.eye, add(low, [0, 0, -far]), 1 - Math.exp(-0.9 * passed)), 1.3)
+    this.look = mix(this.look, low, 1 - Math.exp(-1.6 * passed))
+    this.aim()
+  }
+
+  /** On the map everything is small. The comet is drawn bigger, or nobody would find it. */
+  get big() {
+    return this.map ? Math.max(1, Math.hypot(...add(this.at, this.eye, -1)) / 9) : 1
+  }
+  readonly lens = LENS_LENGTH
+
+  /** Where something is on the screen, -1 to 1 from bottom to top, and how far away. */
+  see(at: Vec): Vec {
+    const from = add(at, this.eye, -1)
+    const [x, y, z] = this.camera.map((axis) => dot(axis, from))
+    return [(x / z) * LENS_LENGTH, (y / z) * LENS_LENGTH, z]
   }
 
   private remember(passed: number) {
@@ -169,6 +210,10 @@ export class Voyage {
     const eye = around(add(add(add(this.at, this.heading, -3.6), away, 4), [0, 1.5, 0]), 1.5)
     this.eye = around(mix(this.eye, eye, 1 - Math.exp(-1.4 * passed)), 1.3)
     this.look = mix(this.look, mix(this.at, centre, 0.45 * (1 - this.speed)), 1 - Math.exp(-2.5 * passed))
+    this.aim()
+  }
+
+  private aim() {
     const ahead = unit(add(this.look, this.eye, -1))
     const right = unit(cross([0, 1, 0], ahead))
     this.camera = [right, cross(ahead, right), ahead]
@@ -180,9 +225,8 @@ export class Voyage {
     return Array.from({ length: TAIL }, (_, i) => {
       const point = points[i]
       if (!point) return [0, 0, 1, 2]
-      const from = add(point.at, this.eye, -1)
-      const [x, y, z] = this.camera.map((axis) => dot(axis, from))
-      return z < 0.2 ? [0, 0, 1, 2] : [(x / z) * LENS_LENGTH, (y / z) * LENS_LENGTH, z, point.age]
+      const [x, y, z] = this.see(point.at)
+      return z < 0.2 ? [0, 0, 1, 2] : [x, y, z, point.age]
     }).flat()
   }
 }

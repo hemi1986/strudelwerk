@@ -1,3 +1,4 @@
+import { chat } from '../chat/session'
 import { player } from '../engine/player'
 import { HIT } from '../engine/genres'
 import type { Track } from '../engine/track'
@@ -45,6 +46,7 @@ function look(): Partial<Frame> {
     bpm: player.bpm,
     ...partAt(position, conductor.section, conductor.track),
     next: player.queue[0] ? placeOf(player.queue[0]) : null,
+    vote: chat.vote,
     left: conductor.left,
     code: LAYERS.flatMap((layer) => {
       const code = timeline.at(layer, bar)?.code

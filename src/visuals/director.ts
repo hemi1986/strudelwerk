@@ -33,6 +33,7 @@ export class Director {
   private title = ''
   private since = 0
   private planet = -1
+  private map = false
   private seen: number[] = []
 
   constructor(private random = Math.random) {}
@@ -49,19 +50,21 @@ export class Director {
     const wild = section === 'drop' || section === 'peak'
     // Position starts over with a new set.
     if (position < this.since) this.since = 0
+    const map = Boolean(frame.vote?.hot)
     // The section is ahead of the bar line now and then: both changes land together.
-    const due = section !== this.section || title !== this.title || position - this.since >= (wild ? 8 : 16)
+    const due = section !== this.section || title !== this.title || position - this.since >= (wild ? 8 : 16) || map !== this.map
     if (!due) return false
     this.section = section
     this.title = title
+    this.map = map
     const travels = this.planet >= 0 && frame.place.planet !== this.planet
     this.planet = frame.place.planet
     this.since = Math.floor(position)
     // Every other time, so that the pictures also have the stage to themselves.
-    if (!this.wordsHeld) this.words = !this.words
+    if (!this.wordsHeld) this.words = !map && !this.words
     if (this.held) return false
-    // Another genre: that flight is worth seeing.
-    if (travels) return this.show(VOYAGE, 0)
+    // Another genre: that flight is worth seeing. So is a vote that begins or is about to end.
+    if (travels || map) return this.show(VOYAGE, 0)
     const calm = section === 'break' || section === 'intro' || section === 'outro'
     const fits = PICTURES.flatMap((p, i) => (calm ? p.calm : wild ? p.wild : true) && !this.seen.includes(i) && i !== this.picture ? [i] : [])
     const picture = this.pick(fits)

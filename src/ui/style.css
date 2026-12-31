@@ -64,6 +64,13 @@ nav small { color: var(--dim); }
 .track li.break { height: 5px; }
 .track li.past { background: #55702a; }
 .track li.now { background: var(--acid); }
+.chat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.chat small { color: var(--dim); }
+.chat ol { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none; }
+.chat li b { color: var(--acid); }
+.chat .won { background: var(--acid); color: #000; padding: 0 6px; }
+.chat .won b { color: #000; }
+.chat input { padding: 4px 8px; }
 .quiet { border-color: transparent; color: var(--dim); }
 .keep { border-color: var(--acid); color: var(--acid); }
 .kept { list-style: none; padding: 0; }
