@@ -122,7 +122,7 @@ test('every style finds its planet', () => {
   expect(styled('hard techno')).toEqual({ planet: planet('hardtechno'), second: planet('hardtechno') })
   expect(styled('Acid House')).toEqual({ planet: planet('house'), second: planet('acid') })
   expect(styled('hard dance shuffle').planet).toBe(planet('hardstyle'))
-  expect(styled('drum & bass').planet).toBe(planet('jungle'))
+  expect(styled('drum & bass').planet).toBe(planet('drum and bass'))
   expect(styled('klezmer', 81).planet).toBe(planet('ambient'))
 })
 

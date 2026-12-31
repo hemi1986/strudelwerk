@@ -54,6 +54,7 @@ export class Player {
   /** Effects the hand is holding right now. */
   amounts: Partial<Record<EffectId, number>> = {}
   sectors: Sector[] = PAD_BOOK.techno
+  /** The voices that pad and body act on. Empty means all of them. */
   readonly focus = new Set<LayerName>()
   /** The human's sound for every voice. Survives track changes. */
   readonly shapes = cleanShapes()
@@ -107,6 +108,7 @@ export class Player {
     this.master ??= await Master.create(this.ctx, outputs)
     this.tape ??= await Tape.create(this.ctx, this.master.out)
     for (const layer of LAYERS) this.master.shape(layer, this.shapes[layer])
+    this.master.focus(this.focus)
 
     this.clips.set(HIT, await compile('fx', HIT, this.clipOptions))
     await this.preload([...this.clips.values()])
@@ -368,7 +370,13 @@ export class Player {
 
   toggleFocus(layer: LayerName) {
     if (!this.focus.delete(layer)) this.focus.add(layer)
-    this.master.focus(this.focus)
+    this.master?.focus(this.focus)
+  }
+
+  /** Back to all voices. */
+  clearFocus() {
+    this.focus.clear()
+    this.master?.focus(this.focus)
   }
 
   /** Agent music: checks every clip first, then schedules all of it or nothing. */

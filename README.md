@@ -37,10 +37,11 @@ In Claude Code the MCP server and the command `/dj` are ready to use. Allow the 
 | **Hum a tune** | Or press space. You get time to find your note, a count of four, then you hum 2, 4 or 8 bars and it becomes the lead, in the key of the track. From silence a small track grows around it. Wear headphones |
 | **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Step through 40 instruments with the arrow keys, click the notes to edit them: drag them, pull their right edge, double click to remove or add one, Cmd+Z to go back. The DJ leaves alone what you set by hand |
 | **Keep that!** | Or press K. Saves the last eight bars as a WAV that loops and as Strudel code, into the folder `moments`. The DJ hears that you loved it |
-| **Demos** | Nine genres that play without a DJ. During a set the music is rebuilt, new kick and bass arrive after four bars |
+| **Demos** | Sixteen genres that play without a DJ. During a set the music is rebuilt, new kick and bass arrive after four bars |
 | **Next track** | Skips to the next one |
+| **Voices** | The row between pad and body says what both act on. Switch on as many as you like, `all` or none means everything. |
 | **Pad** | Drag towards an effect, further out is stronger, let go and it springs back. Each genre has its own set |
-| **Bodies** | Every voice is a living body with its own sound running along the skin. Grab the skin and bend it: buzz saw or soft, open or dark, long or short, wide or mono, loud or off, echo. It stays that way, a double click lets it go |
+| **Bodies** | Every voice is a living body with its own sound running along the skin. Grab the skin and bend it: buzz saw or soft, open or dark, long or short, wide or mono, loud or off, echo. It stays that way, a double click lets it go. With several voices chosen they all bend by the same amount, `~` marks a value in which they differ |
 | **Rim of the pad** | Hold to charge a drop, let go to fire it on the next four-bar line |
 | **Layer name** | Click `kick`, `lead` and so on, and the pad only grabs those layers |
 | **Leine** | The leash for the set. The DJ dances on it: drag it to make it shorter or longer. Short: the DJ obeys. Long: it breaks out |
@@ -78,17 +79,28 @@ They play without a DJ, one composed track after another. Every track has its ow
 
 | Genre | Styles |
 |---|---|
-| Electropop | synthpop, electroclash |
+| Electropop | synthpop, electroclash, synthwave |
 | EBM | sequencer punk, body music, command control, old school |
-| Techno | hypnotic, peak time |
+| Techno | hypnotic, peak time, melodic techno |
 | Acid | acid house, acid techno |
 | Industrial | rhythmic noise, industrial rock |
 | Hardtechno | schranz, hard rave |
 | Hardstyle | euphoric, raw, reverse, psy |
 | Gabber | early rave, terror |
 | Chiptune | platformer, boss fight |
+| House | deep house, tech house, afro house, piano house |
+| Trance | uplifting trance, progressive trance |
+| Drum and bass | liquid, jungle, neurofunk |
+| UK bass | uk garage, dubstep |
+| Dub | dub techno, roots dub |
+| Disco | nu disco, italo disco, funk |
+| Hiphop | boom bap, lo-fi, trip hop |
 
 The DJ can use these styles too and replace any part of a track with its own, or write in a style that is not listed.
+
+## The notebook
+
+Every track a DJ sends is written to `pairs/pairs.jsonl`: what you had asked for, what was playing, the DJ's name, the track, and later whether you kept it or skipped it. The file stays on your machine and is not part of the repo. With enough lines it can teach a small local model to be the DJ. Before you train on it, check which DJ wrote the lines and whether its provider allows that.
 
 ## Instruments
 
@@ -125,7 +137,7 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 
 - **`src/engine/timeline.ts`** knows which code plays on which layer from which bar.
 - **`src/engine/conductor.ts`** plays tracks scene by scene and handles genre changes and drops.
-- **`src/engine/composer.ts`** writes a track, or turns the agent's brief into one. `styles.ts` says what makes a style, `leads.ts` holds the lead sounds, `theory.ts` the notes, chords and tunes.
+- **`src/engine/composer.ts`** writes a track, or turns the agent's brief into one. `styles.ts` says what makes a style (with `club.ts`, `deep.ts`, `warm.ts` and `ebm.ts`, built from `bricks.ts`), `leads.ts` holds the lead sounds, `theory.ts` the notes, chords and tunes.
 - **`src/engine/compile.ts`** checks Strudel code before it may play. It also adds `knob()` and the instruments `.anthem() .stab() .pluck() .pad() .roll() .acid()`.
 - **`src/engine/dsp.ts`** synthesises the kicks, basses and screeches that per-note effects cannot reach.
 - **`src/engine/console.ts`**, **`engineer.ts`** and **`master.ts`** are the mixing desk, automatic levels, pad effects and mastering. Behind a kick, percussion and beds are held back, so a track does not get crowded.
@@ -135,7 +147,7 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
 - **`src/visuals/`** is the second window: `feed.ts` answers it from the app, `signal.ts` turns that into movement, `director.ts` chooses the picture, `page.ts` sets the code in lines, `voyage.ts` knows the planets and flies the comet, `shaders.ts` holds all pictures and `screen.ts` draws them.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.
-- **`server/`** contains the bridge, the DJ's tools (`tools.mjs`, offered by `mcp.mjs` and `dj.mjs`), the sample cache, the loop search (`scripts/loops.py`) and the folder for kept moments.
+- **`server/`** contains the bridge, the DJ's tools (`tools.mjs`, offered by `mcp.mjs` and `dj.mjs`), the sample cache, the loop search (`scripts/loops.py`) and the folder for kept moments and the notebook (`pairs.ts`).
 - **`.claude/skills/dj/`** teaches an agent how to play. The tool `guide` hands it to those that do not read skills.
 
 Code the agent sends runs in your browser. The check in `compile.ts` prevents musical accidents, it is not a sandbox. The bridge only accepts requests from your own machine with a custom header, so other websites cannot reach it.

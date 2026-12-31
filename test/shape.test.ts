@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanShapes, limit, moved, NEUTRAL, shapeNote } from '../src/engine/shape'
+import { average, cleanShapes, limit, moved, NEUTRAL, shapeNote } from '../src/engine/shape'
 import { HitFinder } from '../src/ui/beat'
 
 const saw = { s: 'supersaw', note: 60, cutoff: 1000, clip: 0.5 }
@@ -14,6 +14,9 @@ describe('sound of a voice', () => {
     expect(shapeNote(saw, { ...NEUTRAL, length: -1 }).clip).toBe(0.125)
     const slice = { s: 'lp', begin: 0, end: 0.5 }
     expect(shapeNote(slice, { ...NEUTRAL, length: -1 })).toEqual(slice)
+  })
+  it('shows several voices as their middle', () => {
+    expect(average([{ ...NEUTRAL, buzz: 1, tone: -0.5 }, { ...NEUTRAL, tone: 0.5 }])).toEqual({ ...NEUTRAL, buzz: 0.5 })
   })
   it('keeps values in range and reports only what was moved', () => {
     expect([limit('echo', -1), limit('buzz', -3), limit('level', 2)]).toEqual([0, -1, 1])

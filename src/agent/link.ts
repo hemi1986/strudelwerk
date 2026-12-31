@@ -4,6 +4,7 @@ import { moved } from '../engine/shape'
 import { moments } from '../engine/moments'
 import { hum } from '../hum/session'
 import { LAYERS, type LayerName } from '../engine/types'
+import { notePair } from './pairs'
 import { onUserAction, receive } from './surfaces'
 
 /** Below the usual tool timeouts, so waiting never looks like a hang. */
@@ -35,6 +36,8 @@ class AgentLink {
   /** The last Zuruf, until the DJ has answered it with music. */
   wish: { text: string; heard: boolean } | null = null
   private events: string[] = []
+  /** What the DJ has heard since its last track, for the notebook. */
+  private asked: string[] = []
   private askedFor: unknown = null
   private known = new Map<LayerName, string>()
   private wake: (() => void) | null = null
@@ -96,6 +99,7 @@ class AgentLink {
   /** Hands over what happened. From here on the DJ knows. */
   private heard() {
     if (this.wish) this.wish.heard = true
+    this.asked = [...this.asked, ...this.events].slice(-12)
     return this.events.splice(0)
   }
 
@@ -120,8 +124,10 @@ class AgentLink {
     if (method === 'loops') return player.addLoops(params)
     if (method === 'track') {
       const { thought, start, wait = false, ...brief } = params as Brief & { thought?: string; start?: string; wait?: boolean }
+      const running = player.running ? player.conductor.track : null
       const result = await player.playTrack(brief, start === 'soon')
       if ('errors' in result) return result
+      notePair(this.name, this.leash, this.asked.splice(0), running && { title: running.title, style: running.style, key: running.key, bpm: running.bpm }, result, { thought, start, ...brief })
       if (thought) this.thought = thought
       this.answered()
       return wait ? { ...result, ...(await this.next()) } : result

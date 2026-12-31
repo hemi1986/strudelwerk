@@ -2,10 +2,13 @@
 // long set in one genre still moves. The composer turns one of these into a track.
 import { EBM } from './ebm'
 import type { Lead } from './leads'
-import type { Scene, Slot, Track } from './track'
+import type { Scene, Track } from './track'
 import type { Dice, Harmony, Mode } from './theory'
-import type { GenreId, Part } from './types'
-import { VOICE_OF } from './track'
+import type { GenreId } from './types'
+import { brightChords, CLOSED, clubForm, danceForm, darkChords, duck, FILLS, HALF_TIME, PEDAL, snareRoll, songForm, STABS, STEADY, SYNCOPATED, technoDrums } from './bricks'
+import { CLUB } from './club'
+import { DEEP } from './deep'
+import { WARM } from './warm'
 
 export interface StyleSpec {
   genre: GenreId
@@ -22,16 +25,6 @@ export interface StyleSpec {
   parts: (d: Dice, h: Harmony) => Track['parts']
   form: (d: Dice) => Scene[]
 }
-
-const scene = (section: Part, play: string, end?: Scene['end']): Scene => ({
-  section, end,
-  layers: Object.fromEntries((play.split(' ') as Slot[]).map((slot) => [VOICE_OF[slot], slot])),
-})
-
-const duck = (seconds: number, depth = 1, targets = '2:3:6') => `.duck("${targets}").duckattack(${seconds}).duckdepth(${depth})`
-const FILLS = ['x x x*2 x*4', 'x x*2 x*2 x*4', 'x x x*3 x*3', 'x ~ x*2 x*4', '[x ~ ~ x] [~ ~ x ~] x*2 x*4', 'x*3 x*3 x*3 x*4']
-const STEADY = ['<x*4!3 [x x x [x ~ ~ x]]>', '<x*4!7 [x x x ~]>', '<x*4!3 [x x x x*2]>', '<x*4!7 [x x x*2 x*2]>']
-const snareRoll = (sound = 'sd:3') => `s("<[${sound}*4]!4 [${sound}*8]!2 [${sound}*16] [${sound}*32]>").gain(saw.range(.35, 1).slow(8)).hpf(saw.range(150, 1200).slow(8))`
 
 // ---- hardstyle
 
@@ -62,125 +55,6 @@ const hardDrums = (d: Dice): Track['parts'] => {
     ]),
   }
 }
-const brightChords = (d: Dice, h: Harmony) => {
-  const N = h.chords(d.pick([[0, 2, 4, 7], [0, 4, 7, 9], [0, 2, 4, 6]]))
-  return d.pick([
-    `${N}.pad(saw.range(700, 4500).slow(16)).attack(.06).release(.5)`,
-    `${N}.anthem(saw.range(500, 4000).slow(16)).attack(.05).sustain(.8).tremolosync(8).tremolodepth(.75)`,
-    `${N}.struct("<[x ~ x x ~ x x ~] [x ~ x x ~ x ~ x]>").stab(saw.range(600, 3500).slow(16)).delay(.4)`,
-    `${N}.layer(x=>x.pad(saw.range(600, 3000).slow(16)), x=>x.add(note(12)).s("triangle").fmi(1).fmh(2).decay(.8).sustain(.2).release(.6).gain(.5))`,
-  ])
-}
-const darkChords = (d: Dice, h: Harmony) => {
-  const N = h.chords([0, 2, 4])
-  return d.pick([
-    `${N}.pad(saw.range(400, 2600).slow(16)).attack(.2).release(.8).phaser(.2)`,
-    `${N}.s("reese:1").loop(1).attack(.4).release(.8).lpf(saw.range(300, 2400).slow(16)).postgain(.35)`,
-    `${N}.s("hoover:0").attack(.1).clip(1).lpf(saw.range(500, 3500).slow(16)).postgain(.3)`,
-  ])
-}
-
-/** Break, build, drop, twice. Around 112 bars, never quite the same road. */
-const danceForm = (d: Dice, daring = 0): Scene[] => {
-  const intro = d.pick([
-    [scene('intro', 'kick bass riff clap', 'fill'), scene('groove', 'kick bass clap hats riff', 'hole')],
-    [scene('intro', 'kick bass hats'), scene('groove', 'kick2 bass riff hats clap', 'fill')],
-    [scene('intro', 'kick bass hook clap', 'fill'), scene('groove', 'kick2 bass ride clap', 'hole')],
-  ])
-  const pause = d.pick([
-    [scene('break', 'chords'), scene('break', 'chords soft')],
-    [scene('break', 'soft'), scene('break', 'chords soft')],
-    [scene('break', 'chords soft')],
-  ])
-  const build = scene('build', 'chords soft roll', 'hole')
-  const first = [scene('drop', 'kick bass hook clap', 'fill'), scene('drop', 'kick bass hook clap hats', 'hole')]
-  // The part without the tune: kick and riff alone, so the tune is missed.
-  const middle = d.pick([
-    [scene('groove', 'kick2 bass riff clap', 'fill'), scene('groove', 'kick2 bass riff hats clap', 'hole')],
-    [scene('groove', 'kick2 bass clap ride', 'fill'), scene('groove', 'kick2 bass riff clap ride', 'hole')],
-  ])
-  const last = [scene('drop', 'kick bass hook2 clap hats', 'fill'), scene('drop', 'kick2 bass hook2 clap ride', 'fill')]
-  const out = scene('groove', 'kick2 bass hats clap', 'hole')
-  // Some tracks throw the first drop without asking.
-  return d.chance(daring)
-    ? [...intro, ...first, ...middle, ...pause, build, ...last, out]
-    : [...intro, ...pause, build, ...first, ...middle, scene('break', d.pick(['chords soft', 'chords hook'])), build, ...last, out]
-}
-
-/** Machines come in one by one, one hole in the middle, no big theatre. */
-const clubForm = (d: Dice): Scene[] => [
-  ...d.pick([
-    [scene('intro', 'kick bass'), scene('groove', 'kick bass hats'), scene('groove', 'kick bass hats clap', 'hole')],
-    [scene('intro', 'kick bass hats'), scene('groove', 'kick bass hats clap'), scene('groove', 'kick bass hats perc', 'fill')],
-    [scene('intro', 'kick bass perc'), scene('groove', 'kick bass perc hats', 'fill')],
-  ]),
-  scene('peak', 'kick bass hats clap riff'), scene('peak', 'kick2 bass hats perc riff', 'hole'),
-  ...d.pick([
-    [scene('break', 'chords soft hats'), scene('build', 'chords soft hats perc', 'hole')],
-    [scene('break', 'texture soft'), scene('build', 'texture soft roll', 'hole')],
-    [scene('build', 'bass soft perc', 'hole')],
-  ]),
-  scene('drop', 'kick bass hook perc ride'), scene('drop', 'kick2 bass hook perc ride texture', 'fill'),
-  ...d.pick([
-    [scene('groove', 'kick bass2 perc ride'), scene('groove', 'kick2 bass2 perc ride riff', 'hole')],
-    [scene('groove', 'kick2 bass2 clap hats texture', 'fill'), scene('peak', 'kick2 bass2 perc hats hook', 'hole')],
-  ]),
-  scene('drop', 'kick2 bass hook2 perc ride chords'), scene('drop', 'kick2 bass2 hook2 perc ride', 'fill'),
-  scene('groove', 'kick bass perc hats', 'hole'),
-]
-
-/** Verse, chorus, bridge. */
-const songForm = (d: Dice): Scene[] => {
-  const verse = [scene('groove', 'kick bass soft clap', 'hole'), scene('groove', 'kick bass soft clap hats', 'fill')]
-  const chorus = (tune: string) => [scene('drop', `kick2 bass2 ${tune} clap hats chords`, 'fill'), scene('drop', `kick2 bass2 ${tune} clap ride chords`, 'hole')]
-  return [
-    d.pick([scene('intro', 'kick bass riff'), scene('intro', 'kick riff hats chords'), scene('intro', 'kick bass hook clap')]),
-    ...verse,
-    scene('build', 'chords riff roll', 'hole'),
-    ...chorus('hook'),
-    scene('groove', 'kick bass riff clap', 'fill'),
-    ...(d.chance(0.6) ? [verse[1]] : []),
-    ...d.pick([[scene('break', 'chords soft')], [scene('break', 'chords'), scene('break', 'chords soft hats')]]),
-    scene('build', 'chords riff roll', 'hole'),
-    ...chorus('hook2'),
-    scene('groove', 'kick bass riff hats', 'hole'),
-  ]
-}
-
-// ---- rhythm and harmony shared by several styles
-
-const HALF_TIME = [[4, 4, 4, 4], [6, 6, 4], [3, 3, 2, 4, 4], [8, 4, 4], [6, 2, 4, 4], [-4, 4, 4, 4]]
-const SYNCOPATED = [[3, 3, 2, 3, 3, 2], [2, 2, 2, 2, 2, 2, 2, 2], [4, 2, 2, 4, 4], [3, 3, 2, 4, 4], [3, 3, 3, 3, 4], [4, 4, 2, 2, 2, 2], [3, 1, 2, 2, 3, 1, 2, 2], [-2, 2, 2, 2, 4, 2, 2]]
-const STABS = [[3, -3, 2, -8], [-4, 2, -2, 3, -5], [2, -4, 2, -8], [-6, 2, -4, 2, -2], [3, 3, -10], [-2, 2, -4, 2, 2, -4]]
-const PEDAL = [[0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 0, 6], [0, 0, 5, 6], [0, 0, 2, 0]]
-
-const RIDE_909 = 's("rd*8").bank("RolandTR909").decay(.25).gain("[.3 .6]*4")'
-const CLOSED = (d: Dice, sound: string) => `${sound}.gain("[${d.pick(['.25 .5 .15 .55', '.4 .2 .7 .3', '.3 .6 .9 .5', '.2 .4 .8 .3'])}]*4").pan(sine.range(.35, .65).fast(3))`
-
-const technoDrums = (d: Dice): Track['parts'] => {
-  const clap = d.pick(['cp', '[cp,sd:2]', 'cp:1', 'rim'])
-  const toy = d.pick(['rim:1', 'misc:0', 'misc:1', 'misc:3', 'lt', 'cb', 'tb'])
-  return {
-    clap: d.pick([`s("~ ${clap} ~ ${clap}")`, `s("<[~ ${clap} ~ ${clap}]!3 [~ ${clap} ~ [${clap} ~ ~ ${clap}]]>")`]),
-    perc: `stack(
-  s("~ ${clap} ~ ${clap}").gain(.9),
-  s("${toy}(${d.pick([5, 7, 9, 11])},16,${d.pick([1, 2, 3])})").speed("<1 ${d.pick(['.84', '1.2', '.75'])}>").pan(sine.range(.2, .8)).delay(.3).delaytime(.168).delayfeedback(.4).gain(.55)${d.pick(['', `,
-  s("${d.pick(['lt', 'mt', 'ht'])}(3,16,${d.pick([4, 6, 7])})").gain("<.6 .4>").pan(.35)`])}
-)`,
-    roll: snareRoll('sd:2'),
-    hats: d.pick([
-      `stack(s("[~ oh:2]*4").decay(.16), ${CLOSED(d, 's("hh:2*16")')})`,
-      `stack(s("[~ oh]*4").bank("RolandTR909").decay(.12).gain(.7), ${CLOSED(d, 's("hh:1*16").degradeBy(.2)')})`,
-      `s("[~ oh:3]*4").decay(${d.pick(['.1', '.16', '.24'])})`,
-      CLOSED(d, 's("hh*16").bank("RolandTR909").decay(perlin.range(.03, .09))'),
-    ]),
-    ride: d.pick([
-      `stack(${RIDE_909}, s("[~ oh:2]*4").decay(.15), ${CLOSED(d, 's("hh:4*16")')})`,
-      `stack(s("[~ oh:3]*4").decay(.2), ${CLOSED(d, 's("sh*16")')}, s("rd*4").decay(.3).gain(.5))`,
-    ]),
-  }
-}
-
 const acidLine = (d: Dice, h: Harmony, octave: number) => {
   const steps = (p: number, yes: () => string) => Array.from({ length: 16 }, () => (d.chance(p) ? yes() : '0')).join(' ')
   const pool = d.pick([[0, 0, 0, 7, 7, 2], [0, 0, 7, 4, 6], [0, 0, 0, 7, 1, 6], [0, 7, 0, 7, 3, 4]])
@@ -215,7 +89,7 @@ const chipChords = (d: Dice, h: Harmony) => `${h.arp(d.pick([[0, 2, 4, 7], [0, 4
 const FULL = ['f', 'gb', 'g', 'ab', 'a', 'bb', 'b', 'c']
 /** Where the kick carries the key, only roots with weight are allowed. */
 export const keysFor = (genre: GenreId): readonly string[] =>
-  genre === 'hardstyle' || genre === 'gabber' || genre === 'ebm' ? FULL.slice(0, 5) : genre === 'electropop' || genre === 'chiptune' ? [...FULL, 'db', 'd', 'eb', 'e'] : FULL
+  genre === 'hardstyle' || genre === 'gabber' || genre === 'ebm' ? FULL.slice(0, 5) : genre === 'electropop' || genre === 'chiptune' || genre === 'disco' || genre === 'hiphop' ? [...FULL, 'db', 'd', 'eb', 'e'] : FULL
 
 export const STYLES = {
   euphoric: {
@@ -426,6 +300,9 @@ export const STYLES = {
   },
 
   ...EBM,
+  ...CLUB,
+  ...DEEP,
+  ...WARM,
 
   // ---- industrial
   'rhythmic noise': {
@@ -541,9 +418,11 @@ export const STYLES = {
 type Role = 'stab' | 'pad' | 'pluck' | 'roll' | 'anthem'
 const BEDS = ['choir', 'junostrings', 'oberheim', 'polymoog', 'prophet']
 const HARD: Record<Role, string[]> = { stab: ['ravekeys', 'jp8k', 'viva', 'orchhit', 'tropics'], pad: BEDS, pluck: ['syncpluck', 'anjuna', 'millennium', 'chonk'], roll: ['boog', 'staccato', 'shock'], anthem: ['jp8k', 'saws96', 'swarm'] }
-const CLUB: Record<Role, string[]> = { ...HARD, stab: ['jupiter', 'chonk', 'syncpluck', 'polymoog', 'prophet', 'daft'], pluck: ['syncpluck', 'chonk', 'daft', 'fmpluck'], roll: ['boog', 'moog', 'cabinet', 'shock'] }
+const NIGHT: Record<Role, string[]> = { ...HARD, stab: ['jupiter', 'chonk', 'syncpluck', 'polymoog', 'prophet', 'daft'], pluck: ['syncpluck', 'chonk', 'daft', 'fmpluck'], roll: ['boog', 'moog', 'cabinet', 'shock'] }
 const POP: Record<Role, string[]> = { ...HARD, stab: ['jupiter', 'brass80', 'jump', 'ravekeys', 'oberheim'], pluck: ['syncpluck', 'anjuna', 'daft', 'fmpluck'], roll: ['moog', 'juno', 'lately'] }
-const BAND: Record<GenreId, Record<Role, string[]>> = { electropop: POP, ebm: CLUB, techno: CLUB, acid: CLUB, industrial: CLUB, hardtechno: HARD, hardstyle: HARD, gabber: HARD, chiptune: POP }
+const SOFT: Record<Role, string[]> = { ...NIGHT, stab: ['jupiter', 'polymoog', 'prophet', 'oberheim'], pad: ['junostrings', 'polymoog', 'prophet', 'oberheim'], roll: ['moog', 'juno', 'boog'] }
+const BAND: Record<GenreId, Record<Role, string[]>> = { electropop: POP, ebm: NIGHT, techno: NIGHT, acid: NIGHT, industrial: NIGHT, hardtechno: HARD, hardstyle: HARD, gabber: HARD, chiptune: POP,
+  house: SOFT, trance: HARD, 'drum and bass': NIGHT, 'uk bass': SOFT, dub: SOFT, disco: POP, hiphop: SOFT }
 /** Gives every track its own band: one recording per role, the same in all its parts. */
 export function hire(d: Dice, genre: GenreId, parts: Track['parts']): Track['parts'] {
   const band = Object.fromEntries(Object.entries(BAND[genre]).map(([role, names]) => [role, d.pick(names)]))
