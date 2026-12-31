@@ -340,6 +340,8 @@ uniform vec4 eye;
 uniform vec4 path[TAIL];
 uniform mat3 camera;
 uniform int here;
+/** The comet is drawn this much bigger. */
+uniform float big;
 vec4 trail() { return vec4(.002 + .03 * eye.w, .0, .3 + .5 * eye.w, .0); }
 vec3 sky(vec3 ray) {
   vec3 a = abs(ray);
@@ -437,13 +439,13 @@ vec3 draw(vec2 p) {
     float h = clamp(dot(p - a.xy, along) / max(dot(along, along), 1e-7), 0., 1.);
     vec4 q = mix(a, b, h);
     if (q.z > near) continue;
-    float wide = (.05 + .16 * q.w + .12 * abs(sound(q.w * .9 + .05)) * lead) * (1. - q.w * .5);
+    float wide = (.05 + .16 * q.w + .12 * abs(sound(q.w * .9 + .05)) * lead) * (1. - q.w * .5) * big;
     float g = exp(-length(p - q.xy) * q.z / LENS_LENGTH / wide) * pow(1. - q.w, 1.6);
     if (g > glow) { glow = g; old = q.w; }
   }
   c += mix(vec3(1), ink(old * .6 + time * .02), smoothstep(0., .25, old)) * glow * (.9 + .7 * energy);
   if (path[0].w < 1. && path[0].z < near) {
-    float d = length(p - path[0].xy) * path[0].z / LENS_LENGTH;
+    float d = length(p - path[0].xy) * path[0].z / LENS_LENGTH / big;
     c += vec3(1) * smoothstep(.13 + .05 * kick, .05, d) * 1.5 + ink(.05) * (.025 + .03 * kick + .06 * drop) / (d * d + .03) * .8;
   }
   return c;

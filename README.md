@@ -75,6 +75,37 @@ The planets are the genres, and the set is a comet among them. It circles the pl
 
 The kick moves the pictures instead of flashing them, but they are still fast and bright. If your system asks for reduced motion, they stay calmer.
 
+## A chat that votes
+
+The stream functions are off unless you ask for them when you start the server:
+
+```sh
+pnpm stream              # instead of pnpm dev
+PORT=5299 pnpm stream    # on another port
+TWITCH=name pnpm stream  # with the name of your channel
+```
+
+In PowerShell on Windows it is `$env:TWITCH="name"; pnpm stream`.
+
+The chat, below the demos or under **more**, lets an audience choose where the set goes. Every track is one round with four genres to choose from: three neighbours of the one that plays and one from far away. A viewer types the number, `!dub` or a style such as `!jungle`. Everybody has one vote and the last one counts. The winner is the next track. If nobody votes, chance decides.
+
+The DJ hears who won and writes the track. It gets a good minute for that, so the round closes earlier when a DJ plays. If it is late or there is none, the autopilot plays a track of that genre. The DJ is told the name of the genre and nothing else that a viewer wrote.
+
+The line below the track has the rules:
+
+| Rule | What it does |
+|---|---|
+| **vote on** | Every track, every second one and so on. In between the DJ goes its own way |
+| **stream shows** | The code, the pictures, or both in turns: the pictures take over for a drop and for the beginning and the end of a vote |
+| **calm pictures** | The pictures in the stream window move less, and the five that flicker most stay away. On from the start. This is no guarantee for photosensitive viewers, so warn them all the same |
+| **chat pulls the leash** | Viewers type `!short` or `!long`. A pull lasts a minute, and the leash moves to the side with more hands. You can still drag it yourself |
+
+**Stream window**, next to **Visuals**, is what the audience sees: the title, the running code, the DJ on its leash and the vote, without your controls. It says that an AI plays by writing code, whether it is writing right now, and also when the autopilot stands in. A track counts as the DJ's own only if it sent code for it, not just the name of a style. Capture this window, not the app, and take the sound from the app.
+
+In the visuals the votes are at the bottom. When a round begins and before it closes, the planets come on with the names of the choices, and the comet leans to where the votes are.
+
+The chat is the one of a Twitch channel: type its name and click **Let its chat vote**. strudelwerk only reads, it needs no account and never writes there. Twitch does not document reading without an account, so this may end one day. As a stream arrives some seconds late, the clock runs out ten seconds before the votes are counted. **Invent a chat** makes one up, to try everything without a stream. You can vote along in the line below the track, and **Next track** counts early. These rules stay after a reload.
+
 ## Demo genres
 
 They play without a DJ, one composed track after another. Every track has its own key, tempo, chords, tune, sounds and form.
@@ -116,16 +147,15 @@ The five guitars (clean, nylon, lead, power chords, palm mutes) are made from re
 
 ### Studio loops
 
-With loops the demo genres sound a lot more like records. They come from [MusicRadar's SampleRadar](https://www.musicradar.com/news/tech/free-music-samples-royalty-free-loops-hits-and-multis-to-download), free to use in music but not to be handed on, so everybody fetches their own copy (about 4 GB) into `.cache`. You need [uv](https://docs.astral.sh/uv/).
+With loops the demo genres sound a lot more like records. They come from [MusicRadar's SampleRadar](https://www.musicradar.com/news/tech/free-music-samples-royalty-free-loops-hits-and-multis-to-download), free to use in music but not to be handed on, so everybody fetches their own copy into `.cache`. You need [uv](https://docs.astral.sh/uv/) and about 8 GB of space.
 
 ```sh
-uv run scripts/packs.py    # download
-uv run scripts/kits.py     # bands that fit together, for the demo genres
-uv run scripts/synths.py   # single notes as instruments
-uv run scripts/loops.py index  # 3500 loops the DJ can search and fit to any key and tempo
+pnpm loops
 ```
 
-Hard kicks come from your own files in `.cache/hardstyle`. Without any of this the genres play on synthesisers.
+It downloads several GB, puts bands together for the demo genres, makes instruments out of single notes and indexes 3500 loops the DJ can search and fit to any key and tempo. If it is interrupted, start it again.
+
+Ten hardstyle kicks and ten basses to go with them ship with the repo. More can come from your own files in `.cache/hardstyle`, put them there before you run it. Without any of this the genres play on synthesisers.
 
 ## How it works
 
@@ -147,6 +177,9 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 - **`src/engine/tape.ts`** always records the last 45 seconds, `moments.ts` cuts the kept bars out of it.
 - **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `edit.ts` moves them by hand, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves your computer, the DJ only gets notes.
 - **`src/noise/`** does the same for noises: `ear.ts` cuts one out of the recording, finds its pitch and its job, `session.ts` lets it play next to the code of its layer. `shelf.ts` keeps the noises in the browser's own storage, so they survive a reload and go nowhere else.
+- **`src/chat/`** is the vote: `ballot.ts` reads and counts votes, `session.ts` runs a round per track, `tug.ts` pulls the leash, `crowd.ts` is the invented chat.
+- **`src/chat/twitch.ts`** reads the chat of a channel.
+- **`src/stream/`** is the stream window. It draws what `feed.ts` sends and never loads the player.
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
 - **`src/visuals/`** is the second window: `feed.ts` answers it from the app, `signal.ts` turns that into movement, `director.ts` chooses the picture, `page.ts` sets the code in lines, `voyage.ts` knows the planets and flies the comet, `shaders.ts` holds all pictures and `screen.ts` draws them.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.
@@ -195,6 +228,7 @@ Early and loud.
 - Wavetables from [uzu-wavetables](https://github.com/tidalcycles/uzu-wavetables)
 - Synths, keys, strings and winds recorded with [Surge XT](https://surge-synthesizer.github.io), from presets by its authors and community. Who made which one is in `scripts/instruments.py`
 - Guitars from [FreePats](https://freepats.zenvoid.org) (CC0)
+- Hardstyle kicks by [Harha](https://freesound.org/people/Harha/), from the packs [Harha's Hardstyle Kicks](https://freesound.org/people/Harha/packs/18234/) and [Hardstyle Kick Pack 01](https://freesound.org/people/Harha/packs/8087/) (CC0). One of them, `harhareverse`, is [Hardstyle Kick 01 (Reversed Bass)](https://freesound.org/s/129074/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened, resampled and levelled. The reverse and distorted basses are made from the tails of the CC0 ones, see `scripts/kicks.py`
 
 These instruments are part of the repository. Drums, wavetables and studio loops are not, they are downloaded to your machine. Packs that the DJ adds during a set come from GitHub under their own licences.
 

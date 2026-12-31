@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "soundfile", "librosa", "pedalboard"]
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["numpy", "soundfile", "librosa", "numba>=0.61", "pedalboard"]
 # ///
 """Puts bands together from the loops in .cache/packs and writes them to .cache/kits.
 
@@ -143,7 +143,7 @@ POP = {"Hotter Than You": 130, "Brown Hoops": 130, "I Need You": 130, "Man Style
 # ---- files
 
 ALL = sorted(p for p in PACKS.rglob("*") if p.suffix.lower() in (".wav", ".aif"))
-REL = {p: str(p.relative_to(PACKS)) for p in ALL}
+REL = {p: p.relative_to(PACKS).as_posix() for p in ALL}
 
 
 def tempo_of(path: Path, seconds: float) -> float:
@@ -432,7 +432,7 @@ def main():
             key, audio = walk(folder, parts, speed, take + i % 2)
             add(genre, style, speed, key, audio)
     for genre, style, folder, bpm, parts in SONGS:
-        files = {part: next((p for p in ALL if str(p.parent).endswith(folder) and (p.stem == name or folder.startswith(("berlin", "dutch")) and name in p.stem)), None) for part, name in parts.items()}
+        files = {part: next((p for p in ALL if p.parent.as_posix().endswith(folder) and (p.stem == name or folder.startswith(("berlin", "dutch")) and name in p.stem)), None) for part, name in parts.items()}
         if wanted(genre) and files["hook"]:
             files = {k: p for k, p in files.items() if p and bars_of(p)}
             key = guess(files.get("bass", files["hook"]))

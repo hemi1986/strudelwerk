@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { compile } from '../src/engine/compile'
 import { arrange, write } from '../src/engine/composer'
-import { composeFromKit, type Kit } from '../src/engine/kits'
+import shipped from '../public/instruments/index.json'
+import { composeFromKit, kicksFor, type Kit } from '../src/engine/kits'
 import { STYLE_NAMES, STYLES } from '../src/engine/styles'
 import { type Slot, type Track, VOICE_OF } from '../src/engine/track'
 
@@ -23,6 +24,27 @@ describe('studio kits', () => {
       for (const [slot, code] of Object.entries(track.parts) as [Slot, string][]) {
         expect(code).not.toContain('undefined')
         await compile(VOICE_OF[slot], code)
+      }
+    }
+  })
+  it('finds a kick for every style, whatever is installed', () => {
+    for (const style of STYLE_NAMES) {
+      const all = kicksFor(style)
+      const none = kicksFor(style, [])
+      expect(Boolean(none?.length), style).toBe(Boolean(all?.length))
+      for (const name of none ?? []) expect(shipped, name).toHaveProperty(name)
+      if (all?.some((name) => name.startsWith('kick'))) expect(kicksFor(style, ['kickdist', 'kickreverse', 'kickzaag', 'kickpsy'])!.length).toBeGreaterThan(none!.length)
+    }
+  })
+  it('puts reverse and distorted basses between short kicks, and no second bass', () => {
+    for (const [style, bass] of [['reverse', 'harharev'], ['euphoric', 'harharev'], ['raw', 'harhadist']]) {
+      const tracks = Array.from({ length: 40 }, (_, seed) => composeFromKit(seed, 'hardstyle', KITS, { style })!)
+      const withBass = tracks.filter((t) => new RegExp(`${bass}\\d`).test(t.parts.kick!))
+      expect(withBass.length, style).toBeGreaterThan(3)
+      expect(withBass.length, style).toBeLessThan(37)
+      for (const t of withBass) {
+        expect(t.parts.kick).toContain('.clip(0.5)')
+        expect(t.parts.bass).toBeUndefined()
       }
     }
   })

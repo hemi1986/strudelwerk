@@ -2,6 +2,7 @@ import type { Brief } from '../engine/composer'
 import { player } from '../engine/player'
 import { moved } from '../engine/shape'
 import { moments } from '../engine/moments'
+import { chat } from '../chat/session'
 import { hum } from '../hum/session'
 import { noises } from '../noise/session'
 import { LAYERS, type LayerName } from '../engine/types'
@@ -37,6 +38,8 @@ class AgentLink {
   /** The last Zuruf, until the DJ has answered it with music. */
   wish: { text: string; heard: boolean } | null = null
   private events: string[] = []
+  /** Titles of the tracks the DJ wrote itself, unlike those of the autopilot. */
+  private wrote = new Set<string>()
   /** What the DJ has heard since its last track, for the notebook. */
   private asked: string[] = []
   private askedFor: unknown = null
@@ -50,6 +53,11 @@ class AgentLink {
   /** Seconds since the DJ last did anything, 0 while it listens. */
   get quiet() {
     return this.listening ? 0 : Math.floor((performance.now() - this.lastSeen) / 1000)
+  }
+
+  /** Is the running track the DJ's own? */
+  get plays() {
+    return player.running && this.wrote.has(player.conductor.track.title)
   }
 
   connect() {
@@ -78,6 +86,7 @@ class AgentLink {
       if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(reply))
     }
     player.onBar = () => this.isDue() && this.wake?.()
+    chat.meet(this)
     hum.tell = (event) => this.tell(event)
     noises.tell = (event) => this.tell(event)
     moments.tell = (event) => this.tell(event)
@@ -110,7 +119,8 @@ class AgentLink {
   }
 
   private isDue() {
-    if (!player.running) return false
+    // While a chat votes, nobody knows what comes next.
+    if (!player.running || chat.open) return false
     const { track, left } = player.conductor
     return !player.queue.length && left <= TRACK_NOTICE && this.askedFor !== track
   }
@@ -130,6 +140,8 @@ class AgentLink {
       const result = await player.playTrack(brief, start === 'soon')
       if ('errors' in result) return result
       notePair(this.name, this.leash, this.asked.splice(0), running && { title: running.title, style: running.style, key: running.key, bpm: running.bpm }, result, { thought, start, ...brief })
+      // With only a style in the brief, the app has composed it.
+      if (Object.keys(brief.parts ?? {}).length) this.wrote.add(result.title)
       if (thought) this.thought = thought
       this.answered()
       return wait ? { ...result, ...(await this.next()) } : result

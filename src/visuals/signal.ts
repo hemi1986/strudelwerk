@@ -1,5 +1,6 @@
 import type { LayerName, Voice } from '../engine/types'
 import { DrumEar } from '../ui/beat'
+import type { Rules, Vote } from '../chat/session'
 import type { Place } from './voyage'
 
 /** The screen asks here, every open app answers. */
@@ -28,6 +29,27 @@ export interface Frame {
   /** The planet of the genre that plays, and of the track after this one if the DJ has sent it. */
   place: Place
   next: Place | null
+  /** Where a chat may choose, the round that is open. */
+  vote: Vote | null
+  /** What only the stream window shows. */
+  stage: {
+    style: string
+    tonic: string
+    form: string[]
+    scene: number
+    /** Null if nobody but the autopilot plays. */
+    dj: string | null
+    /** The DJ wrote the running track itself. */
+    own: boolean
+    /** Seconds it has been writing, 0 while it listens. */
+    writing: number
+    thought: string
+    leash: number
+    view: Rules['view']
+    calm: boolean
+    wait: number | null
+    hands: { short: number; long: number } | null
+  }
   /** Bars until this track ends. */
   left: number
   /** The code that is playing. */
@@ -64,7 +86,7 @@ export class Senses {
   private claps = new DrumEar()
   private before = ''
 
-  constructor(private calm = false) {}
+  constructor(public calm = false) {}
 
   /** @param now, passed in seconds */
   feel(frame: Frame | null, now: number, passed: number) {

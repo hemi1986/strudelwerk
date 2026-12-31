@@ -146,10 +146,12 @@ export class Player {
   private async loadKits() {
     const res = await fetch('/kits/kits.json')
     if (!res.headers.get('content-type')?.includes('json')) return
-    this.kits = await res.json()
+    const sounds = await (await fetch('/kits/sounds.json')).json()
+    const kicks = Object.keys(sounds).filter((name) => name.startsWith('kick'))
+    this.kits = (await res.json()).map((kit: Kit) => ({ ...kit, kicks }))
     const loops = this.kits.flatMap(({ id, files }) => Object.entries(files).map(([part, file]) => [`${id}_${part}`, [file]]))
     await samples(Object.fromEntries(loops), '/kits/')
-    await samples(await (await fetch('/kits/sounds.json')).json(), '/kits/')
+    await samples(sounds, '/kits/')
     await samples(await (await fetch('/kits/instruments.json')).json(), '/kits/')
   }
 

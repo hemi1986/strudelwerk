@@ -50,7 +50,7 @@ export function Guests({ layer }: { layer: LayerName }) {
     const left = player.running ? n.from - Math.floor(player.position) : 0
     return (
       <div className="guest" key={n.id}>
-        <CodeLayer player={player} layer={layer} code={n.code} label="you" />
+        <CodeLayer sounding={player} layer={layer} code={n.code} label="you" />
         <span>
           {left > 0 && <small>in {left}</small>}
           <button title="Click for another role" onClick={() => noises.turn(n).catch(failed)}>{n.role}</button>

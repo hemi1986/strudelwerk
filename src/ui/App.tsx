@@ -8,6 +8,9 @@ import { noises } from '../noise/session'
 import { GENRE_BOOK, HIT } from '../engine/genres'
 import { SCENE } from '../engine/track'
 import { GENRES, LAYERS, type GenreId, type LayerName } from '../engine/types'
+import { chat } from '../chat/session'
+import { STREAM } from '../mode'
+import { ChatButton, ChatDesk } from './ChatDesk'
 import { CodeLayer } from './CodeLayer'
 import { Sound } from './Sound'
 import { Dancer } from './Dancer'
@@ -16,6 +19,7 @@ import { Kept, KeepButton, KeepTrouble } from './Keep'
 import { Guests, NoiseButton, NoiseMessage } from './NoiseDesk'
 import { Scope } from './Scope'
 import { useFrame } from './useFrame'
+import { momentNow } from '../visuals/feed'
 
 /** Kept from the start: Strudel puts its own `open` into the global scope with the first code it reads. */
 const openWindow = window.open.bind(window)
@@ -24,6 +28,8 @@ const THINKING = 15
 /** From here on it may be stuck, and only the human can tell. */
 const STUCK = 240
 const clock = (s: number) => (s < THINKING ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)
+
+const moment = () => ({ ...momentNow(), leash: agent.leash, name: agent.name })
 
 export function App() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(player.loadedUp ? 'ready' : 'idle')
@@ -66,6 +72,8 @@ export function App() {
 
   const next = () => {
     if (player.conductor.track) noteVerdict(player.conductor.track.title, 'skipped')
+    // With a vote open, the button counts early.
+    if (chat.open) return void chat.closeNow()
     if (!player.skip()) agent.tell('The human wants the next track now. Send one with start: "soon"')
   }
 
@@ -112,6 +120,7 @@ export function App() {
 
   // No opener: a window of its own process, so heavy pictures cannot disturb the music.
   const visuals = <button className="screen" title="Opens a window for the projector. Click it for full screen" onClick={() => openWindow('/visuals.html', '_blank', 'popup,noopener,width=1280,height=720')}>Visuals</button>
+  const stream = <button title="What the audience of a stream sees: the code, the DJ, the vote and the pictures. Capture this window" onClick={() => openWindow('/stream.html', '_blank', 'popup,noopener,width=1280,height=720')}>Stream window</button>
   const demos = (
     <nav aria-label="Demo genres">
       <small>demos</small>
@@ -146,7 +155,9 @@ export function App() {
             <summary>more{moments.list.length > 0 && `, ${moments.list.length} kept`}</summary>
             <div>
               {visuals}
+              {STREAM && stream}
               {demos}
+              {STREAM && <ChatButton />}
               <Kept />
             </div>
           </details>
@@ -177,6 +188,7 @@ export function App() {
           <HumMessage />
           <NoiseMessage />
           {!running && demos}
+          {STREAM && !running && <div><ChatButton /> {stream}</div>}
           {status === 'loading' && <p>loading {progress} …</p>}
           {status === 'error' && <p role="alert">Loading failed: {progress}. Try again.</p>}
           {track && (
@@ -192,6 +204,7 @@ export function App() {
               {player.queue[0] && <small>then: {player.queue[0].title}</small>}
             </div>
           )}
+          <ChatDesk />
           <KeepTrouble />
           <div className="voice">
             {agent.thought && <p className="thought">{agent.thought}</p>}
@@ -200,7 +213,7 @@ export function App() {
         <div className="code">
           {LAYERS.map((l) => (
             <Fragment key={l}>
-              {shown(l) && <CodeLayer player={player} layer={l} code={running ? (timeline.at(l, bar)?.code ?? null) : null} />}
+              {shown(l) && <CodeLayer sounding={player} layer={l} code={running ? (timeline.at(l, bar)?.code ?? null) : null} />}
               {l === 'lead' && <Tune />}
               <Guests layer={l} />
             </Fragment>
@@ -231,7 +244,7 @@ export function App() {
         </aside>
       </div>
       <Scope player={player} />
-      <Dancer />
+      <Dancer moment={moment} onPull={(leash) => (agent.leash = leash)} onDone={() => agent.tell('Leine changed')} />
     </main>
   )
 }
