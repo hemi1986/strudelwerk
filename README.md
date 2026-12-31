@@ -147,7 +147,7 @@ The five guitars (clean, nylon, lead, power chords, palm mutes) are made from re
 
 ### Studio loops
 
-With loops the demo genres sound a lot more like records. They come from [MusicRadar's SampleRadar](https://www.musicradar.com/news/tech/free-music-samples-royalty-free-loops-hits-and-multis-to-download), free to use in music but not to be handed on, so everybody fetches their own copy into `.cache`. You need [uv](https://docs.astral.sh/uv/) and about 8 GB of space.
+With loops the demo genres sound a lot more like records. They come from [MusicRadar's SampleRadar](https://www.musicradar.com/news/tech/free-music-samples-royalty-free-loops-hits-and-multis-to-download), free to use in music but not to be handed on, so everybody fetches their own copy into `.cache`. You need [uv](https://docs.astral.sh/uv/) and about 8 GB of space. On Ubuntu and Debian, WSL included, also `sudo apt install libatomic1`.
 
 ```sh
 pnpm loops

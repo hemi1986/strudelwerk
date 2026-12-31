@@ -85,10 +85,21 @@ def fetch(url: str, first: int, last: int) -> bytes:
     raise OSError(f"gave up on {url}: {error}")
 
 
+def size_of(url: str) -> int:
+    # The name lookup likes to fail for a moment, on WSL above all.
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(request(url), timeout=60) as r:
+                return int(r.headers["Content-Length"])
+        except OSError as e:
+            error = e
+        time.sleep(1 + attempt * 2)
+    raise OSError(f"gave up on {url}: {error}")
+
+
 def contents(url: str) -> list[zipfile.ZipInfo]:
     """Reads the table of contents from the end of the archive."""
-    with urllib.request.urlopen(request(url), timeout=60) as r:
-        size = int(r.headers["Content-Length"])
+    size = size_of(url)
     start = max(0, size - 500_000)
     tail = fetch(url, start, size - 1)
     # zipfile corrects offsets for data missing in front, undo that.
@@ -146,6 +157,8 @@ def main():
             if done % 250 == 0:
                 print(f"{done}/{len(jobs)}", flush=True)
         print(f"done: {done}, failed: {failed}")
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
