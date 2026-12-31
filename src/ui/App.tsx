@@ -4,6 +4,7 @@ import { noteVerdict } from '../agent/pairs'
 import { showGenrePad, Surface } from '../agent/surfaces'
 import { moments } from '../engine/moments'
 import { player } from '../engine/player'
+import { noises } from '../noise/session'
 import { GENRE_BOOK, HIT } from '../engine/genres'
 import { SCENE } from '../engine/track'
 import { GENRES, LAYERS, type GenreId, type LayerName } from '../engine/types'
@@ -43,6 +44,7 @@ export function App() {
     setStatus('loading')
     try {
       await player.load(setProgress)
+      await noises.wake()
     } catch (e) {
       console.error(e)
       setProgress(e instanceof Error ? e.message : String(e))
