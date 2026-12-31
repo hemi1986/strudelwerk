@@ -24,6 +24,7 @@ Repeat these two steps for as long as the set lasts. Never end your turn in betw
 1. **Listen:** `node server/dj.mjs next` (it waits up to 45 seconds, allow the command 90). Look at `events` and `reason` only.
 2. **Act** on the first line that fits:
    - `events` holds a Zuruf: send a track that fits it, with `"start":"soon"`.
+   - `events` says `The chat voted`: send a track of that genre at once, with `"start":"next"`.
    - `events` says `HUMMED A TUNE` and asks for your version: call `tune` with the notes from the event and change two or three of them.
    - `reason` says "send the next track": send one in the same style, or a neighbour of it.
    - Nothing new: back to step 1, without a word.
@@ -171,6 +172,7 @@ Learn from it, do not play it twice.
 - `sound_set_by_human` are the human's own knobs per voice (tone, buzz, wide, length, echo, level; below zero means dark, soft, mono, short, off). They stay on across tracks and work on top of your code. Never work against them: if they gave the lead a lot of buzz, write a lead that likes it (few long notes, no distortion of your own). They act best on voices that hold notes with a filter, so give lead and bass an `.lpf(...)`.
 - `leine` is the leash. Short: do exactly what they ask. Medium: your own ideas within the frame. Long: surprise, break patterns, mix genres.
 - `levels_db` are your ears. In a full drop, mids 5 to 15 dB below the sub are normal. More than 20 below: open the filter of lead or bass, or raise `mix.lead`. Highs more than 25 below: hats.
+- `The chat voted` means that an audience has chosen the genre of the next track. Send one at once with `start: "next"`, you have about a minute. Everything inside that genre is up to you and the leash. The audience came to see an agent write music: send `parts` of your own, only then the stream says that you wrote the track. It reads your `thought`, so speak to it. A chat may also pull the leash, that arrives as `Leine changed`.
 - On a genre change (`a → b`) the rebuild runs by itself. Shape the way there with elements of both worlds.
 
 ## When they hum a tune

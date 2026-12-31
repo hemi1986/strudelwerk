@@ -8,7 +8,7 @@ import { Senses, type Frame } from '../src/visuals/signal'
 import { placeOf, PLANETS, Voyage } from '../src/visuals/voyage'
 
 const frame = (over: Partial<Frame> = {}): Frame => ({
-  page: 'a', running: true, position: 0, bpm: 130, section: 'groove', title: 'One', place: { planet: 0, second: 0 }, next: null, vote: null, left: 64, code: [], charge: 0,
+  page: 'a', running: true, position: 0, bpm: 130, section: 'groove', title: 'One', place: { planet: 0, second: 0 }, next: null, vote: null, stage: { style: '', tonic: '', form: [], scene: 0, dj: null, own: false, writing: 0, thought: '', leash: 0.6, view: 'turns', wait: null, hands: null }, left: 64, code: [], charge: 0,
   levels: { kick: 0, bass: 0, lead: 0, hats: 0, perc: 0, atmos: 0 }, hits: { kick: 0, perc: 0 }, spectrum: new Uint8Array(128), wave: new Uint8Array(512), ...over,
 })
 

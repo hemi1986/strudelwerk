@@ -1,31 +1,17 @@
+import { AppLine } from './app'
 import { Director, paletteOf, PICTURES, VOYAGE } from './director'
 import { Poll } from './poll'
 import { Screen } from './screen'
-import { CHANNEL, Senses, type Frame } from './signal'
+import { Senses } from './signal'
 import { Voyage } from './voyage'
 
 const canvas = document.querySelector('canvas')!
 const hint = document.querySelector('p')!
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** What the app said last. An answer that never comes must not stop the picture. */
-const app = { frame: null as Frame | null, heard: -Infinity, asked: -Infinity, waiting: false }
-const channel = new BroadcastChannel(CHANNEL)
-channel.onmessage = ({ data }: MessageEvent<Frame>) => {
-  if (typeof data !== 'object') return
-  const now = performance.now()
-  // With several apps open, the one that plays wins.
-  if (!data.running && app.frame?.running && data.page !== app.frame.page && now - app.heard < 1000) return
-  app.frame = data
-  app.heard = now
-  app.waiting = false
-}
-function ask(now: number) {
-  if (app.waiting && now - app.asked < 250) return
-  app.waiting = true
-  app.asked = now
-  channel.postMessage('now?')
-}
+/** Behind the stream window, which has its own vote, its own code and no use for hints. */
+const backdrop = new URLSearchParams(location.search).has('stream')
+const app = new AppLine()
 
 let shown = -Infinity
 const KEYS = 'Click for full screen. Arrow keys change the picture, P shows the planets, C shows the code, space lets it choose again.'
@@ -49,6 +35,8 @@ function run() {
   const senses = new Senses(calm)
   const director = new Director()
   const voyage = new Voyage()
+  document.body.classList.toggle('backdrop', backdrop)
+  if (backdrop) director.wordsHeld = true
   const part = (name: string) => document.querySelector<HTMLElement>(name)!
   const poll = new Poll(part('#vote'), part('#vote h1'), part('#vote time'), part('#vote ol'), part('#names'))
   if (import.meta.env.DEV) Object.assign(window, { visuals: { app, senses, director, screen, voyage } })
@@ -76,8 +64,7 @@ function run() {
   requestAnimationFrame(function tick(now) {
     const passed = Math.max(0, (now - before) / 1000)
     before = now
-    ask(now)
-    const frame = now - app.heard < 1500 ? app.frame : null
+    const frame = app.ask(now)
     senses.feel(frame, now / 1000, Math.min(passed, 0.1))
     voyage.follow(frame, senses, Math.min(passed, 0.1))
     if (director.follow(frame)) screen.change()

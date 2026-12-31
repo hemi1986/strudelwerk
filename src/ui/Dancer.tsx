@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
-import { agent } from '../agent/link'
-import { player } from '../engine/player'
-import { DrumEar, HitFinder, newestHit } from './beat'
+import type { Frame } from '../visuals/signal'
+import { DrumEar, HitFinder } from './beat'
 import { useFrame } from './useFrame'
 
 const MOVES = ['bounce', 'lean', 'bang', 'spin'] as const
@@ -13,41 +12,59 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)')
 const POST = { x: 18, y: 58 }
 /** The dancer's middle on the shortest leash. */
 const NEAR = 150
-const reach = () => innerWidth * 0.55
-const farthest = () => NEAR + agent.leash * reach()
 const MOODS = [[0.34, 'obeys'], [0.67, 'has ideas of its own'], [2, 'breaks out']] as const
 const moodOf = (leash: number) => MOODS.find(([upTo]) => leash < upTo)![1]
 
+/** What it dances to. */
+export interface Moment extends Pick<Frame, 'running' | 'position' | 'bpm' | 'section' | 'levels' | 'hits'> {
+  leash: number
+  name: string
+}
+interface Props {
+  moment: () => Moment | null
+  /** How wide the floor is. */
+  room?: () => number
+  /** The human drags it. Without these it only shows how long the leash is. */
+  onPull?: (leash: number) => void
+  onDone?: () => void
+}
+
 /** The DJ on the dance floor, on a leash. Drag it to make it shorter or longer. It hears the sound itself, not the clock: no kick, no jump. */
-export function Dancer() {
+export function Dancer({ moment, room = () => innerWidth, onPull, onDone }: Props) {
   const root = useRef<SVGSVGElement>(null)
   const rope = useRef<SVGPathElement>(null)
   const held = useRef<number | null>(null)
-  const [leash, show] = useState(agent.leash)
-  const pull = (to: number) => show((agent.leash = Math.max(0, Math.min(1, to))))
-  const done = () => agent.tell('Leine changed')
+  const seen = useRef<Moment | null>(null)
+  const [{ leash, name }, show] = useState({ leash: 0.6, name: 'The DJ' })
+  const reach = () => room() * 0.55
+  const farthest = () => NEAR + (seen.current?.leash ?? leash) * reach()
+  const pull = (to: number) => onPull?.(Math.max(0, Math.min(1, to)))
   const s = useRef({ kick: new DrumEar(), clap: new HitFinder(), hits: 0, hitAt: -9, clapAt: -9, bass: 0, hats: 0, before: 0 })
 
   useFrame(() => {
     const svg = root.current
     if (!svg) return
+    const m = (seen.current = moment())
+    if (m && (Math.abs(m.leash - leash) > 0.004 || m.name !== name)) show({ leash: m.leash, name: m.name })
     const now = performance.now() / 1000
     const d = s.current
     const passed = Math.min(0.1, now - d.before)
     d.before = now
     const set = (part: string, transform: string) => svg.querySelector(`[data-p=${part}]`)?.setAttribute('transform', transform)
-    const awake = player.running && Boolean(player.master)
-    const section = awake ? player.conductor.section : ''
-    const beat = awake ? 60 / player.bpm : 0.5
-    if (awake) {
-      if (d.kick.hear(player.master.thump('kick'), newestHit(player.notes, 'kick', player.time), now)) {
+    const live = m?.running ? m : null
+    const awake = Boolean(live)
+    const section = live?.section ?? ''
+    const beat = live ? 60 / live.bpm : 0.5
+    const position = live?.position ?? 0
+    if (live) {
+      if (d.kick.hear(live.levels.kick, live.hits.kick, now)) {
         d.hits++
         d.hitAt = now
       }
-      if (d.clap.hear(player.master.thump('perc'), now)) d.clapAt = now
+      if (d.clap.hear(live.levels.perc, now)) d.clapAt = now
       const follow = (old: number, level: number) => Math.max(level, old * Math.exp(-passed * 9))
-      d.bass = follow(d.bass, Math.min(1, player.master.thump('bass') * 5))
-      d.hats = follow(d.hats, Math.min(1, player.master.thump('hats') * 14))
+      d.bass = follow(d.bass, Math.min(1, live.levels.bass * 5))
+      d.hats = follow(d.hats, Math.min(1, live.levels.hats * 14))
     }
     const since = now - d.hitAt
     const dancing = awake && since < beat * 2.6
@@ -63,7 +80,7 @@ export function Dancer() {
     if (!awake) tall = 1 + Math.sin(now * 1.6) * 0.03
     else if (!dancing) {
       // A break: sways along, and shakes when the build winds up.
-      turn = Math.sin((player.position * TAU) / 2) * 7
+      turn = Math.sin((position * TAU) / 2) * 7
       if (section === 'build') x = Math.sin(now * 70) * 2.5
     } else {
       const power = wild ? 1 : 0.6
@@ -76,7 +93,7 @@ export function Dancer() {
     }
     if (calm.matches) [x, y, turn, wide, tall] = [0, y * 0.12, 0, 1, 1]
     // Strolls along the front of the stage while it dances, 32 bars there and back.
-    const stroll = awake && !calm.matches ? Math.sin((player.position * TAU) / 32) * 0.5 + 0.5 : 0.5
+    const stroll = awake && !calm.matches ? Math.sin((position * TAU) / 32) * 0.5 + 0.5 : 0.5
     // Held, it hangs where the hand is, which is as far as the leash will go.
     const middle = held.current !== null ? farthest() : NEAR + stroll * (farthest() - NEAR)
     svg.style.transform = `translateX(${middle - 70}px)`
@@ -103,7 +120,7 @@ export function Dancer() {
     <svg className="rope" aria-hidden="true">
       <path ref={rope} />
       <rect x={POST.x - 4} y={140 - POST.y - 6} width={8} height={POST.y + 6} />
-      <text x={POST.x + 14} y={140 - POST.y - 14}>Leine: {agent.name} {moodOf(leash)}</text>
+      <text x={POST.x + 14} y={140 - POST.y - 14}>Leine: {name} {moodOf(leash)}</text>
     </svg>
     <svg
       ref={root} className="dancer" viewBox="-70 -118 140 122" tabIndex={0} role="slider" aria-label="Leine. The DJ dances on it, drag it to change its length"
@@ -116,14 +133,14 @@ export function Dancer() {
       onPointerMove={(e) => held.current === e.pointerId && pull((e.clientX - NEAR) / reach())}
       onLostPointerCapture={() => {
         held.current = null
-        done()
+        onDone?.()
       }}
       onKeyDown={(e) => {
         const by = { ArrowRight: 0.1, ArrowUp: 0.1, ArrowLeft: -0.1, ArrowDown: -0.1 }[e.key]
         if (!by) return
         e.preventDefault()
-        pull(agent.leash + by)
-        done()
+        pull(leash + by)
+        onDone?.()
       }}
     >
       <title>Drag me: a short leash and I obey, a long one and I break out</title>

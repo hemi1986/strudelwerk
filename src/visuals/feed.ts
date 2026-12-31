@@ -1,3 +1,4 @@
+import { agent } from '../agent/link'
 import { chat } from '../chat/session'
 import { player } from '../engine/player'
 import { HIT } from '../engine/genres'
@@ -29,6 +30,19 @@ function partAt(position: number, section: string, track: Track) {
   return part
 }
 
+/** What a dancer has to know of this moment. */
+export function momentNow() {
+  const running = player.running && Boolean(player.master)
+  if (!running) return { running, position: 0, bpm: 0, section: '', levels: NO_LEVELS, hits: { kick: 0, perc: 0 } }
+  const { notes, time, master, position, bpm, conductor } = player
+  return {
+    running, position, bpm, section: conductor.section as string,
+    levels: Object.fromEntries(VOICES.map((v) => [v, master.thump(v)])) as Frame['levels'],
+    hits: { kick: newestHit(notes, 'kick', time), perc: newestHit(notes, 'perc', time) },
+  }
+}
+const NO_LEVELS = Object.fromEntries(VOICES.map((v) => [v, 0])) as Frame['levels']
+
 function look(): Partial<Frame> {
   if (!player.running || !player.master) return { page, running: false }
   const { conductor, timeline, master, position, notes, time } = player
@@ -41,12 +55,22 @@ function look(): Partial<Frame> {
   const peak = sound.reduce((m, v) => Math.max(m, Math.abs(v)), 0.05)
   return {
     page,
-    running: true,
-    position,
-    bpm: player.bpm,
+    ...momentNow(),
     ...partAt(position, conductor.section, conductor.track),
     next: player.queue[0] ? placeOf(player.queue[0]) : null,
     vote: chat.vote,
+    stage: {
+      style: conductor.track.style,
+      tonic: `${conductor.track.key} ${conductor.track.mode}`.trim(),
+      form: conductor.track.scenes.map((s) => s.section),
+      scene: conductor.sceneIndex,
+      dj: agent.present ? agent.name : null,
+      own: agent.plays,
+      writing: agent.present ? agent.quiet : 0,
+      thought: agent.present ? agent.thought : '',
+      leash: agent.leash,
+      ...chat.desk,
+    },
     left: conductor.left,
     code: LAYERS.flatMap((layer) => {
       const code = timeline.at(layer, bar)?.code
@@ -55,8 +79,6 @@ function look(): Partial<Frame> {
       return [{ layer, code, lit: sounding.flatMap((n) => n.locations.map(({ start, end }): [number, number] => [start, end])) }]
     }),
     charge: conductor.dropBar === null ? player.charge : 1,
-    levels: Object.fromEntries(VOICES.map((v) => [v, master.thump(v)])) as Frame['levels'],
-    hits: { kick: newestHit(notes, 'kick', time), perc: newestHit(notes, 'perc', time) },
     spectrum: Uint8Array.from({ length: BANDS }, (_, i) => loudAt(2 * 400 ** (i / BANDS))),
     wave: Uint8Array.from({ length: WAVE }, (_, i) => 128 + (sound[start + i] / peak) * 127),
   }

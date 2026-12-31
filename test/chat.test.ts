@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { Ballot, nominate, planetOf, readVote } from '../src/chat/ballot'
+import { Tug } from '../src/chat/tug'
 import { arrange } from '../src/engine/composer'
 import { GENRES } from '../src/engine/types'
 import { PLANETS } from '../src/visuals/voyage'
@@ -49,4 +50,25 @@ test('chance decides among the leaders only, and among all if nobody voted', () 
   ballot.hear('b', '3')
   expect(ballot.winner(() => 0)).toBe('dub')
   expect(ballot.winner(() => 0.99)).toBe('acid')
+})
+
+test('the leash goes where more hands pull, and stops when they let go', () => {
+  const tug = new Tug()
+  const pull = (leash: number, from: number, seconds: number) => {
+    for (let t = 0; t < seconds; t++) leash = tug.pull(leash, from + t, 1)
+    return leash
+  }
+  expect(tug.hear('a', 'long', 0)).toBe(false)
+  expect(pull(0.5, 0, 10)).toBe(0.5)
+  tug.hear('a', '!long', 0)
+  tug.hear('a', '!long', 0)
+  tug.hear('b', '!Kurz', 0)
+  expect(tug.hands(1)).toEqual({ short: 1, long: 1 })
+  expect(pull(0.5, 0, 10)).toBe(0.5)
+  tug.hear('b', '!long', 0)
+  expect(pull(0.5, 0, 10)).toBeCloseTo(0.57, 1)
+  for (const who of 'cdefgh') tug.hear(who, '!long', 0)
+  expect(pull(0.5, 0, 10)).toBeCloseTo(0.72, 1)
+  expect(pull(0.5, 0, 59)).toBe(1)
+  expect(pull(0.5, 61, 20)).toBe(0.5)
 })

@@ -1,10 +1,11 @@
 import { memo, useRef } from 'react'
-import type { Player } from '../engine/player'
+import type { Note } from '../engine/player'
 import type { LayerName } from '../engine/types'
 import { useFrame } from './useFrame'
 
 interface Props {
-  player: Player
+  /** The notes, and what time it is for them. The player itself, or what it sent to another window. */
+  sounding: { readonly time: number; readonly notes: readonly Note[] }
   layer: LayerName
   code: string | null
   /** What stands in front, if not the name of the layer. */
@@ -12,14 +13,14 @@ interface Props {
 }
 
 /** One layer's running code. Characters light up while the notes they produced sound. */
-export const CodeLayer = memo(function CodeLayer({ player, layer, code, label = layer }: Props) {
+export const CodeLayer = memo(function CodeLayer({ sounding, layer, code, label = layer }: Props) {
   const pre = useRef<HTMLPreElement>(null)
   const lit = useRef(new Set<number>())
 
   useFrame(() => {
     const now = new Set<number>()
-    const t = player.time
-    for (const n of player.notes) {
+    const t = sounding.time
+    for (const n of sounding.notes) {
       if (n.layer !== layer || n.code !== code || n.from > t || n.to < t) continue
       for (const { start, end } of n.locations) for (let i = start; i < end; i++) now.add(i)
     }

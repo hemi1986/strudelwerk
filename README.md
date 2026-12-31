@@ -77,11 +77,23 @@ The kick moves the pictures instead of flashing them, but they are still fast an
 
 ## A chat that votes
 
-**Let a chat vote**, below the demos or under **more**, lets an audience choose where the set goes. Every track is one round with four genres to choose from: three neighbours of the one that plays and one from far away. A viewer types the number, `!dub` or a style such as `!jungle`. Everybody has one vote and the last one counts. The round closes 18 bars before the track ends, and the winner is the next track. If nobody votes, chance decides.
+**Let a chat vote**, below the demos or under **more**, lets an audience choose where the set goes. Every track is one round with four genres to choose from: three neighbours of the one that plays and one from far away. A viewer types the number, `!dub` or a style such as `!jungle`. Everybody has one vote and the last one counts. The winner is the next track. If nobody votes, chance decides.
 
-The votes are at the bottom of the visuals. When a round begins and before it closes, the planets come on with the names of the choices, and the comet leans to where the votes are.
+The DJ hears who won and writes the track. It gets a good minute for that, so the round closes earlier when a DJ plays. If it is late or there is none, the autopilot plays a track of that genre. The DJ is told the name of the genre and nothing else that a viewer wrote.
 
-For now the chat is invented, so that you can try it. You can vote along in the line below the track, and **Next track** counts early. What a viewer writes is only ever compared with the four choices, it never reaches the DJ. During a vote the DJ is not asked for tracks, the autopilot plays them.
+The line below the track has the rules:
+
+| Rule | What it does |
+|---|---|
+| **vote on** | Every track, every second one and so on. In between the DJ goes its own way |
+| **stream shows** | The code, the pictures, or both in turns: the pictures take over for a drop and for the beginning and the end of a vote |
+| **chat pulls the leash** | Viewers type `!short` or `!long`. A pull lasts a minute, and the leash moves to the side with more hands. You can still drag it yourself |
+
+**Stream window**, next to **Visuals**, is what the audience sees: the title, the running code, the DJ on its leash and the vote, without your controls. It says that an AI plays by writing code, whether it is writing right now, and also when the autopilot stands in. A track counts as the DJ's own only if it sent code for it, not just the name of a style. Capture this window, not the app, and take the sound from the app.
+
+In the visuals the votes are at the bottom. When a round begins and before it closes, the planets come on with the names of the choices, and the comet leans to where the votes are.
+
+For now the chat is invented, so that you can try it. You can vote along in the line below the track, and **Next track** counts early. These rules stay after a reload.
 
 ## Demo genres
 
@@ -155,7 +167,8 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 - **`src/engine/tape.ts`** always records the last 45 seconds, `moments.ts` cuts the kept bars out of it.
 - **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `edit.ts` moves them by hand, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves your computer, the DJ only gets notes.
 - **`src/noise/`** does the same for noises: `ear.ts` cuts one out of the recording, finds its pitch and its job, `session.ts` lets it play next to the code of its layer. `shelf.ts` keeps the noises in the browser's own storage, so they survive a reload and go nowhere else.
-- **`src/chat/`** is the vote: `ballot.ts` reads and counts votes, `session.ts` runs a round per track, `crowd.ts` is the invented chat.
+- **`src/chat/`** is the vote: `ballot.ts` reads and counts votes, `session.ts` runs a round per track, `tug.ts` pulls the leash, `crowd.ts` is the invented chat.
+- **`src/stream/`** is the stream window. It draws what `feed.ts` sends and never loads the player.
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
 - **`src/visuals/`** is the second window: `feed.ts` answers it from the app, `signal.ts` turns that into movement, `director.ts` chooses the picture, `page.ts` sets the code in lines, `voyage.ts` knows the planets and flies the comet, `shaders.ts` holds all pictures and `screen.ts` draws them.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.

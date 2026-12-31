@@ -175,9 +175,9 @@ export class Voyage {
   private survey({ choices }: Vote, passed: number) {
     const all = [this.at, PLANETS[this.here.planet].at, ...choices.map((c) => PLANETS[c.planet].at)]
     const middle = [0, 1, 2].map((i) => (Math.min(...all.map((p) => p[i])) + Math.max(...all.map((p) => p[i]))) / 2) as Vec
-    const far = Math.max(24, ...all.map((p) => Math.max(Math.abs(p[0] - middle[0]) / 1.3, Math.abs(p[1] - middle[1]) / 0.55) * LENS_LENGTH + Math.abs(p[2] - middle[2])))
-    // A little low, the bar with the votes covers the bottom.
-    const low = add(middle, [0, -0.13 * far, 0])
+    const far = Math.max(24, ...all.map((p) => Math.max(Math.abs(p[0] - middle[0]) / 1.3, Math.abs(p[1] - middle[1]) / 0.42) * LENS_LENGTH + Math.abs(p[2] - middle[2])))
+    // A little low, the votes cover the bottom.
+    const low = add(middle, [0, -0.07 * far, 0])
     this.eye = around(mix(this.eye, add(low, [0, 0, -far]), 1 - Math.exp(-0.9 * passed)), 1.3)
     this.look = mix(this.look, low, 1 - Math.exp(-1.6 * passed))
     this.aim()

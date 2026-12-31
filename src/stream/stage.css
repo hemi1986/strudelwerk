@@ -1,0 +1,40 @@
+/* Everything in vh: the window is captured at any size and has to look the same. */
+body { overflow: hidden; }
+.stream { position: fixed; inset: 0; font-size: 2.4vh; --floor: 15vh; }
+.stream.between { --floor: 11vh; }
+.stream.alone { --floor: 0vh; }
+.stream iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; transition: opacity 1s; }
+.stream.desk iframe { opacity: .16; }
+.stream .soon { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-size: 6vh; color: var(--acid); }
+.stream small { font-size: 2.6vh; color: var(--ink); }
+.stream header { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 4vh; padding: 3vh 4vh; background: linear-gradient(#000c, #0000); }
+.stream h1 { font-size: 4.6vh; line-height: 1.2; color: #fff; }
+.stream header p { color: var(--ink); }
+.stream header ol { display: flex; gap: .5vh; align-items: end; height: 4vh; padding: 0; list-style: none; }
+.stream header li { width: 1.8vh; height: 1.6vh; background: #3a4641; }
+.stream header li.drop { height: 4vh; }
+.stream header li.groove, .stream header li.peak { height: 2.7vh; }
+.stream header li.break { height: .8vh; }
+.stream header li.past { background: #55702a; }
+.stream header li.now { background: var(--acid); }
+.stream .dj { margin-left: auto; text-align: right; white-space: nowrap; }
+.stream .dj strong { display: inline-block; padding: .2vh 1.4vh; background: var(--acid); color: #000; font-size: 3vh; }
+.stream .dj b { color: #fff; }
+.stream .dj span { font-variant-numeric: tabular-nums; color: var(--acid); }
+.stream .lines { position: absolute; inset: 15vh 4vh calc(var(--floor) + 21vh); overflow: hidden; transition: opacity .6s; }
+.stream.picture .lines { opacity: 0; }
+.stream .layer { grid-template-columns: 6ch minmax(0, 1fr); padding: .5em 0; border-top: 0; }
+.stream .layer pre { color: #b9c7c0; }
+.stream .layer .on { color: #000; }
+.stream .thought { margin-bottom: 2vh; font-size: 3.2vh; color: #fff; }
+.stream footer { position: absolute; inset: auto 0 0; height: var(--floor); padding: 2vh 4vh; background: #000c; transition: height .5s; }
+.stream footer p { display: flex; justify-content: space-between; color: #fff; font-variant-numeric: tabular-nums; }
+.stream footer p span b { color: var(--acid); }
+.stream footer ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4vh; margin-top: 1.4vh; padding: 0; list-style: none; }
+.stream footer li { display: grid; grid-template-columns: auto 1fr auto; gap: 0 1ch; transition: opacity .5s; }
+.stream footer li span, .stream footer li em { color: #fff; font-style: normal; white-space: nowrap; }
+.stream footer li i { grid-column: 1 / -1; height: 1vh; margin-top: .5vh; background: currentColor; transform-origin: left; transition: transform .4s; }
+.stream footer .lost { opacity: .3; }
+/* On a short leash the dancer would stand in front of it. */
+.stream .rope text { transform: translateY(-66px); }
+.stream .dancefloor { transition: bottom .5s; position: absolute; left: 0; bottom: var(--floor); height: 160px; transform-origin: left bottom; pointer-events: none; }

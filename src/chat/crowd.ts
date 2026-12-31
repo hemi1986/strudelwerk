@@ -12,6 +12,7 @@ export const crowd: Source = (hear, choices) => {
   let timer: ReturnType<typeof setTimeout>
   const speak = () => {
     timer = setTimeout(speak, 300 + Math.random() * 2700)
+    const who = `viewer${Math.floor(Math.random() * VIEWERS)}`
     const open = choices()
     let best = 0
     let love = -1
@@ -20,8 +21,9 @@ export const crowd: Source = (hear, choices) => {
       const now = liked.get(genre)! + Math.random() * 1.2
       if (now > love) [best, love] = [i, now]
     })
+    if (Math.random() < 0.12) return hear(who, Math.random() < 0.6 ? '!long' : '!short')
     const talks = !open.length || Math.random() < 0.3
-    hear(`viewer${Math.floor(Math.random() * VIEWERS)}`, talks ? TALK[Math.floor(Math.random() * TALK.length)] : Math.random() < 0.6 ? String(best + 1) : `!${open[best]}`)
+    hear(who, talks ? TALK[Math.floor(Math.random() * TALK.length)] : Math.random() < 0.6 ? String(best + 1) : `!${open[best]}`)
   }
   timer = setTimeout(speak, 1000)
   return () => clearTimeout(timer)
