@@ -3,6 +3,7 @@ import { player } from '../engine/player'
 import { moved } from '../engine/shape'
 import { moments } from '../engine/moments'
 import { hum } from '../hum/session'
+import { noises } from '../noise/session'
 import { LAYERS, type LayerName } from '../engine/types'
 import { notePair } from './pairs'
 import { onUserAction, receive } from './surfaces'
@@ -78,6 +79,7 @@ class AgentLink {
     }
     player.onBar = () => this.isDue() && this.wake?.()
     hum.tell = (event) => this.tell(event)
+    noises.tell = (event) => this.tell(event)
     moments.tell = (event) => this.tell(event)
     onUserAction((name, context) => this.tell(`Answer to your offer: ${name} ${JSON.stringify(context)}`))
   }
@@ -211,6 +213,7 @@ class AgentLink {
       hand: player.takeHandLog(),
       sound_set_by_human: moved(player.shapes),
       hummed: hum.summary,
+      noises_by_human: noises.summary,
       bar,
       bpm: Math.round(player.bpm * 10) / 10,
       section: conductor.section,

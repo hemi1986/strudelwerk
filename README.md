@@ -4,7 +4,7 @@ An AI agent plays a live DJ set by writing [Strudel](https://strudel.cc) code. Y
 
 ![strudelwerk playing dark disco: the track and the running code on the left, the effect pad and the bent body of the lead on the right, the DJ dancing on its leash at the bottom](docs/strudelwerk.png)
 
-You ask for any style in your own words, the music never stops, and the code you hear is the code you see. The DJ looks up what makes the style, fetches samples if it needs them, writes one track after another and hands you controls it made up for the moment. You throw effects with the pad, bend the sound of every voice with your hands, shout wishes, hum a tune and decide how long the leash is. A second window fills a projector with pictures of what is playing.
+You ask for any style in your own words, the music never stops, and the code you hear is the code you see. The DJ looks up what makes the style, fetches samples if it needs them, writes one track after another and hands you controls it made up for the moment. You throw effects with the pad, bend the sound of every voice with your hands, shout wishes, hum a tune, clink a glass and decide how long the leash is. A second window fills a projector with pictures of what is playing.
 
 There is no API key involved. The DJ is a coding agent on your machine, such as [Claude Code](https://claude.com/claude-code), that talks to the page through a small local server. Without it, an autopilot plays the demo genres.
 
@@ -35,9 +35,11 @@ In Claude Code the MCP server and the command `/dj` are ready to use. Allow the 
 |---|---|
 | **Zuruf** | A shout to the DJ. Any style, or any wish such as "more pressure, less melody" |
 | **Hum a tune** | Or press space. You get time to find your note, a count of four, then you hum 2, 4 or 8 bars and it becomes the lead, in the key of the track. From silence a small track grows around it. Wear headphones |
+| **Noise** | The music holds its breath, you make any noise: a glass, a clap, a knock on the table, a laugh. It joins the band on the next four-bar line, as hats, clap, thump, a stab in the key of the track or a shout. Its line stands below the voice it plays with, marked `you`: click its role for another one, × removes it. Pad and body of that voice act on it too. It stays over all tracks, up to three at once |
 | **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Step through 40 instruments with the arrow keys, click the notes to edit them: drag them, pull their right edge, double click to remove or add one, Cmd+Z to go back. The DJ leaves alone what you set by hand |
 | **Keep that!** | Or press K. Saves the last eight bars as a WAV that loops and as Strudel code, into the folder `moments`. The DJ hears that you loved it |
-| **Demos** | Sixteen genres that play without a DJ. During a set the music is rebuilt, new kick and bass arrive after four bars |
+| **more** | During a set the visuals, the demos and what you kept are in here |
+| **Demos** | Sixteen genres that play without a DJ. During a set they are under **more**, and the music is rebuilt, new kick and bass arrive after four bars |
 | **Next track** | Skips to the next one |
 | **Voices** | The row between pad and body says what both act on. Switch on as many as you like, `all` or none means everything. |
 | **Pad** | Drag towards an effect, further out is stronger, let go and it springs back. Each genre has its own set |
@@ -57,7 +59,7 @@ The figure at the bottom dances to the kick it hears, not to a clock. Without a 
 
 ![The visuals: laser beams behind the running Strudel code, the notes that sound are lit](docs/visuals.jpg)
 
-**Visuals** at the top right opens a second window that shows nothing but pictures. Drag it to the projector and click it for full screen. It has to be the same browser on the same computer, and the app may be covered or in another tab.
+**Visuals** at the top right, during a set under **more**, opens a second window that shows nothing but pictures. Drag it to the projector and click it for full screen. It has to be the same browser on the same computer, and the app may be covered or in another tab.
 
 Eleven pictures follow the music: a tunnel, a mandala, the voices as liquid bodies, mountains made of the spectrum, a cathedral, the wave, walls of the code that is playing, a crowd of dancers, smoke, lasers and planets. A new part of the track brings a new picture, every track has its own colours, a build closes the curtain and the drop tears it open.
 
@@ -144,6 +146,7 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 - **`src/engine/shape.ts`** is what your hands do to a voice: part of it happens inside the notes, the rest in the voice's own channel.
 - **`src/engine/tape.ts`** always records the last 45 seconds, `moments.ts` cuts the kept bars out of it.
 - **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `edit.ts` moves them by hand, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves your computer, the DJ only gets notes.
+- **`src/noise/`** does the same for noises: `ear.ts` cuts one out of the recording, finds its pitch and its job, `session.ts` lets it play next to the code of its layer. The recording stays in the page.
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
 - **`src/visuals/`** is the second window: `feed.ts` answers it from the app, `signal.ts` turns that into movement, `director.ts` chooses the picture, `page.ts` sets the code in lines, `voyage.ts` knows the planets and flies the comet, `shaders.ts` holds all pictures and `screen.ts` draws them.
 - **`src/agent/`** contains the A2UI surfaces and the link to the agent.

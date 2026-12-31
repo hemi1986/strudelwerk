@@ -9,7 +9,12 @@ h1 { font-size: 15px; color: var(--acid); }
 button { font: inherit; color: inherit; background: none; border: 1px solid #2a332f; padding: 8px 14px; cursor: pointer; }
 button:hover { border-color: var(--ink); }
 button:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
-.screen { margin-left: auto; }
+.screen, .more { margin-left: auto; }
+.more { position: relative; }
+.more summary { cursor: pointer; padding: 8px 0; color: var(--dim); }
+.more summary:hover, .more[open] summary { color: var(--ink); }
+.more > div { position: absolute; right: 0; top: 40px; z-index: 5; width: 420px; display: grid; gap: 16px; justify-items: start; padding: 16px; background: #101412; border: 1px solid #2a332f; }
+.more .screen { margin: 0; }
 .panic { border-color: var(--hot); color: var(--hot); }
 nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 nav button { padding: 8px 10px; }
@@ -20,6 +25,17 @@ nav small { color: var(--dim); }
 .wish .mic { min-width: 84px; border-color: var(--acid); color: var(--acid); }
 .wish .mic.live { background: var(--hot); border-color: var(--hot); color: #000; }
 .wish select, .hum select { font: inherit; color: var(--ink); background: #101412; border: 1px solid #2a332f; padding: 6px 8px; }
+.wish select { opacity: .5; border-color: transparent; background: none; }
+.wish select:hover, .wish select:focus-visible { opacity: 1; }
+.wish .noise:disabled { cursor: default; opacity: .5; }
+.wish .noise.live { opacity: 1; box-shadow: 0 0 0 calc(var(--loud) * 14px) color-mix(in srgb, var(--hot) 45%, transparent); }
+.guest { display: flex; gap: 12px; align-items: start; }
+.guest .layer { flex: 1; border: 0; padding-top: 0; }
+.guest .layer b { color: var(--hot); text-align: right; }
+.guest .layer .on { background: var(--hot); }
+.guest small { color: var(--dim); margin-right: 8px; }
+.guest button { padding: 0 8px; border-color: transparent; color: var(--dim); }
+.guest button:hover { color: var(--ink); border-color: #2a332f; }
 .hum { display: grid; gap: 8px; }
 .hum label, .hum small { color: var(--dim); }
 .hum .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
@@ -48,6 +64,7 @@ nav small { color: var(--dim); }
 .track li.break { height: 5px; }
 .track li.past { background: #55702a; }
 .track li.now { background: var(--acid); }
+.quiet { border-color: transparent; color: var(--dim); }
 .keep { border-color: var(--acid); color: var(--acid); }
 .kept { list-style: none; padding: 0; }
 .kept a { color: var(--acid); margin-left: 8px; }

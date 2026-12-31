@@ -22,6 +22,8 @@ export class Master {
   private rooms: { wet: GainNode; dry: GainNode }
   private strips = new Map<LayerName, { wet: GainNode; dry: GainNode }>()
   private channels = new Map<LayerName, Channel>()
+  /** Into a voice behind the automatic levels: the human's noises are not the DJ's to turn down. */
+  readonly doors = new Map<LayerName, AudioNode>()
   private set: Record<EffectId, (amount: number, at?: number) => void>
   private worklet: AudioWorkletNode
   private echoTime: DelayNode
@@ -54,7 +56,10 @@ export class Master {
       const output = outputs.get(layer)!
       output.disconnect()
       // After the engineer, or the automatic levels would work against the human.
-      const channel = new Channel(ctx, layer, this.engineer.insert(layer, output))
+      const door = gain()
+      this.engineer.insert(layer, output).connect(door)
+      this.doors.set(layer, door)
+      const channel = new Channel(ctx, layer, door)
       this.channels.set(layer, channel)
       this.console.strip(layer, channel.output).connect(channel.fold.input)
       const levelled = channel.fold.output
