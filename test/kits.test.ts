@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { compile } from '../src/engine/compile'
 import { arrange, write } from '../src/engine/composer'
-import { composeFromKit, type Kit } from '../src/engine/kits'
+import shipped from '../public/instruments/index.json'
+import { composeFromKit, kicksFor, type Kit } from '../src/engine/kits'
 import { STYLE_NAMES, STYLES } from '../src/engine/styles'
 import { type Slot, type Track, VOICE_OF } from '../src/engine/track'
 
@@ -24,6 +25,15 @@ describe('studio kits', () => {
         expect(code).not.toContain('undefined')
         await compile(VOICE_OF[slot], code)
       }
+    }
+  })
+  it('finds a kick for every style, whatever is installed', () => {
+    for (const style of STYLE_NAMES) {
+      const all = kicksFor(style)
+      const none = kicksFor(style, [])
+      expect(Boolean(none?.length), style).toBe(Boolean(all?.length))
+      for (const name of none ?? []) expect(shipped, name).toHaveProperty(name)
+      if (all?.some((name) => name.startsWith('kick'))) expect(kicksFor(style, ['kickdist', 'kickreverse', 'kickzaag', 'kickpsy'])!.length).toBeGreaterThan(none!.length)
     }
   })
   it('plays every kit of a genre before one comes back', () => {

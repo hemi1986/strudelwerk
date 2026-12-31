@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "soundfile", "librosa", "soxr"]
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["numpy", "soundfile", "librosa", "numba>=0.61", "soxr"]
 # ///
 """Real synthesisers, recorded note by note, for note("...").s("moogbass").
 
@@ -131,7 +131,7 @@ def save(name: str, note: int, y: np.ndarray, level: float) -> str:
     with sf.SoundFile(target, "w", RATE, 2, format="OGG", subtype="VORBIS", compression_level=0.3) as f:
         for i in range(0, y.shape[1], 8192):
             f.write(y[:, i : i + 8192].T)
-    return str(target.relative_to(OUT))
+    return target.relative_to(OUT).as_posix()
 
 
 def label(note: int) -> str:

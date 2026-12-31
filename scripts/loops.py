@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "soundfile", "librosa", "pedalboard"]
+# requires-python = ">=3.11,<3.14"
+# dependencies = ["numpy", "soundfile", "librosa", "numba>=0.61", "pedalboard"]
 # ///
 """The DJ's record box: every loop in .cache/packs, found by words and made to fit.
 
@@ -210,7 +210,7 @@ def sibling(loops: list[dict], e: dict) -> dict | None:
 
 def find(ask: dict) -> dict:
     if not INDEX.exists():
-        return {"error": "No loops installed. The human can fetch them with: uv run scripts/packs.py && uv run scripts/loops.py index"}
+        return {"error": "No loops installed. The human can fetch them with: pnpm loops"}
     loops = json.loads(INDEX.read_text())
     root = str(ask.get("key", "a")).lower()
     root = kits.SHARP.get(root, root)

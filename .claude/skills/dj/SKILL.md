@@ -294,6 +294,7 @@ Pick a variant with `name:1`. Basses and kicks follow `note(...)`, without a not
 | Stab, pluck | ravekeys syncpluck manmachine jupiter jump brass80 anjuna viva millennium daft chonk fmpluck orchhit |
 | Pad | choir junostrings oberheim polymoog prophet |
 | Kick | trancekick (f1), roomkick (g1), classickick (bb1), analogkick (f1), vinylkick (e1). Always with a note near the one in brackets: `note("g1*4").s("trancekick").clip(1)` |
+| Hardstyle kick | harha00 harha03 harha07 harha08 harha12 harha13 (f1), harha04 harha06 harha09 (ab1). Real ones with a tuned tail that is the bass: `note("f1*4").s("harha09").clip(1)`. 07 and 13 bite the most, 06 and 13 are the shortest |
 
 **Guitars.** Real strings, played like the synths above: `note("a2 ~ a2 c3").s("chug").clip(1)`.
 

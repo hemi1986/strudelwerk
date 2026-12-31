@@ -16,19 +16,24 @@ export interface Kit {
   key: string
   /** Length of every loop. */
   bars: Partial<Record<Slot, number>>
+  /** The recorded kicks that are installed. They are not part of the loops, everybody brings their own. */
+  kicks?: string[]
 }
 
 /** Genres whose kick is a note of its own. Everybody else gets it with the beat. */
 const HARD: Partial<Record<string, string[]>> = {
-  euphoric: ['kickdist', 'kickcolor', 'kickclimax'],
-  raw: ['kickzaag', 'kickgated', 'kickdist', 'kickpvc'],
-  reverse: ['kickreverse'],
-  psy: ['kickpsy', 'kickbounce', 'kicklaser'],
+  euphoric: ['kickdist', 'kickcolor', 'kickclimax', 'harha00', 'harha04', 'harha08', 'harha09', 'harha12'],
+  raw: ['kickzaag', 'kickgated', 'kickdist', 'kickpvc', 'harha03', 'harha06', 'harha07', 'harha13'],
+  reverse: ['kickreverse', 'harha06', 'harha13'],
+  psy: ['kickpsy', 'kickbounce', 'kicklaser', 'harha13'],
   'hard rave': ['trancekick', 'kickbounce', 'kickpsy', 'kickcolor'],
   schranz: ['trancekick', 'classickick', 'kickpsy', 'kickbounce'],
-  'early rave': ['kickdist', 'kickclimax', 'kickgated'],
-  terror: ['kickzaag', 'kickpvc', 'kicklaser'],
+  'early rave': ['kickdist', 'kickclimax', 'kickgated', 'harha03', 'harha07'],
+  terror: ['kickzaag', 'kickpvc', 'kicklaser', 'harha07', 'harha13'],
 }
+/** Names that start with "kick" are the human's own files and may be missing, the others ship with the repo. */
+export const kicksFor = (style: string, installed?: string[]) =>
+  HARD[style]?.filter((name) => !installed || !name.startsWith('kick') || installed.includes(name))
 const GROOVES = ['x*4', '<x*4!3 [x x x [x ~ ~ x]]>', '<x*4!7 [x x x ~]>', '<x*4!3 [x x x*2 x]>', '<x*4!3 [x x x*2 x*2]>']
 const FILLS = ['x x x*2 x*4', 'x x*2 x*2 x*4', 'x x x*3 x*3', 'x ~ x*2 x*4', 'x*3 x*3 x*3 x*4']
 const STUTTERS = ['0 1 [2 2] [3 3 3 3]', '0 [0 0] 2 [2 2 2 2]', '0 1 [0 0] [0 0 0 0]', '0 [~ 1] [2 2] [~ 3]', '0 1 0 [1 1 1 1]']
@@ -50,7 +55,7 @@ function score(d: Dice, kit: Kit, drummer: Kit): Track['parts'] {
     return bars ? `s("${from.id}_${slot}").loopAt(${bars}).chop(${bars * cuts})${fx}` : undefined
   }
   const pump = PUMP[genre]
-  const hard = HARD[style]
+  const hard = kicksFor(style, kit.kicks)
   const duck = pump ? `.duck("${hard ? '2:3:6' : '3:6'}").duckattack(${pump[0]}).duckdepth(${pump[1]})` : ''
   const parts: Track['parts'] = {}
 

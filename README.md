@@ -147,16 +147,15 @@ The five guitars (clean, nylon, lead, power chords, palm mutes) are made from re
 
 ### Studio loops
 
-With loops the demo genres sound a lot more like records. They come from [MusicRadar's SampleRadar](https://www.musicradar.com/news/tech/free-music-samples-royalty-free-loops-hits-and-multis-to-download), free to use in music but not to be handed on, so everybody fetches their own copy (about 4 GB) into `.cache`. You need [uv](https://docs.astral.sh/uv/).
+With loops the demo genres sound a lot more like records. They come from [MusicRadar's SampleRadar](https://www.musicradar.com/news/tech/free-music-samples-royalty-free-loops-hits-and-multis-to-download), free to use in music but not to be handed on, so everybody fetches their own copy into `.cache`. You need [uv](https://docs.astral.sh/uv/) and about 8 GB of space.
 
 ```sh
-uv run scripts/packs.py    # download
-uv run scripts/kits.py     # bands that fit together, for the demo genres
-uv run scripts/synths.py   # single notes as instruments
-uv run scripts/loops.py index  # 3500 loops the DJ can search and fit to any key and tempo
+pnpm loops
 ```
 
-Hard kicks come from your own files in `.cache/hardstyle`. Without any of this the genres play on synthesisers.
+It downloads several GB, puts bands together for the demo genres, makes instruments out of single notes and indexes 3500 loops the DJ can search and fit to any key and tempo. If it is interrupted, start it again.
+
+Nine hardstyle kicks ship with the repo. More can come from your own files in `.cache/hardstyle`, put them there before you run it. Without any of this the genres play on synthesisers.
 
 ## How it works
 
@@ -229,6 +228,7 @@ Early and loud.
 - Wavetables from [uzu-wavetables](https://github.com/tidalcycles/uzu-wavetables)
 - Synths, keys, strings and winds recorded with [Surge XT](https://surge-synthesizer.github.io), from presets by its authors and community. Who made which one is in `scripts/instruments.py`
 - Guitars from [FreePats](https://freepats.zenvoid.org) (CC0)
+- Hardstyle kicks by [Harha](https://freesound.org/people/Harha/packs/18234/) (CC0), prepared by `scripts/kicks.py`
 
 These instruments are part of the repository. Drums, wavetables and studio loops are not, they are downloaded to your machine. Packs that the DJ adds during a set come from GitHub under their own licences.
 

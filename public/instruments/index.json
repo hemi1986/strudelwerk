@@ -419,6 +419,33 @@
   "eb3": "grit/eb3.ogg",
   "gb3": "grit/gb3.ogg"
  },
+ "harha00": {
+  "f1": "harha00/f1.ogg"
+ },
+ "harha03": {
+  "f1": "harha03/f1.ogg"
+ },
+ "harha04": {
+  "ab1": "harha04/ab1.ogg"
+ },
+ "harha06": {
+  "ab1": "harha06/ab1.ogg"
+ },
+ "harha07": {
+  "f1": "harha07/f1.ogg"
+ },
+ "harha08": {
+  "f1": "harha08/f1.ogg"
+ },
+ "harha09": {
+  "ab1": "harha09/ab1.ogg"
+ },
+ "harha12": {
+  "f1": "harha12/f1.ogg"
+ },
+ "harha13": {
+  "f1": "harha13/f1.ogg"
+ },
  "harpsichord": {
   "c2": "harpsichord/c2.ogg",
   "e2": "harpsichord/e2.ogg",
