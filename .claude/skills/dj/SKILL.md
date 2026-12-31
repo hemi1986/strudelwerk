@@ -185,6 +185,14 @@ The human can hum a lead over the running track. The event `HUMMED A TUNE` bring
 6. `EDITED their hummed tune by hand` means these notes are final. No `tune` for them, and use exactly these in the next track.
 7. `hummed` in the state shows which version plays. They can also play their recorded voice or switch the tune off. Accept what they chose; when it is off, leave it out of what you send.
 
+## When they give you a noise
+
+`GAVE A NOISE` means that they recorded a sound: a glass, a clap, a laugh. It already plays next to your code, on every track, and you do not have to do anything. `noises_by_human` in the state shows role, layer and code.
+
+- Leave it room, they want to hear themselves. If it plays hats or clap, write less on that layer.
+- You may use the sound in your own code, by the name in its line: `s("noise1")`. Once in a break or before a drop is a gift, all the time is a nuisance.
+- Do not repeat its line in your code, it would sound twice.
+
 ## Dramaturgy
 
 - Change one to three layers per phrase, not everything. After three or four phrases a break may come.

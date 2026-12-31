@@ -31,6 +31,19 @@ export interface Note {
   slice: boolean
 }
 
+/** Something the human brought along. It plays next to the code of its layer, over all tracks. */
+interface Guest {
+  id: number
+  layer: LayerName
+  clip: Clip
+  from: number
+  to: number
+  /** Silent in bars without a kick. */
+  rests: boolean
+}
+/** Orbits of the guests: apart from the layers, so the automatic levels do not hear them. */
+const guestOrbit = (layer: LayerName) => orbitOf(layer) + 20
+
 const hasSound = (name: string) => Boolean(getSound(name))
 /** Sync part of the clock hap: carries tempo into the scheduler and bar starts to us. */
 const clock: Pattern & { withValue?: unknown } = core.pure(0)
@@ -64,6 +77,10 @@ export class Player {
   private handTime = 0
   onBar: (bar: number) => void = () => {}
   /** Every bar a little before it sounds, with its exact audio time. */
+  /** Another track has been taken up. Its music may begin a few bars later. */
+  onTrack: () => void = () => {}
+  private lastTrack: Track | null = null
+  private guests: Guest[] = []
   onClock: (bar: number, time: number, cps: number) => void = () => {}
   loadedUp = false
   /** Tracks the agent has sent and nobody has heard yet. */
@@ -107,6 +124,11 @@ export class Player {
     this.outputs = outputs
     this.master ??= await Master.create(this.ctx, outputs)
     this.tape ??= await Tape.create(this.ctx, this.master.out)
+    for (const layer of LAYERS) {
+      const { output } = controller.getOrbit(guestOrbit(layer), [0, 1])
+      output.disconnect()
+      output.connect(this.master.doors.get(layer)!)
+    }
     for (const layer of LAYERS) this.master.shape(layer, this.shapes[layer])
     this.master.focus(this.focus)
 
@@ -214,6 +236,25 @@ export class Player {
     return Boolean(track)
   }
 
+  /** A sound of the human's own. With a note there is a second one, `<name>tone`, that can play others. */
+  async addOwn(name: string, url: string, note: string | null) {
+    await samples({ [name]: [url], ...(note && { [`${name}tone`]: { [note]: [url] } }) })
+  }
+
+  /** Lets a guest play from a bar on, instead of what it played before. */
+  invite(id: number, { layer, clip, from, rests }: Omit<Guest, 'id' | 'to'>) {
+    const start = this.running ? from : 0
+    this.guests = this.guests.filter((g) => g.id !== id || (this.running && g.from < start))
+    for (const g of this.guests) if (g.id === id) g.to = Math.min(g.to, start)
+    this.guests.push({ id, layer, clip: { code: clip.code, pattern: clip.pattern.orbit(guestOrbit(layer)) }, from: start, to: Infinity, rests })
+  }
+  guestCode(bar: number) {
+    return this.guests.filter((g) => g.from <= bar && bar < g.to).map((g) => g.clip.code)
+  }
+  uninvite(id: number) {
+    this.guests = this.guests.filter((g) => g.id !== id)
+  }
+
   /** Adds a sample pack from GitHub, through the cache of the dev server. */
   async addSamples(source: string | Record<string, string | string[]>, base = '') {
     const local = (address: string) => {
@@ -264,6 +305,9 @@ export class Player {
     this.timeline.clearFrom(0)
     this.log.length = this.notes.length = 0
     this.lastBar = -1
+    this.lastTrack = null
+    this.guests = this.guests.filter((g) => g.to === Infinity)
+    for (const g of this.guests) g.from = 0
     this.barTimes.clear()
     this.conductor = new Conductor(
       this.timeline,
@@ -433,7 +477,15 @@ export class Player {
     const music = this.timeline
       .query(begin, end, state)
       .map(({ layer, clip, hap }: any) => hap.setContext({ ...hap.context, layer, code: clip.code }))
-    return [...beats, ...music]
+    const guests: Hap[] = []
+    for (let bar = Math.floor(begin); bar < end; bar++) {
+      const kick = this.timeline.at('kick', bar)
+      for (const { layer, clip, from, to, rests } of this.guests) {
+        if (bar < from || bar >= to || (rests && !kick)) continue
+        for (const hap of clip.pattern.query(state(bar, Math.max(begin, bar), Math.min(end, bar + 1))) as any[]) guests.push(hap.setContext({ ...hap.context, layer, code: clip.code }))
+      }
+    }
+    return [...beats, ...music, ...guests]
   }
 
   private onSchedule = (hap: any, time: number, cps: number) => {
@@ -451,6 +503,11 @@ export class Player {
       this.master.beat(time, cps * 240)
       this.onClock(bar, time, cps)
       this.conductor.onBar(bar)
+      this.guests = this.guests.filter((g) => g.to > bar)
+      if (this.conductor.track !== this.lastTrack) {
+        this.lastTrack = this.conductor.track
+        this.onTrack()
+      }
       const book = GENRE_BOOK[this.conductor.target]
       const { track } = this.conductor
       const mix = track.mix ?? (this.conductor.free ? {} : book.mix)

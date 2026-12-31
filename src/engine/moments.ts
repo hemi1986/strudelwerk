@@ -12,12 +12,13 @@ const SHOWN = 3
 export interface Moment { name: string; title: string; audio: string; code: string; saved: boolean }
 
 /** Everything that plays, as one piece of Strudel. */
-export function score(layers: Partial<Record<LayerName, string | null>>, bpm: number, about: string) {
+export function score(layers: Partial<Record<LayerName, string | null>>, bpm: number, about: string, guests: string[] = []) {
   return [
     `// ${about.replace(/\s+/g, ' ')}`,
     '// Written for strudelwerk. On strudel.cc its own sounds and helpers (hand, knob, .roll, .pad ...) are missing.',
     `setcpm(${+bpm.toFixed(2)}/4)`,
     ...LAYERS.flatMap((l) => (layers[l] ? [`${l}: ${layers[l]}`] : [])),
+    ...(guests.length ? [['// The noises you made. Their sound is only in the recording.', ...guests.map((g) => `// ${g}`)].join('\n')] : []),
   ].join('\n\n') + '\n'
 }
 
@@ -42,7 +43,7 @@ export class Moments {
       const from = barTimes.get(bar - BARS + 1) ?? heard[0][1]
       const code = score(
         Object.fromEntries(LAYERS.map((l) => [l, player.timeline.at(l, bar)?.code])), conductor.bpmAt(bar),
-        `${track.title}, ${track.style}, ${track.key} ${track.mode}`,
+        `${track.title}, ${track.style}, ${track.key} ${track.mode}`, player.guestCode(bar),
       )
       // Until the bar is over. If the music is stopped before, that is the end.
       let to = Infinity

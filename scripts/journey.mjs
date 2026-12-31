@@ -12,7 +12,7 @@ const [g, next] = process.argv.slice(2)
   if (next) {
     await p.waitForTimeout(8000)
     // The demos fold away once music plays.
-    const folded = p.getByRole('button', { name: 'demos', expanded: false })
+    const folded = p.locator('.more:not([open]) summary')
     if (await folded.count()) await folded.click()
     await p.getByRole('button', { name: new RegExp('^' + next) }).first().click()
     console.log('clicked ' + next)

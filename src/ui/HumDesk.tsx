@@ -5,6 +5,7 @@ import type { Lead } from '../engine/leads'
 import { nameOf, type Step } from '../hum/ear'
 import { add, move, stretch } from '../hum/edit'
 import { hum, LENGTHS, VOICES, type Version } from '../hum/session'
+import { noises } from '../noise/session'
 import { useFrame } from './useFrame'
 
 const FONT = 'ui-monospace, Menlo, monospace'
@@ -115,7 +116,7 @@ function useHum() {
   })
 }
 
-const Microphone = () => (
+export const Microphone = () => (
   <label>microphone <select defaultValue={hum.device} onChange={(e) => (hum.device = e.target.value)}><option value="">default</option>{hum.inputs.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}</select></label>
 )
 
@@ -123,6 +124,7 @@ const Microphone = () => (
 export function HumButton({ load }: { load: () => Promise<boolean> }) {
   useHum()
   const start = async () => {
+    if (noises.busy) return
     if (hum.busy || (await load())) await hum.start()
   }
   useEffect(() => {

@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { agent } from '../agent/link'
 import { noteVerdict } from '../agent/pairs'
 import { showGenrePad, Surface } from '../agent/surfaces'
+import { moments } from '../engine/moments'
 import { player } from '../engine/player'
 import { GENRE_BOOK, HIT } from '../engine/genres'
 import { SCENE } from '../engine/track'
@@ -10,7 +11,8 @@ import { CodeLayer } from './CodeLayer'
 import { Sound } from './Sound'
 import { Dancer } from './Dancer'
 import { HumButton, HumMessage, HumStage, Tune } from './HumDesk'
-import { Kept, KeepButton } from './Keep'
+import { Kept, KeepButton, KeepTrouble } from './Keep'
+import { Guests, NoiseButton, NoiseMessage } from './NoiseDesk'
 import { Scope } from './Scope'
 import { useFrame } from './useFrame'
 
@@ -23,16 +25,16 @@ const STUCK = 240
 const clock = (s: number) => (s < THINKING ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)
 
 export function App() {
-  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(player.loadedUp ? 'ready' : 'idle')
   const [progress, setProgress] = useState('')
   const [wish, setWish] = useState('')
-  const [demos, setDemos] = useState(false)
+  const more = useRef<HTMLDetailsElement>(null)
   const [, redraw] = useState('')
 
   // Re-render only when something visible changed, not 60 times a second.
   useFrame(() => {
     const { running, conductor, position, focus } = player
-    redraw([running, Math.floor(position * 4), conductor?.target, conductor?.dropBar, [...focus].join('+'), agent.thought, agent.present, agent.name, clock(agent.quiet), agent.wish?.text, agent.wish?.heard, conductor?.track.title, conductor?.sceneIndex, player.queue.length].join())
+    redraw([running, Math.floor(position * 4), conductor?.target, conductor?.dropBar, [...focus].join('+'), agent.thought, agent.present, agent.name, clock(agent.quiet), agent.wish?.text, agent.wish?.heard, conductor?.track.title, conductor?.sceneIndex, player.queue.length, moments.list.length].join())
   })
 
   const load = async () => {
@@ -81,8 +83,15 @@ export function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && player.stop()
+    const onPointer = (e: PointerEvent) => {
+      if (more.current && !more.current.contains(e.target as Node)) more.current.open = false
+    }
     addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
+    addEventListener('pointerdown', onPointer)
+    return () => {
+      removeEventListener('keydown', onKey)
+      removeEventListener('pointerdown', onPointer)
+    }
   }, [])
 
   const { running, conductor, timeline } = player
@@ -99,6 +108,25 @@ export function App() {
     return Boolean(code && code !== HIT) || l === 'lead' || (l !== 'fx' && track.scenes.some((s) => s.layers[l]))
   }
 
+  // No opener: a window of its own process, so heavy pictures cannot disturb the music.
+  const visuals = <button className="screen" title="Opens a window for the projector. Click it for full screen" onClick={() => openWindow('/visuals.html', '_blank', 'popup,noopener,width=1280,height=720')}>Visuals</button>
+  const demos = (
+    <nav aria-label="Demo genres">
+      <small>demos</small>
+      {GENRES.map((g) => (
+        <button
+          key={g}
+          title={`${GENRE_BOOK[g].bpm} bpm`}
+          onClick={() => play(g)}
+          disabled={status === 'loading'}
+          className={running && !conductor.free ? (conductor.genre === g ? 'here' : conductor.target === g ? 'there' : '') : ''}
+        >
+          {g}
+        </button>
+      ))}
+    </nav>
+  )
+
   return (
     <main>
       <header>
@@ -111,8 +139,16 @@ export function App() {
           </p>
         )}
         <p className={`who ${agent.present ? 'live' : ''}`}>{!agent.present ? 'Autopilot' : agent.quiet < THINKING ? `${agent.name} is playing` : `${agent.name} is thinking ${clock(agent.quiet)}`}</p>
-        {/* No opener: a window of its own process, so heavy pictures cannot disturb the music. */}
-        <button className="screen" title="Opens a window for the projector. Click it for full screen" onClick={() => openWindow('/visuals.html', '_blank', 'popup,noopener,width=1280,height=720')}>Visuals</button>
+        {running ? (
+          <details className="more" ref={more}>
+            <summary>more{moments.list.length > 0 && `, ${moments.list.length} kept`}</summary>
+            <div>
+              {visuals}
+              {demos}
+              <Kept />
+            </div>
+          </details>
+        ) : visuals}
         {running && <button className="panic" onClick={() => player.stop()}>Stop (Esc)</button>}
       </header>
 
@@ -126,8 +162,8 @@ export function App() {
             }}
           >
             <input value={wish} onChange={(e) => setWish(e.target.value)} placeholder="Any style, any wish: dub techno in the rain, less melody, faster" aria-label="Zuruf" maxLength={300} />
-            <button>Zurufen</button>
             <HumButton load={load} />
+            <NoiseButton load={load} />
           </form>
           {called && !agent.present && <p role="alert">Nobody is at the decks to hear that. Start your coding agent in the project folder and tell it <b>be the DJ</b>, your Zuruf is waiting.</p>}
           {called && agent.present && status !== 'loading' && (
@@ -137,20 +173,8 @@ export function App() {
             </p>
           )}
           <HumMessage />
-          <nav>
-            {running ? <button aria-expanded={demos} onClick={() => setDemos(!demos)}>demos</button> : <small>demos</small>}
-            {(!running || demos) && GENRES.map((g) => (
-              <button
-                key={g}
-                title={`${GENRE_BOOK[g].bpm} bpm`}
-                onClick={() => play(g)}
-                disabled={status === 'loading'}
-                className={running && !conductor.free ? (conductor.genre === g ? 'here' : conductor.target === g ? 'there' : '') : ''}
-              >
-                {g}
-              </button>
-            ))}
-          </nav>
+          <NoiseMessage />
+          {!running && demos}
           {status === 'loading' && <p>loading {progress} …</p>}
           {status === 'error' && <p role="alert">Loading failed: {progress}. Try again.</p>}
           {track && (
@@ -161,25 +185,22 @@ export function App() {
                   <li key={i} className={`${s.section} ${i < conductor.sceneIndex ? 'past' : i === conductor.sceneIndex ? 'now' : ''}`} title={`${s.section}, ${SCENE} bars`} />
                 ))}
               </ol>
-              <button onClick={next}>Next track</button>
+              <button className="quiet" onClick={next}>Next track</button>
               <KeepButton />
               {player.queue[0] && <small>then: {player.queue[0].title}</small>}
             </div>
           )}
-          <Kept />
+          <KeepTrouble />
           <div className="voice">
             {agent.thought && <p className="thought">{agent.thought}</p>}
             <Surface id="deck" />
           </div>
         <div className="code">
-          {LAYERS.filter(shown).map((l) => (
+          {LAYERS.map((l) => (
             <Fragment key={l}>
-            <CodeLayer
-              player={player}
-              layer={l}
-              code={running ? (timeline.at(l, bar)?.code ?? null) : null}
-            />
-            {l === 'lead' && <Tune />}
+              {shown(l) && <CodeLayer player={player} layer={l} code={running ? (timeline.at(l, bar)?.code ?? null) : null} />}
+              {l === 'lead' && <Tune />}
+              <Guests layer={l} />
             </Fragment>
           ))}
           <HumStage />

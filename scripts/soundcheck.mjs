@@ -61,7 +61,7 @@ const row = async (label, ms) => {
 await row('intro', 6000)
 if (shots) await page.screenshot({ path: `${shots}/1-techno.png` })
 // The demos fold away once music plays.
-const folded = page.getByRole('button', { name: 'demos', expanded: false })
+const folded = page.locator('.more:not([open]) summary')
 if (await folded.count()) await folded.click()
 await page.getByRole('button', { name: /hardstyle/ }).click()
 for (let i = 0; i < 5; i++) await row('to hardstyle', 5000)
