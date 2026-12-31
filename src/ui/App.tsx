@@ -28,6 +28,8 @@ const THINKING = 15
 const STUCK = 240
 const clock = (s: number) => (s < THINKING ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)
 
+/** `pnpm stream` starts the server with everything a stream needs, `pnpm dev` without. */
+const STREAM = import.meta.env.MODE === 'stream'
 const moment = () => ({ ...momentNow(), leash: agent.leash, name: agent.name })
 
 export function App() {
@@ -154,9 +156,9 @@ export function App() {
             <summary>more{moments.list.length > 0 && `, ${moments.list.length} kept`}</summary>
             <div>
               {visuals}
-              {stream}
+              {STREAM && stream}
               {demos}
-              <ChatButton />
+              {STREAM && <ChatButton />}
               <Kept />
             </div>
           </details>
@@ -187,7 +189,7 @@ export function App() {
           <HumMessage />
           <NoiseMessage />
           {!running && demos}
-          {!running && <div><ChatButton /> {stream}</div>}
+          {STREAM && !running && <div><ChatButton /> {stream}</div>}
           {status === 'loading' && <p>loading {progress} …</p>}
           {status === 'error' && <p role="alert">Loading failed: {progress}. Try again.</p>}
           {track && (
