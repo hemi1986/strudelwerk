@@ -24,7 +24,7 @@ export interface Kit {
 const HARD: Partial<Record<string, string[]>> = {
   euphoric: ['kickdist', 'kickcolor', 'kickclimax', 'harha00', 'harha04', 'harha08', 'harha09', 'harha12'],
   raw: ['kickzaag', 'kickgated', 'kickdist', 'kickpvc', 'harha03', 'harha06', 'harha07', 'harha13'],
-  reverse: ['kickreverse', 'harha06', 'harha13'],
+  reverse: ['kickreverse', 'harhareverse', 'harha06', 'harha13'],
   psy: ['kickpsy', 'kickbounce', 'kicklaser', 'harha13'],
   'hard rave': ['trancekick', 'kickbounce', 'kickpsy', 'kickcolor'],
   schranz: ['trancekick', 'classickick', 'kickpsy', 'kickbounce'],
@@ -34,6 +34,12 @@ const HARD: Partial<Record<string, string[]>> = {
 /** Names that start with "kick" are the human's own files and may be missing, the others ship with the repo. */
 export const kicksFor = (style: string, installed?: string[]) =>
   HARD[style]?.filter((name) => !installed || !name.startsWith('kick') || installed.includes(name))
+/** Basses for between the kicks, and when they play. The kick gets short to make room. */
+const BETWEEN: Partial<Record<string, { chance: number; basses: string[]; gaps: string[] }>> = {
+  reverse: { chance: 0.6, basses: ['harharev1', 'harharev2', 'harharev3', 'harharev4', 'harharev5'], gaps: ['[~ x]*4', '[~ x]*3 [~ [x x]]'] },
+  euphoric: { chance: 0.25, basses: ['harharev1', 'harharev2', 'harharev4'], gaps: ['[~ x]*4'] },
+  raw: { chance: 0.4, basses: ['harhadist1', 'harhadist2', 'harhadist3', 'harhadist4', 'harhadist5'], gaps: ['[~ [x x]]*4', '[~ [x x]]*3 [~ [x x x]]'] },
+}
 const GROOVES = ['x*4', '<x*4!3 [x x x [x ~ ~ x]]>', '<x*4!7 [x x x ~]>', '<x*4!3 [x x x*2 x]>', '<x*4!3 [x x x*2 x*2]>']
 const FILLS = ['x x x*2 x*4', 'x x*2 x*2 x*4', 'x x x*3 x*3', 'x ~ x*2 x*4', 'x*3 x*3 x*3 x*4']
 const STUTTERS = ['0 1 [2 2] [3 3 3 3]', '0 [0 0] 2 [2 2 2 2]', '0 1 [0 0] [0 0 0 0]', '0 [~ 1] [2 2] [~ 3]', '0 1 0 [1 1 1 1]']
@@ -58,12 +64,22 @@ function score(d: Dice, kit: Kit, drummer: Kit): Track['parts'] {
   const hard = kicksFor(style, kit.kicks)
   const duck = pump ? `.duck("${hard ? '2:3:6' : '3:6'}").duckattack(${pump[0]}).duckdepth(${pump[1]})` : ''
   const parts: Track['parts'] = {}
+  let between: (typeof BETWEEN)[string]
 
   if (hard) {
     const voice = d.pick(hard)
-    const kick = (struct: string, name = voice) => `note("${kickNote(kit.key)}").struct("${struct}").s("${name}").clip(1)${duck}`
+    const room = BETWEEN[style]
+    between = room && d.chance(room.chance) ? room : undefined
+    const kick = (struct: string, name = voice, length = 1) => `note("${kickNote(kit.key)}").struct("${struct}").s("${name}").clip(${length})${duck}`
     parts.kick = kick('x*4')
     parts.kick2 = kick(d.pick(GROOVES), d.pick(hard))
+    if (between) {
+      // On the layer of the kick, so the two take turns in every scene.
+      const bass = d.pick(between.basses)
+      const both = (gap: string) => `stack(\n  ${kick('x*4', voice, 0.5)},\n  note("${kickNote(kit.key)}").struct("${gap}").s("${bass}").clip(1).release(.02)\n)`
+      parts.kick = both(between.gaps[0])
+      parts.kick2 = both(between.gaps[1] ?? between.gaps[0])
+    }
     parts.fill = kick(d.pick(FILLS))
     parts.clap = d.pick(['s("~ [cp,sd:1] ~ [cp,sd:1]")', 's("~ cp ~ cp")', 's("<[~ [cp,sd:3] ~ [cp,sd:3]]!3 [~ [cp,sd:3] ~ [cp sd:3 sd:3 ~]]>")'])
     // These beats bring a kick of their own, only their top is wanted.
@@ -82,8 +98,11 @@ function score(d: Dice, kit: Kit, drummer: Kit): Track['parts'] {
   }
   parts.roll = kit.bars.roll && kit.bars.roll <= 4 ? loop('roll', '.hpf(saw.range(100, 1200).slow(8)).gain(saw.range(.4, 1).slow(8))') : `s("<[sd:3*4]!4 [sd:3*8]!2 [sd:3*16] [sd:3*32]>").gain(saw.range(.35, 1).slow(8)).hpf(saw.range(150, 1200).slow(8))`
 
-  parts.bass = loop('bass')
-  parts.bass2 = loop('bass2') ?? loop('bass', `.lpf(${sweep(d, 500, 6000)}).lpq(4)`)
+  // A track that has a bass between its kicks needs no other.
+  if (!between) {
+    parts.bass = loop('bass')
+    parts.bass2 = loop('bass2') ?? loop('bass', `.lpf(${sweep(d, 500, 6000)}).lpq(4)`)
+  }
   parts.hook = loop('hook')
   parts.hook2 = loop('hook2') ?? loop('hook', d.pick(['.delay(.35).delaytime(.36).delayfeedback(.45)', '.phaser(.25).room(.3)', '.distort("1.2:.7").delay(.2).delaytime(.24)']))
   parts.riff = loop('riff', d.pick(['', `.lpf(${sweep(d, 1200, 9000)})`, '.delay(.25).delaytime(.24).delayfeedback(.35)'])) ?? loop('hook', `.lpf(${sweep(d, 400, 2500)}).lpq(3)`)

@@ -36,6 +36,18 @@ describe('studio kits', () => {
       if (all?.some((name) => name.startsWith('kick'))) expect(kicksFor(style, ['kickdist', 'kickreverse', 'kickzaag', 'kickpsy'])!.length).toBeGreaterThan(none!.length)
     }
   })
+  it('puts reverse and distorted basses between short kicks, and no second bass', () => {
+    for (const [style, bass] of [['reverse', 'harharev'], ['euphoric', 'harharev'], ['raw', 'harhadist']]) {
+      const tracks = Array.from({ length: 40 }, (_, seed) => composeFromKit(seed, 'hardstyle', KITS, { style })!)
+      const withBass = tracks.filter((t) => new RegExp(`${bass}\\d`).test(t.parts.kick!))
+      expect(withBass.length, style).toBeGreaterThan(3)
+      expect(withBass.length, style).toBeLessThan(37)
+      for (const t of withBass) {
+        expect(t.parts.kick).toContain('.clip(0.5)')
+        expect(t.parts.bass).toBeUndefined()
+      }
+    }
+  })
   it('plays every kit of a genre before one comes back', () => {
     const list: Track[] = []
     const mine = KITS.filter((k) => k.genre === 'ebm')

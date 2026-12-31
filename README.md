@@ -155,7 +155,7 @@ pnpm loops
 
 It downloads several GB, puts bands together for the demo genres, makes instruments out of single notes and indexes 3500 loops the DJ can search and fit to any key and tempo. If it is interrupted, start it again.
 
-Nine hardstyle kicks ship with the repo. More can come from your own files in `.cache/hardstyle`, put them there before you run it. Without any of this the genres play on synthesisers.
+Ten hardstyle kicks and ten basses to go with them ship with the repo. More can come from your own files in `.cache/hardstyle`, put them there before you run it. Without any of this the genres play on synthesisers.
 
 ## How it works
 
@@ -228,7 +228,7 @@ Early and loud.
 - Wavetables from [uzu-wavetables](https://github.com/tidalcycles/uzu-wavetables)
 - Synths, keys, strings and winds recorded with [Surge XT](https://surge-synthesizer.github.io), from presets by its authors and community. Who made which one is in `scripts/instruments.py`
 - Guitars from [FreePats](https://freepats.zenvoid.org) (CC0)
-- Hardstyle kicks by [Harha](https://freesound.org/people/Harha/packs/18234/) (CC0), prepared by `scripts/kicks.py`
+- Hardstyle kicks by [Harha](https://freesound.org/people/Harha/), from the packs [Harha's Hardstyle Kicks](https://freesound.org/people/Harha/packs/18234/) and [Hardstyle Kick Pack 01](https://freesound.org/people/Harha/packs/8087/) (CC0). One of them, `harhareverse`, is [Hardstyle Kick 01 (Reversed Bass)](https://freesound.org/s/129074/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened, resampled and levelled. The reverse and distorted basses are made from the tails of the CC0 ones, see `scripts/kicks.py`
 
 These instruments are part of the repository. Drums, wavetables and studio loops are not, they are downloaded to your machine. Packs that the DJ adds during a set come from GitHub under their own licences.
 

@@ -446,6 +446,89 @@
  "harha13": {
   "f1": "harha13/f1.ogg"
  },
+ "harhadist1": {
+  "e1": "harhadist1/e1.ogg",
+  "g1": "harhadist1/g1.ogg",
+  "bb1": "harhadist1/bb1.ogg",
+  "db2": "harhadist1/db2.ogg",
+  "e2": "harhadist1/e2.ogg",
+  "g2": "harhadist1/g2.ogg"
+ },
+ "harhadist2": {
+  "e1": "harhadist2/e1.ogg",
+  "g1": "harhadist2/g1.ogg",
+  "bb1": "harhadist2/bb1.ogg",
+  "db2": "harhadist2/db2.ogg",
+  "e2": "harhadist2/e2.ogg",
+  "g2": "harhadist2/g2.ogg"
+ },
+ "harhadist3": {
+  "e1": "harhadist3/e1.ogg",
+  "g1": "harhadist3/g1.ogg",
+  "bb1": "harhadist3/bb1.ogg",
+  "db2": "harhadist3/db2.ogg",
+  "e2": "harhadist3/e2.ogg",
+  "g2": "harhadist3/g2.ogg"
+ },
+ "harhadist4": {
+  "e1": "harhadist4/e1.ogg",
+  "g1": "harhadist4/g1.ogg",
+  "bb1": "harhadist4/bb1.ogg",
+  "db2": "harhadist4/db2.ogg",
+  "e2": "harhadist4/e2.ogg",
+  "g2": "harhadist4/g2.ogg"
+ },
+ "harhadist5": {
+  "e1": "harhadist5/e1.ogg",
+  "g1": "harhadist5/g1.ogg",
+  "bb1": "harhadist5/bb1.ogg",
+  "db2": "harhadist5/db2.ogg",
+  "e2": "harhadist5/e2.ogg",
+  "g2": "harhadist5/g2.ogg"
+ },
+ "harharev1": {
+  "e1": "harharev1/e1.ogg",
+  "g1": "harharev1/g1.ogg",
+  "bb1": "harharev1/bb1.ogg",
+  "db2": "harharev1/db2.ogg",
+  "e2": "harharev1/e2.ogg",
+  "g2": "harharev1/g2.ogg"
+ },
+ "harharev2": {
+  "e1": "harharev2/e1.ogg",
+  "g1": "harharev2/g1.ogg",
+  "bb1": "harharev2/bb1.ogg",
+  "db2": "harharev2/db2.ogg",
+  "e2": "harharev2/e2.ogg",
+  "g2": "harharev2/g2.ogg"
+ },
+ "harharev3": {
+  "e1": "harharev3/e1.ogg",
+  "g1": "harharev3/g1.ogg",
+  "bb1": "harharev3/bb1.ogg",
+  "db2": "harharev3/db2.ogg",
+  "e2": "harharev3/e2.ogg",
+  "g2": "harharev3/g2.ogg"
+ },
+ "harharev4": {
+  "e1": "harharev4/e1.ogg",
+  "g1": "harharev4/g1.ogg",
+  "bb1": "harharev4/bb1.ogg",
+  "db2": "harharev4/db2.ogg",
+  "e2": "harharev4/e2.ogg",
+  "g2": "harharev4/g2.ogg"
+ },
+ "harharev5": {
+  "e1": "harharev5/e1.ogg",
+  "g1": "harharev5/g1.ogg",
+  "bb1": "harharev5/bb1.ogg",
+  "db2": "harharev5/db2.ogg",
+  "e2": "harharev5/e2.ogg",
+  "g2": "harharev5/g2.ogg"
+ },
+ "harhareverse": {
+  "g1": "harhareverse/g1.ogg"
+ },
  "harpsichord": {
   "c2": "harpsichord/c2.ogg",
   "e2": "harpsichord/e2.ogg",
