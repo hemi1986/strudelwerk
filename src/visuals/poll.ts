@@ -22,7 +22,7 @@ export class Poll {
     this.names = names
     const all = Math.max(1, vote.choices.reduce((sum, c) => sum + c.votes, 0))
     this.write(this.title, vote.winner === null ? 'Where next? Type 1, 2, 3 or 4 in the chat' : `Next stop: ${PLANETS[vote.winner].name}`)
-    this.write(this.time, vote.winner === null ? clock(vote.seconds) : '')
+    this.write(this.time, vote.winner === null && vote.seconds ? clock(vote.seconds) : '')
     vote.choices.forEach(({ planet, votes }, i) => {
       const { row, votes: number, fill, label } = this.rows[i]
       const lost = vote.winner !== null && vote.winner !== planet

@@ -4,7 +4,9 @@ import type { GenreId } from '../engine/types'
 import { placeOf } from '../visuals/voyage'
 import { Ballot, nominate, planetOf } from './ballot'
 import { crowd, type Source } from './crowd'
+import { CHANNEL_AT_START } from '../mode'
 import { Tug } from './tug'
+import { channelOf, twitch, type Line } from './twitch'
 
 /** This many bars before the end the winner has to be found: the autopilot still composes and loads it. */
 const CLOSE = 18
@@ -15,6 +17,8 @@ const DJ_BARS = 56
 const SHORTEST = 8
 /** The planets are on the screen for this long at the beginning of a round, and before it closes. */
 const SHOWN = 12
+/** A stream reaches its viewers this many seconds late. The clock they see runs out earlier, so that the last votes still count. */
+const LATE = 10
 
 /** What the screen shows of a round. */
 export interface Vote {
@@ -34,8 +38,12 @@ export interface Rules {
   leash: boolean
   /** What the stream window shows. */
   view: keyof typeof VIEWS
+  /** Quieter pictures in the stream window: they move less, and the restless ones stay away. */
+  calm: boolean
+  /** On Twitch. */
+  channel: string
 }
-const RULES: Rules = { every: 2, leash: true, view: 'turns' }
+const RULES: Rules = { every: 2, leash: true, view: 'turns', calm: true, channel: '' }
 
 /** What we need of the DJ. */
 interface Dj {
@@ -51,6 +59,8 @@ const moodAt = (leash: number) => (leash < 0.34 ? 0 : leash < 0.67 ? 1 : 2)
 class ChatVote {
   on = false
   rules = RULES
+  /** Null: the chat is invented. */
+  line: Line | null = null
   private dj: Dj = { present: false, leash: 0.6, tell: () => {} }
   private ballot: Ballot | null = null
   private winner: GenreId | null = null
@@ -76,6 +86,7 @@ class ChatVote {
     } catch {
       // Unreadable rules are no rules.
     }
+    if (CHANNEL_AT_START) this.rules.channel = CHANNEL_AT_START
   }
 
   meet(dj: Dj) {
@@ -96,8 +107,18 @@ class ChatVote {
     this.timer = setInterval(() => this.tick(), 250)
   }
 
+  /** Lets the chat of the channel in the rules take part. @returns false if that is no name */
+  startTwitch() {
+    const channel = channelOf(this.rules.channel)
+    if (!channel) return false
+    this.rule({ channel })
+    this.start(twitch(channel, (line) => (this.line = line)))
+    return true
+  }
+
   stop() {
     this.on = false
+    this.line = null
     this.leave()
     clearInterval(this.timer)
     this.tug = new Tug()
@@ -197,7 +218,7 @@ class ChatVote {
     const left = Math.max(0, this.left - this.closing)
     return {
       choices: ballot.choices.map((name) => ({ name, planet: planetOf(name), votes: ballot.count(name) })),
-      seconds: winner ? 0 : (left * 240) / player.bpm,
+      seconds: winner ? 0 : Math.max(0, (left * 240) / player.bpm - (this.line ? LATE : 0)),
       winner: winner && planetOf(winner),
       // A DJ takes its time. The map does not wait for it, it comes back for the end of the track.
       hot: winner ? this.left < CLOSE || this.left > this.closing - SHOWN / 2 : left < SHOWN || player.position - this.opened < SHOWN,
@@ -209,6 +230,7 @@ class ChatVote {
     const { every } = this.rules
     return {
       view: this.rules.view,
+      calm: this.rules.calm,
       /** Tracks until the next vote, if the chat votes at all. */
       wait: this.on ? every - (Math.max(0, this.count) % every) : null,
       hands: this.on && this.rules.leash ? this.tug.hands(performance.now() / 1000) : null,

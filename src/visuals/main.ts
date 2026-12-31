@@ -65,6 +65,7 @@ function run() {
     const passed = Math.max(0, (now - before) / 1000)
     before = now
     const frame = app.ask(now)
+    if (backdrop) director.calm = senses.calm = calm || Boolean(frame?.stage.calm)
     senses.feel(frame, now / 1000, Math.min(passed, 0.1))
     voyage.follow(frame, senses, Math.min(passed, 0.1))
     if (director.follow(frame)) screen.change()

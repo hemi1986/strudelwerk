@@ -46,6 +46,7 @@ export interface Frame {
     thought: string
     leash: number
     view: Rules['view']
+    calm: boolean
     wait: number | null
     hands: { short: number; long: number } | null
   }
@@ -85,7 +86,7 @@ export class Senses {
   private claps = new DrumEar()
   private before = ''
 
-  constructor(private calm = false) {}
+  constructor(public calm = false) {}
 
   /** @param now, passed in seconds */
   feel(frame: Frame | null, now: number, passed: number) {

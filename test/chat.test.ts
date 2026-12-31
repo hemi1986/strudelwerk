@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { Ballot, nominate, planetOf, readVote } from '../src/chat/ballot'
+import { channelOf, readLine } from '../src/chat/twitch'
 import { Tug } from '../src/chat/tug'
 import { arrange } from '../src/engine/composer'
 import { GENRES } from '../src/engine/types'
@@ -71,4 +72,16 @@ test('the leash goes where more hands pull, and stops when they let go', () => {
   expect(pull(0.5, 0, 10)).toBeCloseTo(0.72, 1)
   expect(pull(0.5, 0, 59)).toBe(1)
   expect(pull(0.5, 61, 20)).toBe(0.5)
+})
+
+test('a line of the Twitch chat gives the user and the words, nothing else does', () => {
+  const said = ':ronni!ronni@ronni.tmi.twitch.tv PRIVMSG #dallas :!dub : now'
+  expect(readLine(said)).toEqual({ who: 'ronni', text: '!dub : now' })
+  expect(readLine(`@badge-info=;color=#0000FF;user-id=1337;user-type= ${said}`)).toEqual({ who: '1337', text: '!dub : now' })
+  for (const line of ['PING :tmi.twitch.tv', '', ':tmi.twitch.tv 001 justinfan1 :Welcome, GLHF!', '@room-id=1 :tmi.twitch.tv ROOMSTATE #dallas']) expect(readLine(line)).toBeNull()
+})
+
+test('a channel may be typed or pasted', () => {
+  for (const text of ['Some_Name', '#some_name', ' https://www.twitch.tv/some_name?x=1 ', 'twitch.tv/some_name/videos']) expect(channelOf(text)).toBe('some_name')
+  for (const text of ['', 'a', 'two words', 'name\r\nJOIN #other', 'https://example.com/name']) expect(channelOf(text)).toBeNull()
 })

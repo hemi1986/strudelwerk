@@ -92,7 +92,7 @@ function Floor({ own, vote, wait, hands }: { own: boolean; vote: Frame['vote']; 
   return (
     <footer>
       <p>
-        <b>{!vote ? (wait === 1 ? 'The next vote comes with the next track' : `The next vote comes in ${wait} tracks`) : vote.winner === null ? `Where next? Type 1, 2, 3 or 4 ${clock(vote.seconds)}` : `Next stop: ${PLANETS[vote.winner].name}`}</b>
+        <b>{!vote ? (wait === 1 ? 'The next vote comes with the next track' : `The next vote comes in ${wait} tracks`) : vote.winner === null ? `Where next? Type 1, 2, 3 or 4 ${vote.seconds ? clock(vote.seconds) : ', last votes'}` : `Next stop: ${PLANETS[vote.winner].name}`}</b>
         {hands && <span>Leash: <b>!short</b> {hands.short} : {hands.long} <b>!long</b></span>}
       </p>
       {!vote && own && <p>An AI agent wrote this code live, during the set. What lights up is what you hear.</p>}

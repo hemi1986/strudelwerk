@@ -9,6 +9,7 @@ import { GENRE_BOOK, HIT } from '../engine/genres'
 import { SCENE } from '../engine/track'
 import { GENRES, LAYERS, type GenreId, type LayerName } from '../engine/types'
 import { chat } from '../chat/session'
+import { STREAM } from '../mode'
 import { ChatButton, ChatDesk } from './ChatDesk'
 import { CodeLayer } from './CodeLayer'
 import { Sound } from './Sound'
@@ -28,8 +29,6 @@ const THINKING = 15
 const STUCK = 240
 const clock = (s: number) => (s < THINKING ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)
 
-/** `pnpm stream` starts the server with everything a stream needs, `pnpm dev` without. */
-const STREAM = import.meta.env.MODE === 'stream'
 const moment = () => ({ ...momentNow(), leash: agent.leash, name: agent.name })
 
 export function App() {

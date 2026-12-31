@@ -82,9 +82,10 @@ The stream functions are off unless you ask for them when you start the server:
 ```sh
 pnpm stream              # instead of pnpm dev
 PORT=5299 pnpm stream    # on another port
+TWITCH=name pnpm stream  # with the name of your channel
 ```
 
-**Let a chat vote**, below the demos or under **more**, lets an audience choose where the set goes. Every track is one round with four genres to choose from: three neighbours of the one that plays and one from far away. A viewer types the number, `!dub` or a style such as `!jungle`. Everybody has one vote and the last one counts. The winner is the next track. If nobody votes, chance decides.
+The chat, below the demos or under **more**, lets an audience choose where the set goes. Every track is one round with four genres to choose from: three neighbours of the one that plays and one from far away. A viewer types the number, `!dub` or a style such as `!jungle`. Everybody has one vote and the last one counts. The winner is the next track. If nobody votes, chance decides.
 
 The DJ hears who won and writes the track. It gets a good minute for that, so the round closes earlier when a DJ plays. If it is late or there is none, the autopilot plays a track of that genre. The DJ is told the name of the genre and nothing else that a viewer wrote.
 
@@ -94,13 +95,14 @@ The line below the track has the rules:
 |---|---|
 | **vote on** | Every track, every second one and so on. In between the DJ goes its own way |
 | **stream shows** | The code, the pictures, or both in turns: the pictures take over for a drop and for the beginning and the end of a vote |
+| **calm pictures** | The pictures in the stream window move less, and the five that flicker most stay away. On from the start. This is no guarantee for photosensitive viewers, so warn them all the same |
 | **chat pulls the leash** | Viewers type `!short` or `!long`. A pull lasts a minute, and the leash moves to the side with more hands. You can still drag it yourself |
 
 **Stream window**, next to **Visuals**, is what the audience sees: the title, the running code, the DJ on its leash and the vote, without your controls. It says that an AI plays by writing code, whether it is writing right now, and also when the autopilot stands in. A track counts as the DJ's own only if it sent code for it, not just the name of a style. Capture this window, not the app, and take the sound from the app.
 
 In the visuals the votes are at the bottom. When a round begins and before it closes, the planets come on with the names of the choices, and the comet leans to where the votes are.
 
-For now the chat is invented, so that you can try it. You can vote along in the line below the track, and **Next track** counts early. These rules stay after a reload.
+The chat is the one of a Twitch channel: type its name and click **Let its chat vote**. strudelwerk only reads, it needs no account and never writes there. Twitch does not document reading without an account, so this may end one day. As a stream arrives some seconds late, the clock runs out ten seconds before the votes are counted. **Invent a chat** makes one up, to try everything without a stream. You can vote along in the line below the track, and **Next track** counts early. These rules stay after a reload.
 
 ## Demo genres
 
@@ -175,6 +177,7 @@ any agent ── MCP (server/mcp.mjs) or shell (server/dj.mjs)
 - **`src/hum/`** listens: `mic.ts` records on the audio clock, `ear.ts` turns a voice into notes on the grid, `edit.ts` moves them by hand, `session.ts` puts them on the lead and asks the DJ for a better version. The recording never leaves your computer, the DJ only gets notes.
 - **`src/noise/`** does the same for noises: `ear.ts` cuts one out of the recording, finds its pitch and its job, `session.ts` lets it play next to the code of its layer. `shelf.ts` keeps the noises in the browser's own storage, so they survive a reload and go nowhere else.
 - **`src/chat/`** is the vote: `ballot.ts` reads and counts votes, `session.ts` runs a round per track, `tug.ts` pulls the leash, `crowd.ts` is the invented chat.
+- **`src/chat/twitch.ts`** reads the chat of a channel.
 - **`src/stream/`** is the stream window. It draws what `feed.ts` sends and never loads the player.
 - **`src/ui/`** draws the code, the pad, the bodies (`Sound.tsx`) and the dancer.
 - **`src/visuals/`** is the second window: `feed.ts` answers it from the app, `signal.ts` turns that into movement, `director.ts` chooses the picture, `page.ts` sets the code in lines, `voyage.ts` knows the planets and flies the comet, `shaders.ts` holds all pictures and `screen.ts` draws them.

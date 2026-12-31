@@ -8,7 +8,7 @@ import { Senses, type Frame } from '../src/visuals/signal'
 import { placeOf, PLANETS, Voyage } from '../src/visuals/voyage'
 
 const frame = (over: Partial<Frame> = {}): Frame => ({
-  page: 'a', running: true, position: 0, bpm: 130, section: 'groove', title: 'One', place: { planet: 0, second: 0 }, next: null, vote: null, stage: { style: '', tonic: '', form: [], scene: 0, dj: null, own: false, writing: 0, thought: '', leash: 0.6, view: 'turns', wait: null, hands: null }, left: 64, code: [], charge: 0,
+  page: 'a', running: true, position: 0, bpm: 130, section: 'groove', title: 'One', place: { planet: 0, second: 0 }, next: null, vote: null, stage: { style: '', tonic: '', form: [], scene: 0, dj: null, own: false, writing: 0, thought: '', leash: 0.6, view: 'turns', calm: false, wait: null, hands: null }, left: 64, code: [], charge: 0,
   levels: { kick: 0, bass: 0, lead: 0, hats: 0, perc: 0, atmos: 0 }, hits: { kick: 0, perc: 0 }, spectrum: new Uint8Array(128), wave: new Uint8Array(512), ...over,
 })
 
@@ -197,4 +197,13 @@ test('the map comes when a vote gets hot and goes again', () => {
   expect(director.words).toBe(false)
   director.follow(frame({ position: 5, vote: { ...vote, hot: false } }))
   expect(director.picture).not.toBe(VOYAGE)
+})
+
+test('calm, there is always a picture that does not flicker', () => {
+  const director = new Director()
+  director.calm = true
+  for (let i = 0; i < 300; i++) {
+    director.follow(frame({ section: ['groove', 'break', 'build', 'drop', 'intro'][i % 5], position: i * 8 }))
+    expect(['mandala', 'bodies', 'cathedral', 'smoke', 'lasers', 'planets']).toContain(PICTURES[director.picture]?.name)
+  }
 })

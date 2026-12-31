@@ -18,6 +18,9 @@ export const PICTURES = [
 const IDLE = PICTURES.findIndex((p) => p.name === 'smoke')
 export const VOYAGE = PICTURES.findIndex((p) => p.name === 'planets')
 
+/** These flicker even when they are told to move less: measured, large parts of them change more than three times a second. */
+const RESTLESS: readonly string[] = ['tunnel', 'ridges', 'scope', 'code', 'crowd']
+
 /** Decides what is on the screen: a new picture with every new part of the track, and before one gets boring. */
 export class Director {
   picture = IDLE
@@ -25,6 +28,8 @@ export class Director {
   mirror = 0
   /** The human picked a picture. It stays until they let go. */
   held = false
+  /** Leaves out the restless pictures. */
+  calm = false
   /** The running code lies over the picture. */
   words = false
   /** The human decided about the words. */
@@ -66,7 +71,7 @@ export class Director {
     // Another genre: that flight is worth seeing. So is a vote that begins or is about to end.
     if (travels || map) return this.show(VOYAGE, 0)
     const calm = section === 'break' || section === 'intro' || section === 'outro'
-    const fits = PICTURES.flatMap((p, i) => (calm ? p.calm : wild ? p.wild : true) && !this.seen.includes(i) && i !== this.picture ? [i] : [])
+    const fits = PICTURES.flatMap((p, i) => (calm ? p.calm : wild ? p.wild : true) && !(this.calm && RESTLESS.includes(p.name)) && !this.seen.includes(i) && i !== this.picture ? [i] : [])
     const picture = this.pick(fits)
     return this.show(picture, this.pick(PICTURES[picture].mirrors))
   }

@@ -65,6 +65,7 @@ nav small { color: var(--dim); }
 .track li.past { background: #55702a; }
 .track li.now { background: var(--acid); }
 .chat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.chat [role=alert] { color: var(--hot); }
 .chat small { color: var(--dim); }
 .chat ol { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; list-style: none; }
 .chat li b { color: var(--acid); }
