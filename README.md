@@ -35,7 +35,7 @@ In Claude Code the MCP server and the command `/dj` are ready to use. Allow the 
 |---|---|
 | **Zuruf** | A shout to the DJ. Any style, or any wish such as "more pressure, less melody" |
 | **Hum a tune** | Or press space. You get time to find your note, a count of four, then you hum 2, 4 or 8 bars and it becomes the lead, in the key of the track. From silence a small track grows around it. Wear headphones |
-| **Noise** | The music holds its breath, you make any noise: a glass, a clap, a knock on the table, a laugh. It joins the band on the next four-bar line, as hats, clap, thump, a stab in the key of the track or a shout. Its line stands below the voice it plays with, marked `you`: click its role for another one, × removes it. Pad and body of that voice act on it too. It stays over all tracks and after a reload, up to three at once |
+| **Noise** | The music plays on. Wait for `now!`, then make any noise: a glass, a clap, a knock on the table, a laugh. It joins the band on the next four-bar line, as hats, clap, thump, a stab in the key of the track or a shout. Its line stands below the voice it plays with, marked `you`: click its role for another one, × removes it. Pad and body of that voice act on it too. It stays over all tracks and after a reload, up to three at once. Wear headphones, or be clearly louder than the speakers |
 | **Your tune** | Sits below the lead. Switch between your voice, your notes, the DJ's version and off. Its own leash says how far the DJ may change it: hands off, only slips, smooth it, make it big. Step through 40 instruments with the arrow keys, click the notes to edit them: drag them, pull their right edge, double click to remove or add one, Cmd+Z to go back. The DJ leaves alone what you set by hand |
 | **Keep that!** | Or press K. Saves the last eight bars as a WAV that loops and as Strudel code, into the folder `moments`. The DJ hears that you loved it |
 | **more** | During a set the visuals, the demos and what you kept are in here |
@@ -105,6 +105,25 @@ The line below the track has the rules:
 In the visuals the votes are at the bottom. When a round begins and before it closes, the planets come on with the names of the choices, and the comet leans to where the votes are.
 
 The chat is the one of a Twitch channel: type its name and click **Let its chat vote**. strudelwerk only reads, it needs no account and never writes there. Twitch does not document reading without an account, so this may end one day. As a stream arrives some seconds late, the clock runs out ten seconds before the votes are counted. **Invent a chat** makes one up, to try everything without a stream. You can vote along in the line below the track, and **Next track** counts early. These rules stay after a reload.
+
+## Buttons on a Stream Deck
+
+Every button is a plain address, so it works no matter which window is in front. In the Stream Deck software take the action **Website**, switch on the background GET request and enter one of these. The page has to be open, and you must have started music in it once.
+
+| Address | What it does |
+|---|---|
+| `http://localhost:5199/deck/next` | Next track |
+| `/deck/keep` | Keep that! |
+| `/deck/hum`, `/deck/noise` | Hum a tune, make a noise |
+| `/deck/drop` | A drop on the next four-bar line |
+| `/deck/effect?name=echo&bars=2` | An effect of the pad for some bars: `open`, `muffle`, `thin`, `echo`, `hall`, `loop`, `gate`, `tape`, `scream`, `crush`, `swirl` |
+| `/deck/wish?text=more pressure` | A Zuruf |
+| `/deck/leash?by=0.2`, `/deck/leash?to=1` | Longer or shorter leash |
+| `/deck/genre?name=techno` | A demo genre |
+| `/deck/shows?view=code` | What the stream shows: `code`, `pictures` or `turns` |
+| `/deck/stop` | Silence, press twice within two seconds |
+
+Websites cannot press these buttons, the bridge refuses requests from browsers.
 
 ## Demo genres
 

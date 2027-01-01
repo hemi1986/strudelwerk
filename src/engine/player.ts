@@ -400,6 +400,26 @@ export class Player {
     return bar
   }
 
+  /** A drop from a button, without charging it first. */
+  dropNow() {
+    if (this.conductor.dropBar !== null) return null
+    this.charge = 1
+    return this.letGo()
+  }
+
+  /** One effect for some bars, then the sound springs back. The hand on the pad always wins. */
+  fling(effect: EffectId, bars: number) {
+    if (this.conductor.dropBar !== null || this.handTime) return false
+    const thrown = { [effect]: 0.9 }
+    this.amounts = thrown
+    this.master.apply(thrown)
+    openness.value = effect === 'open' ? 0.95 : 0.5
+    setTimeout(() => {
+      if (this.running && this.amounts === thrown && this.conductor.dropBar === null) this.relax()
+    }, (bars * 240_000) / this.bpm)
+    return true
+  }
+
   private relax() {
     this.amounts = {}
     openness.value = 0.5

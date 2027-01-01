@@ -1,4 +1,4 @@
-// "Give me a noise": the music holds its breath, records whatever you do and makes it part of the band.
+// "Give me a noise": records whatever you do while the music plays on and makes it part of the band.
 import { toWav } from '../engine/dsp'
 import { player } from '../engine/player'
 import { SCENE } from '../engine/track'
@@ -10,10 +10,10 @@ import { store, stored, type Stored } from './shelf'
 
 /** More would crowd the track. The oldest makes room. */
 const MOST = 3
-/** The room and the cables need this long until the music is really gone. */
-const SETTLE = 0.35
-/** Then so long for a look at how quiet the room is. */
+/** So long for a look at how loud the room is. */
 const ROOM = 0.2
+/** With music in the room, a whole beat of the slowest track, so that a kick is in it. */
+const ROOM_WITH_MUSIC = 1
 const PATIENCE = 5
 const LONGEST = 1.8
 
@@ -118,18 +118,18 @@ export class Noises {
       this.say(denied ? 'The browser may not use the microphone. Allow it in the address bar and in the macOS privacy settings.' : `That did not work: ${e instanceof Error ? e.message : e}`, true)
     } finally {
       mic?.close()
-      if (player.running) player.master.fade(1, 0.1)
       this.busy = this.open = false
       this.level = 0
     }
   }
 
-  /** Silence, then listen until the noise is over. Null if nobody made one. */
+  /** Listens until the noise is over. Null if nobody made one. */
   private async wait(mic: Mic) {
     const { context: ctx, running } = player
-    // Otherwise the microphone hears the kick from the speakers.
-    if (running) player.master.fade(0, 0.1)
-    const begin = ctx.currentTime + (running ? SETTLE + (ctx.outputLatency || 0) : 0.1)
+    const begin = ctx.currentTime + 0.1
+    const look = running ? ROOM_WITH_MUSIC : ROOM
+    // The music goes on. What of it the microphone hears must not count as the noise.
+    const [louder, over] = running ? [2, 1.3] : [4, 2.5]
     let room = 0
     let peak = 0
     let hit = 0
@@ -140,20 +140,20 @@ export class Noises {
       const now = ctx.currentTime
       if (now < begin + 0.04) continue
       const level = Math.sqrt(mic.cut(now - 0.04, now).reduce((sum, v) => sum + v * v, 0) / (0.04 * ctx.sampleRate))
-      if (now < begin + ROOM) {
-        // The quietest look counts, somebody may be too early.
-        room = room ? Math.min(room, level) : level
+      if (now < begin + look) {
+        // In silence the quietest look counts, somebody may be too early. With music the loudest: that is the kick.
+        room = !room ? level : running ? Math.max(room, level) : Math.min(room, level)
         continue
       }
       this.open = true
       this.level = Math.min(1, level * 6)
       if (!hit) {
-        if (level > Math.max(0.01, room * 4)) hit = last = now
-        else if (now > begin + ROOM + PATIENCE) return null
+        if (level > Math.max(0.01, room * louder)) hit = last = now
+        else if (now > begin + look + PATIENCE) return null
         else continue
       }
       peak = Math.max(peak, level)
-      if (level > Math.max(peak * 0.08, room * 2.5)) last = now
+      if (level > Math.max(peak * 0.08, room * over)) last = now
       if (now - last > 0.3 || now - hit > LONGEST) return mic.cut(Math.max(begin, hit - 0.25), now)
     }
   }
