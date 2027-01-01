@@ -16,6 +16,8 @@ const PRESENT_MS = 720_000
 /** With a track running, the next one is wanted this many bars before its end. */
 const TRACK_NOTICE = 56
 
+const OVER = 'The human has ended the set. Play nothing until they ask for something. Keep calling next, or say goodbye.'
+
 interface PlayRequest {
   thought?: string
   steps?: { bar?: number; layers: Partial<Record<LayerName, string | null>> }[]
@@ -115,6 +117,8 @@ class AgentLink {
 
   shout(text: string) {
     this.wish = { text, heard: false }
+    // Whoever wants something wants it to go on.
+    player.over = false
     this.tell(`Zuruf: ${text}`)
   }
 
@@ -131,7 +135,7 @@ class AgentLink {
 
   private isDue() {
     // While a chat votes, nobody knows what comes next.
-    if (!player.running || chat.open) return false
+    if (!player.running || player.ending || chat.open) return false
     const { track, left } = player.conductor
     return !player.queue.length && left <= TRACK_NOTICE && this.askedFor !== track
   }
@@ -145,9 +149,13 @@ class AgentLink {
     }
     if (method === 'samples') return player.addSamples(params.source as string, params.base as string | undefined)
     if (method === 'loops') return player.addLoops(params)
+    if (player.over && (method === 'track' || method === 'play')) return { errors: [OVER] }
     if (method === 'track') {
       const { thought, start, wait = false, ...brief } = params as Brief & { thought?: string; start?: string; wait?: boolean }
       const running = player.running ? player.conductor.track : null
+      // What the chat chose holds until it chooses again. Only the human stands above it.
+      const wrong = running && start !== 'soon' && chat.mismatch(brief)
+      if (wrong) return { errors: [wrong] }
       const result = await player.playTrack(brief, start === 'soon')
       if ('errors' in result) return result
       notePair(this.name, this.leash, this.asked.splice(0), running && { title: running.title, style: running.style, key: running.key, bpm: running.bpm }, result, { thought, start, ...brief })
@@ -173,6 +181,7 @@ class AgentLink {
   }
 
   private async play({ thought, steps = [], start = 'phrase', hold = 16, bpm, wait = true }: PlayRequest) {
+    if (player.conductor.endBar !== null) return { errors: ['The last track is over, its echoes are ringing out'] }
     const unknown = steps.flatMap((s) => Object.keys(s.layers)).find((l) => !LAYERS.includes(l as LayerName))
     if (unknown) return { errors: [`Unknown layer "${unknown}". Available: ${LAYERS.join(', ')}`] }
     if (thought) this.thought = thought
@@ -214,6 +223,7 @@ class AgentLink {
 
   private async next(seconds?: unknown) {
     await this.pause(seconds)
+    if (player.over) return { status: OVER, events: this.heard() }
     if (!player.running) return { status: 'Silent. A track from you starts the set.', events: this.heard() }
     const due = this.isDue()
     if (due) this.askedFor = player.conductor.track
@@ -244,7 +254,8 @@ class AgentLink {
         ...Object.fromEntries((['title', 'style', 'key', 'mode', 'bpm'] as const).map((k) => [k, conductor.track[k]])),
         chords: conductor.track.chords.join(' '),
         bars_left: conductor.left,
-        next: player.queue[0]?.title ?? 'nothing from you yet',
+        next: player.ending ? 'nothing, this is the last track of the set' : (player.queue[0]?.title ?? 'nothing from you yet'),
+        ...(chat.choice && { chat_chose: `${chat.choice}, until the next vote` }),
       },
       genre: conductor.free ? 'yours' : conductor.genre === conductor.target ? conductor.genre : `${conductor.genre} → ${conductor.target}`,
       planned_until: conductor.openFrom,

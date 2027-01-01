@@ -23,6 +23,13 @@ test('every genre can be voted for by its name, and wins a track of its own', ()
   }
 })
 
+test('the dark and the fast ones are told apart', () => {
+  for (const [said, genre] of [
+    ['!happy hardcore', 'happy hardcore'], ['!uk hardcore', 'happy hardcore'], ['!hardcore', 'gabber'], ['!uk', 'uk bass'], ['!handsup', 'hands up'], ['!hands-up', 'hands up'], ['!tekno', 'hardtek'], ['!techno', 'techno'],
+    ['!darkwave', 'dark wave'], ['!coldwave', 'dark wave'], ['!synthwave', 'electropop'], ['!postpunk', 'post punk'], ['!dark electro', 'dark electro'], ['!electro', 'electropop'], ['!aggrotech', 'dark electro'], ['!euro dance', 'eurodance'], ['!italo dance', 'eurodance'], ['!italo disco', 'disco'], ['!ebm', 'ebm'],
+  ] as const) expect(readVote(said, GENRES), said).toBe(genre)
+})
+
 test('there are always four different choices, never what is playing or just was', () => {
   for (let planet = 0; planet < PLANETS.length; planet++)
     for (let i = 0; i < 50; i++) {

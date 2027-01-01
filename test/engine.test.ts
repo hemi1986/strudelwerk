@@ -382,3 +382,47 @@ describe('engineer', () => {
     }
   })
 })
+
+describe('the last track', () => {
+  const ended = (c: Conductor) => {
+    let bar = 0
+    while (c.endBar === null && bar < 400) c.onBar(++bar)
+    return bar
+  }
+  it.each(['techno', 'dark wave', 'hardtek'] as const)('%s: plays to its end, then there is silence and no other track', (g) => {
+    const { timeline, conductor, served } = make(g)
+    const { track } = conductor
+    conductor.finish(true)
+    const bar = ended(conductor)
+    const end = conductor.endBar!
+    expect(end).toBe(track.scenes.length * 8)
+    expect(LAYERS.some((l) => l !== 'fx' && timeline.at(l, end - 2))).toBe(true)
+    run(conductor, bar + 1, end + 20)
+    for (let b = end; b < end + 20; b++) for (const l of LAYERS) if (l !== 'fx' || b > end) expect(timeline.at(l, b)).toBeNull()
+    expect(conductor.track).toBe(track)
+    expect(served[g]).toBe(1)
+  })
+  it('goes on without a hole when it is taken back, early or in the last moment', () => {
+    for (const late of [false, true]) {
+      const { timeline, conductor, served } = make('techno')
+      conductor.finish(true)
+      let bar = late ? ended(conductor) : 20
+      if (!late) run(conductor, 1, bar)
+      conductor.finish(false)
+      for (; bar < 300; bar++) {
+        conductor.onBar(bar)
+        expect(LAYERS.some((l) => l !== 'fx' && timeline.at(l, bar)), `bar ${bar}`).toBe(true)
+      }
+      expect(served.techno).toBeGreaterThan(1)
+    }
+  })
+  it('a track that is put on right away becomes the last one', () => {
+    const { conductor } = make('techno')
+    conductor.finish(true)
+    ended(conductor)
+    const bar = conductor.cutTo(crate.house[0], conductor.endBar! - 1.5)
+    expect(conductor.endBar).toBeNull()
+    run(conductor, bar, bar + crate.house[0].scenes.length * 8)
+    expect(conductor.endBar).toBe(bar + crate.house[0].scenes.length * 8)
+  })
+})

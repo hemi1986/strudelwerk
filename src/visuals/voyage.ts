@@ -24,11 +24,18 @@ export interface Planet {
  * Special names come before general ones, "hard techno" is not techno.
  */
 export const PLANETS: Planet[] = [
+  { name: 'hardtek', words: /hard ?tek|tekno|raggatek|free ?party|tribe(core)?\b/, bpm: 175, at: [31, -17, -4], radius: 1.7, ground: 'lava', colours: ['#a4ff2e', '#2a3a08'] },
+  { name: 'happy hardcore', words: /happy ?(hard ?core|core|rave)|uk ?hard ?core|happy hard/, bpm: 171, at: [37, 6, 4], radius: 1.7, ground: 'pixels', colours: ['#ffe83d', '#ff4fb0'], ring: true },
+  { name: 'hands up', words: /hands? ?-?up|dream dance|club bounce/, bpm: 144, at: [21, 5, 8], radius: 1.7, ground: 'mirrors', colours: ['#3dd6ff', '#0b2f8c'] },
+  { name: 'eurodance', words: /euro ?-?(dance|rave|beat)|italo ?dance/, bpm: 141, at: [3, 14, 1], radius: 1.8, ground: 'gas', colours: ['#ffcf3d', '#1f3fd0'], ring: true },
+  { name: 'dark electro', words: /dark ?-?electro|aggro ?tech|hellektro|occult electro/, bpm: 127, at: [4, -15, 6], radius: 1.7, ground: 'lava', colours: ['#39ff88', '#08170f'] },
+  { name: 'dark wave', words: /(dark|cold) ?-?wave|velvet gothic|ethereal/, bpm: 113, at: [-11, -4, 9], radius: 1.8, ground: 'liquid', colours: ['#a08cff', '#150b2e'], ring: true },
+  { name: 'post punk', words: /post ?-?punk|motorik|goth(ic)?( rock)?\b/, bpm: 148, at: [-15, -3, -14], radius: 1.6, ground: 'craters', colours: ['#d8dde6', '#2b2f3a'] },
   { name: 'hardtechno', words: /schranz|hard ?(techno|rave|groove)/, bpm: 152, at: [17, -8, 4], radius: 1.8, ground: 'lava', colours: ['#ff3b14', '#3a0a0a'] },
   { name: 'hardstyle', words: /hard ?(style|dance|trance)|rawstyle|euphoric|jumpstyle/, bpm: 155, at: [26, 3, -4], radius: 2.1, ground: 'lava', colours: ['#ffb000', '#5a1500'], ring: true },
-  { name: 'gabber', words: /gabb?er|hardcore|terror|frenchcore|speedcore|early rave|happy hard/, bpm: 180, at: [34, -7, 7], radius: 1.6, ground: 'lava', colours: ['#ff1f5a', '#26000f'] },
+  { name: 'gabber', words: /gabb?er|hardcore|terror|frenchcore|speedcore|early rave/, bpm: 180, at: [34, -7, 7], radius: 1.6, ground: 'lava', colours: ['#ff1f5a', '#26000f'] },
   { name: 'electropop', words: /electro ?(pop|clash)|synth ?(pop|wave)|new wave|electro\b|retro ?wave|80s|pop\b/, bpm: 120, at: [-6, 9, 5], radius: 1.7, ground: 'gas', colours: ['#ff5ad1', '#3b1fa8'], ring: true },
-  { name: 'ebm', words: /\bebm\b|body music|dark ?wave|sequencer punk|command control|new beat/, bpm: 126, at: [-3, -9, -5], radius: 1.6, ground: 'craters', colours: ['#c9ced6', '#5b0d12'] },
+  { name: 'ebm', words: /\bebm\b|body music|sequencer punk|command control|new beat/, bpm: 126, at: [-3, -9, -5], radius: 1.6, ground: 'craters', colours: ['#c9ced6', '#5b0d12'] },
   { name: 'industrial', words: /industrial|rhythmic noise|noise\b/, bpm: 120, at: [-15, -12, 4], radius: 1.9, ground: 'craters', colours: ['#b0532a', '#1d1a18'] },
   { name: 'acid', words: /\bacid\b|303/, bpm: 130, at: [10, 2, 9], radius: 1.7, ground: 'liquid', colours: ['#c8ff00', '#0f5a1e'] },
   { name: 'chiptune', words: /chip ?tune|8 ?bit|platformer|boss fight|video ?game|\bchip\b/, bpm: 150, at: [18, 13, 3], radius: 1.5, ground: 'pixels', colours: ['#41e0ff', '#ff3da5'] },

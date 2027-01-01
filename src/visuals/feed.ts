@@ -44,7 +44,7 @@ export function momentNow() {
 const NO_LEVELS = Object.fromEntries(VOICES.map((v) => [v, 0])) as Frame['levels']
 
 function look(): Partial<Frame> {
-  if (!player.running || !player.master) return { page, running: false }
+  if (!player.running || !player.master) return { page, running: false, over: player.over }
   const { conductor, timeline, master, position, notes, time } = player
   master.analyser.getByteFrequencyData(bins)
   master.analyser.getFloatTimeDomainData(sound)

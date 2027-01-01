@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { agent } from '../agent/link'
-import { nextTrack, playGenre } from '../deck'
+import { endSet, nextTrack, playGenre } from '../deck'
 import { Surface } from '../agent/surfaces'
 import { moments } from '../engine/moments'
 import { player } from '../engine/player'
@@ -40,7 +40,7 @@ export function App() {
   // Re-render only when something visible changed, not 60 times a second.
   useFrame(() => {
     const { running, conductor, position, focus } = player
-    redraw([running, Math.floor(position * 4), conductor?.target, conductor?.dropBar, [...focus].join('+'), agent.thought, agent.present, agent.name, clock(agent.quiet), agent.wish?.text, agent.wish?.heard, conductor?.track.title, conductor?.sceneIndex, player.queue.length, moments.list.length].join())
+    redraw([running, Math.floor(position * 4), conductor?.target, conductor?.dropBar, [...focus].join('+'), agent.thought, agent.present, agent.name, clock(agent.quiet), agent.wish?.text, agent.wish?.heard, conductor?.track.title, conductor?.sceneIndex, player.queue.length, player.ending, moments.list.length].join())
   })
 
   const load = async () => {
@@ -145,6 +145,11 @@ export function App() {
             </div>
           </details>
         ) : visuals}
+        {running && (
+          <button aria-pressed={player.ending} title={player.ending ? 'The music stops after this track. Click to play on' : 'This track plays to its end, then the music stops'} onClick={endSet}>
+            {player.ending ? 'Ends after this track, undo' : STREAM ? 'End stream' : 'End after this track'}
+          </button>
+        )}
         {running && <button className="panic" onClick={() => player.stop()}>Stop (Esc)</button>}
       </header>
 

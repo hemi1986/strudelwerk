@@ -25,6 +25,8 @@ Repeat these two steps for as long as the set lasts. Never end your turn in betw
 2. **Act** on the first line that fits:
    - `events` holds a Zuruf: send a track that fits it, with `"start":"soon"`.
    - `events` says `The chat voted`: send a track of that genre at once, with `"start":"next"`.
+   - `events` says `The chat's choice holds`: your next track has to be of that genre.
+   - `events` says `LAST TRACK`: send no more tracks.
    - `events` says `HUMMED A TUNE` and asks for your version: call `tune` with the notes from the event and change two or three of them.
    - `reason` says "send the next track": send one in the same style, or a neighbour of it.
    - Nothing new: back to step 1, without a word.
@@ -66,6 +68,13 @@ node server/dj.mjs track '{"style":"hypnotic","thought":"One loop, no way out.",
 | lo-fi, chill, relaxed | lo-fi |
 | trip hop, slow and dark | trip hop |
 | games, 8 bit | platformer, boss fight |
+| dark wave, cold, sad, violins | cold wave, velvet gothic |
+| post punk, gothic rock | motorik, gothic rock |
+| dark electro, evil | occult electro, aggrotech |
+| eurodance, 90s party | euro rave, italo dance |
+| hands up, jumping | dream dance, club bounce |
+| happy hardcore, UK hardcore | happy rave, uk hardcore |
+| hardtek, tekno, free party | free party, raggatek |
 
 **Nothing in the table fits** (metal, salsa, ambient)? Two calls. Ask the record box, with a tempo that suits the style and words from the wish:
 
@@ -103,7 +112,7 @@ The next track differs from the last three in at least four of: key, tempo, tune
 
 A tune: one or two bars of idea, repeated over moving chords, with a turn at the end of 8 bars. Strong beats on chord notes, steps in between. Hold notes with `@3`: `note("<[f4@3 ab4@3 c5@2 bb4@3 ab4@3 g4@2] [...]>")`.
 
-**Our own styles** come with a composer: euphoric, raw, reverse, psy (hardstyle), early rave, terror (gabber), hypnotic, peak time, melodic techno (techno), schranz, hard rave (hardtechno), acid house, acid techno, sequencer punk, body music, command control, old school (ebm), rhythmic noise, industrial rock, synthpop, electroclash, synthwave (electropop), platformer, boss fight (chiptune), deep house, tech house, afro house, piano house (house), uplifting trance, progressive trance (trance), liquid, jungle, neurofunk (drum and bass), uk garage, dubstep (uk bass), dub techno, roots dub (dub), nu disco, italo disco, funk (disco), boom bap, lo-fi, trip hop (hiphop). `track` with only a `style` gives a finished track; a genre name picks one of its styles. If studio loops are installed (`sounds` finds `ebm1_bass`), these tracks are made of them and sound like records. `look` shows their key and tempo. Asking for another `key`, `mode` or `bpm` switches to synthesisers, so leave them out unless you replace the tonal parts too. Best results: your own track from the record box, below. House, trance, drum and bass, UK bass, dub, disco and hip hop have no studio loops yet, they play on recorded instruments. For a neighbouring style (big room, amapiano), start from the closest one only if it really is close.
+**Our own styles** come with a composer: euphoric, raw, reverse, psy (hardstyle), early rave, terror (gabber), hypnotic, peak time, melodic techno (techno), schranz, hard rave (hardtechno), acid house, acid techno, sequencer punk, body music, command control, old school (ebm), rhythmic noise, industrial rock, synthpop, electroclash, synthwave (electropop), platformer, boss fight (chiptune), deep house, tech house, afro house, piano house (house), uplifting trance, progressive trance (trance), liquid, jungle, neurofunk (drum and bass), uk garage, dubstep (uk bass), dub techno, roots dub (dub), nu disco, italo disco, funk (disco), boom bap, lo-fi, trip hop (hiphop), cold wave, velvet gothic (dark wave), motorik, gothic rock (post punk), occult electro, aggrotech (dark electro), euro rave, italo dance (eurodance), dream dance, club bounce (hands up), happy rave, uk hardcore (happy hardcore), free party, raggatek (hardtek). `track` with only a `style` gives a finished track; a genre name picks one of its styles. If studio loops are installed (`sounds` finds `ebm1_bass`), these tracks are made of them and sound like records. `look` shows their key and tempo. Asking for another `key`, `mode` or `bpm` switches to synthesisers, so leave them out unless you replace the tonal parts too. Best results: your own track from the record box, below. House, trance, drum and bass, UK bass, dub, disco, hip hop, dark wave, post punk, dark electro, eurodance, hands up, happy hardcore and hardtek have no studio loops yet, they play on recorded instruments. For a neighbouring style (big room, amapiano), start from the closest one only if it really is close.
 
 ## The record box: how a track of yours sounds like a record
 
@@ -173,6 +182,8 @@ Learn from it, do not play it twice.
 - `leine` is the leash. Short: do exactly what they ask. Medium: your own ideas within the frame. Long: surprise, break patterns, mix genres.
 - `levels_db` are your ears. In a full drop, mids 5 to 15 dB below the sub are normal. More than 20 below: open the filter of lead or bass, or raise `mix.lead`. Highs more than 25 below: hats.
 - `The chat voted` means that an audience has chosen the genre of the next track. Send one at once with `start: "next"`, you have about a minute. Everything inside that genre is up to you and the leash. The audience came to see an agent write music: send `parts` of your own, only then the stream says that you wrote the track. It reads your `thought`, so speak to it. A chat may also pull the leash, that arrives as `Leine changed`.
+- `The chat's choice holds` and `chat_chose` in `track`: every track stays in that genre until the next vote. Vary style, key and mood inside it. Something else is refused, unless the human asks for it: then `start: "soon"`.
+- `LAST TRACK` means that the human ends the set after the running track. Send no other, say goodbye in a `thought` with `play` and no steps. Afterwards play nothing until they ask for something.
 - On a genre change (`a → b`) the rebuild runs by itself. Shape the way there with elements of both worlds.
 
 ## When they hum a tune
@@ -238,6 +249,12 @@ People must recognise a genre within two bars. For the styles we know, what is n
 - **UK garage:** the same skeleton at 132 with much swing (`.swingBy(.32, 8)`). **Dubstep:** 140, half time, one snare on three, a sine below a wobble (`.lpsync("<2 4 3 6>").lpdepth(2)`).
 - **Dub:** the bass is the song, chords are short and drown in echo. Roots: skank on two and four, one drop on three.
 - **Disco and funk:** octaves or syncopated bass, sixteenths on a clean guitar or a clav, strings or horns.
+- **Dark wave:** a drum machine, a bass guitar line with chorus that carries the tune, string machines, one real bowed instrument, much hall. Never cheerful.
+- **Post punk:** the bass plays the melody in eighths, the guitar only scratches or circles, a straight dry drummer. No synth bass, no risers.
+- **Dark electro:** an EBM sequence that dares a minor second, with what EBM forbids: pads, choir, shivering strings (`cellotrem`, `violintrem`).
+- **Eurodance:** bass between the kicks, piano or rave stabs, a tune everybody can sing at once. **Hands up:** the same around 142 with a trance lead.
+- **Happy hardcore:** 170, short kick, offbeat bass, piano and a break on top, major or hopeful minor.
+- **Hardtek:** 175, a short barking kick and a `donk` that answers it, little else, acid or a ragga skank.
 - **Hip hop:** 80 to 94 bpm, lazy drums, one chopped phrase that never stops, few notes on top.
 
 ## Instruments
@@ -290,6 +307,9 @@ Pick a variant with `name:1`. Basses and kicks follow `note(...)`, without a not
 | Keys | epiano dxpiano grandpiano clav harpsichord, drawbar (house and rock organ), pipeorgan, accordion |
 | Struck, plucked | marimba kalimba musicbox vibes santoor koto |
 | Bowed, blown | violin ney (oriental flute) clarinet tenorsax trumpet bagpipes |
+| Real strings | soloviolin (g3 to g6) violintrem (shivers) violinspic (short strokes), celli (c2 to g5) cellotrem cellospic. Dark wave, dark electro, breaks |
+| Real winds, strangers | oboe mutedtrumpet psaltery (bowed, icy) dantranh (Vietnamese zither) glassharp bowedvibes |
+| Half violin, half machine | blackheart ironface (distorted) zinc |
 | Voices, neon | munchkin robot laserharp crockett (80s pluck) |
 | Stab, pluck | ravekeys syncpluck manmachine jupiter jump brass80 anjuna viva millennium daft chonk fmpluck orchhit |
 | Pad | choir junostrings oberheim polymoog prophet |

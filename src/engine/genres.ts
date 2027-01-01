@@ -18,6 +18,13 @@ export const GENRE_BOOK: Record<GenreId, Genre> = {
   dub: { bpm: '118–146', mix: { bass: 4, lead: -1, hats: -2 }, hall: 0.9 },
   disco: { bpm: '100–128', mix: { bass: 2, lead: 0, hats: 1 }, hall: 0.3 },
   hiphop: { bpm: '80–94', mix: { kick: 1, bass: 2, lead: -1, perc: 2, hats: -2 }, hall: 0.25 },
+  'dark wave': { bpm: '98–128', mix: { bass: 2, lead: 1, hats: -2 }, hall: 0.8 },
+  'post punk': { bpm: '126–160', mix: { bass: 3, lead: 0, perc: 1, hats: -1 }, hall: 0.45 },
+  'dark electro': { bpm: '112–142', mix: { bass: 3, lead: 0, perc: 1, hats: -3 }, hall: 0.55 },
+  eurodance: { bpm: '132–146', mix: { kick: 1, bass: 2, lead: 1, hats: -1 }, hall: 0.35 },
+  'hands up': { bpm: '138–150', mix: { kick: 2, bass: 2, lead: 1, hats: -1 }, hall: 0.4 },
+  'happy hardcore': { bpm: '166–176', mix: { kick: 3, bass: 1, lead: 1, hats: -3 }, hall: 0.35 },
+  hardtek: { bpm: '170–182', mix: { kick: 4, bass: 2, lead: -1, hats: -3 }, hall: 0.25 },
 }
 
 /** Opens a new section. A deep thump and nothing that hisses: no crash cymbals, no noise risers. */

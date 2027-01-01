@@ -21,6 +21,8 @@ export interface Frame {
   /** Which app is talking, in case several are open. */
   page: string
   running: boolean
+  /** Silent because the set was brought to its end. */
+  over?: boolean
   /** In bars. */
   position: number
   bpm: number

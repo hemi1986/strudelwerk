@@ -19,9 +19,18 @@ const ALSO: Record<string, Style | GenreId> = {
   'drum & bass': 'drum and bass', 'drum n bass': 'drum and bass', "drum'n'bass": 'drum and bass', dnb: 'drum and bass', 'liquid drum and bass': 'liquid', neuro: 'neurofunk',
   garage: 'uk garage', '2-step': 'uk garage', '2 step': 'uk garage', 'two step': 'uk garage', 'hip hop': 'hiphop', 'hip-hop': 'hiphop', 'lofi': 'lo-fi', 'lo-fi hip hop': 'lo-fi', 'lofi hip hop': 'lo-fi', 'trip-hop': 'trip hop',
   'uplifting': 'uplifting trance', 'progressive': 'progressive trance', psytrance: 'psy', reggae: 'roots dub', italo: 'italo disco', 'nu-disco': 'nu disco', rave: 'early rave', hardcore: 'gabber', 'hard techno': 'hardtechno', techhouse: 'tech house',
+  darkwave: 'dark wave', coldwave: 'cold wave', gothic: 'velvet gothic', goth: 'gothic rock', postpunk: 'post punk', 'post-punk': 'post punk', 'dark-electro': 'dark electro', darkelectro: 'dark electro', hellektro: 'aggrotech',
+  'euro dance': 'eurodance', eurobeat: 'eurodance', handsup: 'hands up', 'hands-up': 'hands up', 'happy-hardcore': 'happy hardcore', happycore: 'happy hardcore', 'hard tek': 'hardtek', hardtekno: 'hardtek', tekno: 'hardtek', tribe: 'free party', 'ragga tek': 'raggatek',
 }
 const isGenre = (name?: string): name is GenreId => GENRES.includes(name as GenreId)
 export const stylesOf = (genre: GenreId) => STYLE_NAMES.filter((s) => STYLES[s].genre === genre)
+
+/** The genre of one of our own styles, by any name people use for it. */
+export function genreOf(name: string): GenreId | null {
+  const said = name.toLowerCase().trim()
+  const style = Object.hasOwn(ALSO, said) ? ALSO[said] : said
+  return isStyle(style) ? STYLES[style].genre : isGenre(style) ? style : null
+}
 
 /** Turns the agent's brief into a track, or throws with everything that is missing. */
 export function arrange(seed: number, brief: Brief, recent: Track[] = [], kits: Kit[] = []): Track {

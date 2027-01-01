@@ -1,4 +1,5 @@
 import { player } from '../engine/player'
+import { genreOf } from '../engine/composer'
 import type { Track } from '../engine/track'
 import type { GenreId } from '../engine/types'
 import { placeOf } from '../visuals/voyage'
@@ -55,6 +56,12 @@ interface Dj {
 /** Where the DJ hears a difference. */
 const moodAt = (leash: number) => (leash < 0.34 ? 0 : leash < 0.67 ? 1 : 2)
 
+/** Does a style belong to a genre? Our own styles know it, others say it with their name. */
+function fits(genre: GenreId, style: string, bpm: number) {
+  const own = genreOf(style)
+  return own ? own === genre : placeOf({ genre: null, style, bpm }).planet === planetOf(genre)
+}
+
 /** Lets a chat choose the genre of the next track, and pull the leash. */
 class ChatVote {
   on = false
@@ -64,6 +71,8 @@ class ChatVote {
   private dj: Dj = { present: false, leash: 0.6, tell: () => {} }
   private ballot: Ballot | null = null
   private winner: GenreId | null = null
+  /** What the chat chose last. It holds for every track until the next round is decided. */
+  private chosen: GenreId | null = null
   private track: Track | null = null
   /** Tracks since the chat came, the running one not counted. */
   private count = -1
@@ -126,13 +135,24 @@ class ChatVote {
   }
 
   private reset() {
-    this.ballot = this.winner = this.track = this.spare = null
+    this.ballot = this.winner = this.chosen = this.track = this.spare = null
     this.count = -1
   }
 
   /** The chat is choosing right now, so nobody can know what comes next. */
   get open() {
     return Boolean(this.ballot && !this.winner)
+  }
+
+  /** The genre the tracks have to stay in, null while the chat has chosen nothing or is choosing. */
+  get choice() {
+    return this.on && !this.open ? (this.winner ?? this.chosen) : null
+  }
+
+  /** What is wrong with a track the DJ wants to play next, or null if it belongs to the chat's genre. */
+  mismatch({ style = '', bpm = 120 }: { style?: string; bpm?: number }) {
+    const { choice } = this
+    return choice && !fits(choice, style, bpm) ? `The chat chose ${choice}, and that holds until it votes again. Send a track of that genre and name it in style. Only if the human asked for something else, use start: "soon"` : null
   }
 
   hear(who: string, text: string) {
@@ -156,13 +176,26 @@ class ChatVote {
       this.track = track
       this.count++
       this.ballot = this.winner = this.spare = null
+      // The human or the DJ went somewhere else: then this choice is history.
+      if (this.chosen && placeOf(track).planet !== planetOf(this.chosen)) this.chosen = null
+    }
+    // Nobody has to choose what comes after the last track.
+    if (player.ending) {
+      this.ballot = this.winner = this.spare = null
+      return
     }
     const { left } = this
-    if (!this.ballot && this.count % this.rules.every === 0) {
+    if (!this.ballot && !this.winner && this.count % this.rules.every === 0) {
       this.closing = this.dj.present ? Math.max(CLOSE, Math.min(DJ_BARS, left * DJ_SHARE)) : CLOSE
-      if (left - this.closing < SHORTEST) return
-      this.ballot = new Ballot(nominate(placeOf(track).planet, this.played))
-      this.opened = player.position
+      if (left - this.closing >= SHORTEST) {
+        this.ballot = new Ballot(nominate(placeOf(track).planet, this.played))
+        this.opened = player.position
+      }
+    }
+    // No round in this track: the next one stays in the genre the chat chose.
+    if (!this.ballot && !this.winner && this.chosen) {
+      this.winner = this.chosen
+      if (this.dj.present) this.dj.tell(`The chat's choice holds: after this track comes ${this.winner} again, another style of it or another mood. Send it with start: "next" when you are asked for the next track`)
     }
     if (this.open && left <= this.closing) this.close()
     if (this.winner && !this.spare && !player.queue.length && (left <= CLOSE || !this.dj.present)) this.compose()
@@ -183,7 +216,7 @@ class ChatVote {
   }
 
   private elect() {
-    this.winner = this.ballot!.winner()
+    this.winner = this.chosen = this.ballot!.winner()
     this.played = [...this.played, this.winner].slice(-3)
     player.queue.length = 0
   }
@@ -203,12 +236,12 @@ class ChatVote {
     if ('errors' in result) {
       console.error('[vote]', winner, result.errors)
       // The set carries on by itself, and the chat gets another round.
-      if (this.track === track) this.ballot = this.winner = null
+      if (this.track === track) this.ballot = this.winner = this.chosen = null
       return
     }
     if (soon) return
     // The human went somewhere else in the meantime. Then this vote is history.
-    if (player.conductor.track !== track) player.queue.length = 0
+    if (player.conductor.track !== track || player.ending) player.queue.length = 0
     else this.spare = player.queue.at(-1) ?? null
   }
 

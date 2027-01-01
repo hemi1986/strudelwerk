@@ -95,10 +95,12 @@ The line below the track has the rules:
 
 | Rule | What it does |
 |---|---|
-| **vote on** | Every track, every second one and so on. In between the DJ goes its own way |
+| **vote on** | Every track, every second one and so on. The genre that won plays until the next vote is decided, for the DJ and the autopilot alike. If you choose another one yourself, yours counts |
 | **stream shows** | The code, the pictures, or both in turns: the pictures take over for a drop and for the beginning and the end of a vote |
 | **calm pictures** | The pictures in the stream window move less, and the five that flicker most stay away. On from the start. This is no guarantee for photosensitive viewers, so warn them all the same |
 | **chat pulls the leash** | Viewers type `!short` or `!long`. A pull lasts a minute, and the leash moves to the side with more hands. You can still drag it yourself |
+
+**End stream**, next to **Stop**, lets the running track play to its end, then the music stops and the stream window says goodbye. Until then a second click takes it back. Without the stream functions the button is called **End after this track**.
 
 **Stream window**, next to **Visuals**, is what the audience sees: the title, the running code, the DJ on its leash and the vote, without your controls. It says that an AI plays by writing code, whether it is writing right now, and also when the autopilot stands in. A track counts as the DJ's own only if it sent code for it, not just the name of a style. Capture this window, not the app, and take the sound from the app.
 
@@ -121,6 +123,7 @@ Every button is a plain address, so it works no matter which window is in front.
 | `/deck/leash?by=0.2`, `/deck/leash?to=1` | Longer or shorter leash |
 | `/deck/genre?name=techno` | A demo genre |
 | `/deck/shows?view=code` | What the stream shows: `code`, `pictures` or `turns` |
+| `/deck/end` | This track is the last one, then the music stops. Once more takes it back |
 | `/deck/stop` | Silence, press twice within two seconds |
 
 Websites cannot press these buttons, the bridge refuses requests from browsers.
@@ -147,6 +150,13 @@ They play without a DJ, one composed track after another. Every track has its ow
 | Dub | dub techno, roots dub |
 | Disco | nu disco, italo disco, funk |
 | Hiphop | boom bap, lo-fi, trip hop |
+| Dark wave | cold wave, velvet gothic |
+| Post punk | motorik, gothic rock |
+| Dark electro | occult electro, aggrotech |
+| Eurodance | euro rave, italo dance |
+| Hands up | dream dance, club bounce |
+| Happy hardcore | happy rave, uk hardcore |
+| Hardtek | free party, raggatek |
 
 The DJ can use these styles too and replace any part of a track with its own, or write in a style that is not listed.
 
@@ -163,6 +173,8 @@ The synths are recordings of 77 presets of [Surge XT](https://surge-synthesizer.
 3. Add a line to `scripts/instruments.py` and run `uv run scripts/instruments.py <name>`.
 
 The five guitars (clean, nylon, lead, power chords, palm mutes) are made from recordings by [FreePats](https://freepats.zenvoid.org), dedicated to the public domain (CC0), and ship with the repo too. Amplifier and speaker are a few lines in `scripts/guitars.py`. To change them, unpack the small bridge set of the [clean electric](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html), the direct electric from the same page and the [nylon guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html), each as SFZ with FLAC, to `.cache/guitars/clean`, `direct` and `nylon`, then run `uv run scripts/guitars.py`.
+
+The bowed strings, the oboe, the muted trumpet and a few strangers (psaltery, đàn tranh, glass harp, bowed vibraphone, three string machines) are made from CC0 recordings by `uv run scripts/acoustic.py`. It fetches what it needs to `.cache/acoustic`, tunes and levels it.
 
 ### Studio loops
 
@@ -247,6 +259,8 @@ Early and loud.
 - Wavetables from [uzu-wavetables](https://github.com/tidalcycles/uzu-wavetables)
 - Synths, keys, strings and winds recorded with [Surge XT](https://surge-synthesizer.github.io), from presets by its authors and community. Who made which one is in `scripts/instruments.py`
 - Guitars from [FreePats](https://freepats.zenvoid.org) (CC0)
+- Violin, celli, oboe and muted trumpet from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), psaltery, đàn tranh, glass harp and bowed vibraphone from [VCSL](https://github.com/sgossner/VCSL), both by Versilian Studios (CC0)
+- `blackheart`, `ironface` and `zinc` from [String Cyborgs](https://github.com/sfzinstruments/karoryfer.string-cyborgs) by Karoryfer Samples (CC0)
 - Hardstyle kicks by [Harha](https://freesound.org/people/Harha/), from the packs [Harha's Hardstyle Kicks](https://freesound.org/people/Harha/packs/18234/) and [Hardstyle Kick Pack 01](https://freesound.org/people/Harha/packs/8087/) (CC0). One of them, `harhareverse`, is [Hardstyle Kick 01 (Reversed Bass)](https://freesound.org/s/129074/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened, resampled and levelled. The reverse and distorted basses are made from the tails of the CC0 ones, see `scripts/kicks.py`
 
 These instruments are part of the repository. Drums, wavetables and studio loops are not, they are downloaded to your machine. Packs that the DJ adds during a set come from GitHub under their own licences.
