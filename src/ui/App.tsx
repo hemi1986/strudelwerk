@@ -1,14 +1,13 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { agent } from '../agent/link'
-import { noteVerdict } from '../agent/pairs'
-import { showGenrePad, Surface } from '../agent/surfaces'
+import { nextTrack, playGenre } from '../deck'
+import { Surface } from '../agent/surfaces'
 import { moments } from '../engine/moments'
 import { player } from '../engine/player'
 import { noises } from '../noise/session'
 import { GENRE_BOOK, HIT } from '../engine/genres'
 import { SCENE } from '../engine/track'
 import { GENRES, LAYERS, type GenreId, type LayerName } from '../engine/types'
-import { chat } from '../chat/session'
 import { STREAM } from '../mode'
 import { ChatButton, ChatDesk } from './ChatDesk'
 import { CodeLayer } from './CodeLayer'
@@ -70,25 +69,9 @@ export function App() {
     await load()
   }
 
-  const next = () => {
-    if (player.conductor.track) noteVerdict(player.conductor.track.title, 'skipped')
-    // With a vote open, the button counts early.
-    if (chat.open) return void chat.closeNow()
-    if (!player.skip()) agent.tell('The human wants the next track now. Send one with start: "soon"')
-  }
-
   const play = async (genre: GenreId) => {
     if (!(await load())) return
-    agent.wish = null
-    if (!player.running) {
-      player.start(genre)
-      agent.tell(`Set started with ${genre}`)
-    } else {
-      const journey = player.travelTo(genre)
-      if (!journey) return
-      agent.tell(`Travelling to ${genre}: the rebuild runs by itself from bar ${journey[0]} to ${journey[1]}, help shape it`)
-    }
-    showGenrePad(genre)
+    playGenre(genre)
   }
 
   useEffect(() => {
@@ -199,7 +182,7 @@ export function App() {
                   <li key={i} className={`${s.section} ${i < conductor.sceneIndex ? 'past' : i === conductor.sceneIndex ? 'now' : ''}`} title={`${s.section}, ${SCENE} bars`} />
                 ))}
               </ol>
-              <button className="quiet" onClick={next}>Next track</button>
+              <button className="quiet" onClick={nextTrack}>Next track</button>
               <KeepButton />
               {player.queue[0] && <small>then: {player.queue[0].title}</small>}
             </div>

@@ -45,6 +45,8 @@ class AgentLink {
   private askedFor: unknown = null
   private known = new Map<LayerName, string>()
   private wake: (() => void) | null = null
+  /** Buttons outside the page, see deck.ts. They are the human, not the DJ. */
+  onDeck: (command: string, query: Record<string, string>) => string = () => ''
 
   get present() {
     return this.listening || performance.now() - this.lastSeen < PRESENT_MS
@@ -70,7 +72,16 @@ class AgentLink {
       setTimeout(() => this.connect(), 1500)
     }
     socket.onmessage = async ({ data }) => {
-      const { id, method, params, name } = JSON.parse(data)
+      const { id, method, params, name, deck } = JSON.parse(data)
+      if (deck) {
+        let reply: object
+        try {
+          reply = { id, result: { ok: this.onDeck(deck, params) } }
+        } catch (e) {
+          reply = { id, error: e instanceof Error ? e.message : String(e) }
+        }
+        return socket.send(JSON.stringify(reply))
+      }
       if (name) {
         this.name = hum.dj = String(name).slice(0, 24)
         sessionStorage.setItem('dj', this.name)

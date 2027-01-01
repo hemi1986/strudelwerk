@@ -27,9 +27,9 @@ export function NoiseButton({ load }: { load: () => Promise<boolean> }) {
   return (
     <button
       type="button" className={`mic noise ${noises.open ? 'live' : ''}`} disabled={noises.busy || hum.busy} style={{ '--loud': noises.level } as React.CSSProperties}
-      onClick={() => start().catch(failed)} title="The music holds its breath. Make any noise: a glass, a clap, a laugh. It joins the band"
+      onClick={() => start().catch(failed)} title="The music plays on. Wait for now!, then make any noise: a glass, a clap, a laugh. It joins the band"
     >
-      {noises.open ? 'now!' : noises.busy ? 'shh …' : 'Noise'}
+      {noises.open ? 'now!' : noises.busy ? 'wait …' : 'Noise'}
     </button>
   )
 }
