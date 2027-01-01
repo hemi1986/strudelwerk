@@ -35,7 +35,7 @@ export function Stage() {
     const now = (frame.current = app.ask(performance.now()))
     sounding.notes = now?.running ? now.code.flatMap(({ layer, code, lit }) => lit.map(([start, end]) => ({ layer, code, locations: [{ start, end }], from: 0, to: 0, slice: false }))) : []
     // Re-render only when something visible changed, not 60 times a second.
-    redraw(now?.running ? JSON.stringify([now.title, now.code.map((c) => c.code), { ...now.stage, leash: 0 }, pictures(now), Math.round(now.bpm), now.vote && { ...now.vote, seconds: Math.ceil(now.vote.seconds) }]) : '')
+    redraw(now?.running ? JSON.stringify([now.title, now.code.map((c) => c.code), { ...now.stage, leash: 0 }, pictures(now), Math.round(now.bpm), now.vote && { ...now.vote, seconds: Math.ceil(now.vote.seconds) }]) : now?.over ? 'over' : '')
   })
 
   const live = frame.current?.running ? frame.current : null
@@ -44,7 +44,7 @@ export function Stage() {
   return (
     <div className={`stream ${picture ? 'picture' : 'desk'} ${live?.stage.wait == null ? 'alone' : live.vote ? '' : 'between'}`}>
       <iframe src="/visuals.html?stream" title="Pictures" tabIndex={-1} />
-      {!live ? <p className="soon">strudelwerk<br /><small>the music starts soon</small></p> : (
+      {!live ? <p className="soon">strudelwerk<br /><small>{frame.current?.over ? 'that was the last track, thank you for listening' : 'the music starts soon'}</small></p> : (
         <>
           <header>
             <div>

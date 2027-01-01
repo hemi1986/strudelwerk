@@ -8,6 +8,8 @@ import type { GenreId } from './types'
 import { brightChords, CLOSED, clubForm, danceForm, darkChords, duck, FILLS, HALF_TIME, PEDAL, snareRoll, songForm, STABS, STEADY, SYNCOPATED, technoDrums } from './bricks'
 import { CLUB } from './club'
 import { DEEP } from './deep'
+import { NIGHT as DARK } from './night'
+import { RAVE } from './rave'
 import { WARM } from './warm'
 
 export interface StyleSpec {
@@ -89,7 +91,7 @@ const chipChords = (d: Dice, h: Harmony) => `${h.arp(d.pick([[0, 2, 4, 7], [0, 4
 const FULL = ['f', 'gb', 'g', 'ab', 'a', 'bb', 'b', 'c']
 /** Where the kick carries the key, only roots with weight are allowed. */
 export const keysFor = (genre: GenreId): readonly string[] =>
-  genre === 'hardstyle' || genre === 'gabber' || genre === 'ebm' ? FULL.slice(0, 5) : genre === 'electropop' || genre === 'chiptune' || genre === 'disco' || genre === 'hiphop' ? [...FULL, 'db', 'd', 'eb', 'e'] : FULL
+  ['hardstyle', 'gabber', 'ebm', 'hardtek', 'happy hardcore', 'dark electro'].includes(genre) ? FULL.slice(0, 5) : ['electropop', 'chiptune', 'disco', 'hiphop', 'dark wave', 'post punk'].includes(genre) ? [...FULL, 'db', 'd', 'eb', 'e'] : FULL
 
 export const STYLES = {
   euphoric: {
@@ -303,6 +305,8 @@ export const STYLES = {
   ...CLUB,
   ...DEEP,
   ...WARM,
+  ...DARK,
+  ...RAVE,
 
   // ---- industrial
   'rhythmic noise': {
@@ -422,7 +426,8 @@ const NIGHT: Record<Role, string[]> = { ...HARD, stab: ['jupiter', 'chonk', 'syn
 const POP: Record<Role, string[]> = { ...HARD, stab: ['jupiter', 'brass80', 'jump', 'ravekeys', 'oberheim'], pluck: ['syncpluck', 'anjuna', 'daft', 'fmpluck'], roll: ['moog', 'juno', 'lately'] }
 const SOFT: Record<Role, string[]> = { ...NIGHT, stab: ['jupiter', 'polymoog', 'prophet', 'oberheim'], pad: ['junostrings', 'polymoog', 'prophet', 'oberheim'], roll: ['moog', 'juno', 'boog'] }
 const BAND: Record<GenreId, Record<Role, string[]>> = { electropop: POP, ebm: NIGHT, techno: NIGHT, acid: NIGHT, industrial: NIGHT, hardtechno: HARD, hardstyle: HARD, gabber: HARD, chiptune: POP,
-  house: SOFT, trance: HARD, 'drum and bass': NIGHT, 'uk bass': SOFT, dub: SOFT, disco: POP, hiphop: SOFT }
+  house: SOFT, trance: HARD, 'drum and bass': NIGHT, 'uk bass': SOFT, dub: SOFT, disco: POP, hiphop: SOFT,
+  'dark wave': POP, 'post punk': POP, 'dark electro': NIGHT, eurodance: HARD, 'hands up': HARD, 'happy hardcore': HARD, hardtek: HARD }
 /** Gives every track its own band: one recording per role, the same in all its parts. */
 export function hire(d: Dice, genre: GenreId, parts: Track['parts']): Track['parts'] {
   const band = Object.fromEntries(Object.entries(BAND[genre]).map(([role, names]) => [role, d.pick(names)]))

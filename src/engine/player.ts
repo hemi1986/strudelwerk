@@ -41,6 +41,9 @@ interface Guest {
   /** Silent in bars without a kick. */
   rests: boolean
 }
+/** Bars the echoes of the last track may ring. */
+const RING = 3
+const LAST_TRACK = 'The human ends the set after the running track. No other track will play'
 /** Orbits of the guests: apart from the layers, so the automatic levels do not hear them. */
 const guestOrbit = (layer: LayerName) => orbitOf(layer) + 20
 
@@ -83,6 +86,10 @@ export class Player {
   private guests: Guest[] = []
   onClock: (bar: number, time: number, cps: number) => void = () => {}
   loadedUp = false
+  /** The running track is the last one. */
+  ending = false
+  /** The set was brought to its end, not just stopped. */
+  over = false
   /** Tracks the agent has sent and nobody has heard yet. */
   readonly queue: Track[] = []
   private ready = new Map<GenreId, Track>()
@@ -204,6 +211,7 @@ export class Player {
     const errors = await this.learn(track)
     if (errors.length) return { errors }
     const about = { title: track.title, minutes: Math.round((track.scenes.length * 8 * 240) / track.bpm / 6) / 10, form: track.scenes.map((s) => s.section).join(' '), ...(this.lost && { warning: `${this.lost} samples could not be loaded and stay silent` }) }
+    if (this.ending) return { errors: [LAST_TRACK] }
     this.queue.push(track)
     if (!this.running) {
       this.start('techno')
@@ -329,13 +337,25 @@ export class Player {
     this.relax()
     this.master.fade(1, 0.05)
     this.cyclist.setPattern({ queryArc: this.queryArc }, true)
+    this.ending = this.over = false
     this.running = true
+  }
+
+  /** Lets the running track play to its end and then nothing more. Once more takes it back. @returns whether the set ends */
+  end() {
+    if (!this.running) return false
+    // The last echoes are ringing already.
+    if (this.conductor.endBar !== null && this.position >= this.conductor.endBar - 0.5) return true
+    this.ending = !this.ending
+    if (this.ending) this.queue.length = 0
+    this.conductor.finish(this.ending)
+    return this.ending
   }
 
   /** Panic: silence now, whatever is ringing. */
   stop() {
     if (!this.running) return
-    this.running = false
+    this.running = this.ending = false
     this.master.fade(0, 0.08)
     this.cyclist.stop()
   }
@@ -503,7 +523,7 @@ export class Player {
     for (let bar = Math.floor(begin); bar < end; bar++) {
       const kick = this.timeline.at('kick', bar)
       for (const { layer, clip, from, to, rests } of this.guests) {
-        if (bar < from || bar >= to || (rests && !kick)) continue
+        if (bar >= (this.conductor.endBar ?? Infinity) || bar < from || bar >= to || (rests && !kick)) continue
         for (const hap of clip.pattern.query(state(bar, Math.max(begin, bar), Math.min(end, bar + 1))) as any[]) guests.push(hap.setContext({ ...hap.context, layer, code: clip.code }))
       }
     }
@@ -525,6 +545,11 @@ export class Player {
       this.master.beat(time, cps * 240)
       this.onClock(bar, time, cps)
       this.conductor.onBar(bar)
+      const { endBar } = this.conductor
+      if (endBar !== null && bar >= endBar + RING) {
+        this.over = true
+        return this.stop()
+      }
       this.guests = this.guests.filter((g) => g.to > bar)
       if (this.conductor.track !== this.lastTrack) {
         this.lastTrack = this.conductor.track

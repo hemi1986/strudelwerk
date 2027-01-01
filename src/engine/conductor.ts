@@ -38,6 +38,10 @@ export class Conductor {
   private leadBefore: string | undefined
   private leadless = false
   private nextPhrase = 0
+  /** The running track is the last one. */
+  private last = false
+  /** First silent bar, once the end is planned. */
+  endBar: number | null = null
   private pendingSections: { bar: number; section: Section; genre?: GenreId; scene?: number }[] = []
   private ramp: { from: number; to: number; a: number; b: number }
 
@@ -65,6 +69,16 @@ export class Conductor {
   /** Bars until the running track is over. */
   get left() {
     return (this.track.scenes.length - this.scene) * SCENE
+  }
+
+  /** After the running track comes silence, or the next track after all. */
+  finish(last: boolean) {
+    this.last = last
+    // Planned already, but not heard yet: the next scene is planned over it.
+    if (!last && this.endBar !== null) {
+      this.nextPhrase = this.endBar
+      this.endBar = null
+    }
   }
 
   /** Scene that is sounding now, for display. */
@@ -242,7 +256,7 @@ export class Conductor {
 
   /** First bar without a plan. */
   get openFrom() {
-    return this.nextPhrase
+    return this.endBar ?? this.nextPhrase
   }
 
   private arrive(bar: number) {
@@ -278,6 +292,14 @@ export class Conductor {
   }
 
   private planScene(bar: number, announced = false) {
+    if (this.last && this.scene >= this.track.scenes.length) {
+      for (const v of VOICES) this.timeline.set(v, bar, null)
+      // One deep thump as a full stop, the echoes ring out over it.
+      this.hit(bar)
+      this.endBar = bar
+      this.nextPhrase = Infinity
+      return
+    }
     if (this.scene >= this.track.scenes.length) this.begin(this.nextTrack(this.target) ?? this.track, bar)
     const { scenes } = this.track
     const { section, layers, end } = scenes[this.scene]
@@ -304,6 +326,7 @@ export class Conductor {
   }
 
   private replan(bar: number) {
+    this.endBar = null
     this.timeline.clearFrom(bar)
     this.timeline.set('fx', bar, null)
     this.pendingSections = this.pendingSections.filter((p) => p.bar < bar)

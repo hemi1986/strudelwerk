@@ -18,7 +18,14 @@ export function nextTrack() {
   if (player.conductor.track) noteVerdict(player.conductor.track.title, 'skipped')
   // With a vote open, the button counts early.
   if (chat.open) return void chat.closeNow()
-  if (!player.skip()) agent.tell('The human wants the next track now. Send one with start: "soon"')
+  if (!player.skip()) agent.tell(`The human wants the next track now. Send one with start: "soon"${chat.choice ? `, the chat chose ${chat.choice}` : ''}`)
+}
+
+/** The running track becomes the last one, a second press takes it back. */
+export function endSet() {
+  const ends = player.end()
+  agent.tell(ends ? 'LAST TRACK: the human ends the set after this one. Send no other, say goodbye to the audience in your thought' : 'The set goes on after all')
+  return ends
 }
 
 /** Starts the set or travels. The sounds have to be loaded. */
@@ -100,6 +107,7 @@ const PLAYING: typeof ALWAYS = {
     if (!(length > 0 && length <= 16)) throw new Error('bars has to be between 0 and 16')
     return player.fling(effect, length) ? `${effect} for ${length} bars` : 'not during a drop'
   },
+  end: () => (endSet() ? 'this is the last track' : 'the set goes on'),
   stop: () => {
     const now = performance.now()
     if (now - stopAsked > TWICE_MS) {

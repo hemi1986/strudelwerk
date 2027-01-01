@@ -40,6 +40,13 @@ export const PAD_BOOK: Record<GenreId, Sector[]> = {
   dub: sectors(['echo', 'Echo'], ['swirl', 'Phaser'], ['thin', 'No bass'], ['hall', 'Spring'], ['tape', 'Tape Stop'], ['loop', 'Loop'], ['muffle', 'Underwater'], ['gate', 'Chop']),
   disco: sectors(['open', 'Open up'], ['swirl', 'Phaser'], ['echo', 'Echo'], ['hall', 'Ballroom'], ['muffle', 'Filter'], ['loop', 'Loop'], ['gate', 'Chop'], ['thin', 'No bass']),
   hiphop: sectors(['muffle', 'Next door'], ['swirl', 'Phaser'], ['echo', 'Echo'], ['hall', 'Staircase'], ['tape', 'Rewind'], ['loop', 'Scratch'], ['crush', 'Sampler'], ['thin', 'No bass']),
+  'dark wave': sectors(['muffle', 'Fog'], ['swirl', 'Chorus'], ['echo', 'Echo'], ['hall', 'Cathedral'], ['tape', 'Worn tape'], ['loop', 'Stutter'], ['gate', 'Chop'], ['thin', 'No bass']),
+  'post punk': sectors(['crush', 'Feedback'], ['swirl', 'Chorus'], ['echo', 'Echo'], ['hall', 'Stairwell'], ['muffle', 'Next door'], ['loop', 'Stutter'], ['gate', 'Chop'], ['thin', 'No bass']),
+  'dark electro': sectors(['crush', 'Venom'], ['scream', 'Scream'], ['echo', 'Echo'], ['hall', 'Crypt'], ['tape', 'Power cut'], ['loop', 'Stutter'], ['gate', 'Chop'], ['thin', 'No bass']),
+  eurodance: sectors(['open', 'Open up'], ['gate', 'Chop'], ['echo', 'Echo'], ['hall', 'Arena'], ['muffle', 'Next door'], ['loop', 'Stutter'], ['swirl', 'Phaser'], ['thin', 'No bass']),
+  'hands up': sectors(['open', 'Hands up'], ['gate', 'Chop'], ['echo', 'Echo'], ['hall', 'Arena'], ['tape', 'Tape Stop'], ['loop', 'Stutter'], ['swirl', 'Swirl'], ['thin', 'No bass']),
+  'happy hardcore': sectors(['open', 'Open up'], ['swirl', 'Rainbow'], ['echo', 'Echo'], ['hall', 'Big top'], ['tape', 'Rewind'], ['loop', 'Stutter'], ['gate', 'Chop'], ['thin', 'No bass']),
+  hardtek: sectors(['scream', 'Acid'], ['gate', 'Chop'], ['echo', 'Echo'], ['hall', 'Quarry'], ['tape', 'Generator off'], ['loop', 'Loop'], ['crush', 'Destroy'], ['thin', 'No bass']),
 }
 
 /** Position of the handle to effect amounts: the two nearest sectors share it. */
